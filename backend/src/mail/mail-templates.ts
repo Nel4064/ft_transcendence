@@ -2,9 +2,7 @@ import { Language } from '@generated/prisma/client';
 
 export type MailContent = { subject: string; text: string };
 
-// GDPR export notification, in the user's preferred language.
-// Record<Language, ...> forces one entry per enum value: adding a language
-// to the schema breaks the build here until its text is written.
+// Record<Language, ...> forces one entry per enum value
 export function exportMail(language: Language, name: string, date: string): MailContent {
   const mails: Record<Language, MailContent> = {
     EN: {

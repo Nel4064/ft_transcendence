@@ -62,15 +62,12 @@ export class UsersController {
   @Get('me/export')
   async exportMyData(@Req() req: AuthenticatedRequest) {
     const data = await this.usersService.exportUserData(req.user.userId);
-
-    // Informative email: if it fails we log it, but the user still gets the export
     try {
       const { subject, text } = exportMail(data.language, data.displayName, data.exportedAt);
       await this.mailService.send(data.email, subject, text);
     } catch (err) {
       this.logger.error(`Export email to user ${data.id} failed: ${(err as Error).message}`);
     }
-
     return data;
   }
 
