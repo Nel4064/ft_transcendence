@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import { useDialog } from '../../context/DialogContext'
+import { exportMyData } from '../../api/users'
 import ActionRow from '../../components/ActionRow/ActionRow'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
@@ -16,13 +17,24 @@ function PrivacyGDPRPage() {
     const [success, setSuccess] = useState('')
     const [error, setError] = useState('')
 
-    // TEMP: test MailService, replaced by the real export in step 2
+    // GDPR: fetch the export as JSON, then save it as a file
     async function handleExport() {
         setError('')
         setSuccess('')
         try {
-            const data = await apiFetch('/api/users/me/test-mail', { method: 'POST' })
-            setSuccess(data.message)
+            const data = await exportMyData(apiFetch)
+
+            // Build a file in memory and "click" a hidden download link to save it
+            const json = JSON.stringify(data, null, 2)
+            const blob = new Blob([json], { type: 'application/json' })
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.download = `cineclub-data-${data.exportedAt.slice(0, 10)}.json`
+            link.click()
+            URL.revokeObjectURL(url)
+
+            setSuccess(t('profile.privacy.exportSuccess', 'Your data was downloaded. You will receive a confirmation email.'))
         } catch (err: any) {
             setError(err.message || t('profile.privacy.exportFailed', 'Data export failed.'))
         }

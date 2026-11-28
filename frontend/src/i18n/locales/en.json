@@ -105,6 +105,7 @@
       "exportDescription": "Profile, RSVPs, friends and messages, as a file.",
       "exportButton": "Export",
       "exportFailed": "Data export failed.",
+      "exportSuccess": "Your data was downloaded. You will receive a confirmation email.",
       "deleteTitle": "Delete my account",
       "deleteDescription": "Permanent. This cannot be undone.",
       "deleteButton": "Delete",

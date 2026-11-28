@@ -105,6 +105,7 @@
       "exportDescription": "个人资料、预约、好友和消息，导出为文件。",
       "exportButton": "导出",
       "exportFailed": "数据导出失败。",
+      "exportSuccess": "您的数据已下载。您将收到一封确认邮件。",
       "deleteTitle": "删除我的账户",
       "deleteDescription": "永久删除，此操作无法撤销。",
       "deleteButton": "删除",

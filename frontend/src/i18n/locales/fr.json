@@ -105,6 +105,7 @@
       "exportDescription": "Profil, réservations, amis et messages, dans un fichier.",
       "exportButton": "Exporter",
       "exportFailed": "L'export des données a échoué.",
+      "exportSuccess": "Vos données ont été téléchargées. Vous allez recevoir un e-mail de confirmation.",
       "deleteTitle": "Supprimer mon compte",
       "deleteDescription": "Définitif. Cette action est irréversible.",
       "deleteButton": "Supprimer",
