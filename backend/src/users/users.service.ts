@@ -59,6 +59,70 @@ export class UsersService {
     return user;
   }
 
+  // GDPR export: everything linked to this user, as one object.
+  // other people only appear by username / display name.
+  async exportUserData(userId: string) {
+    // Reused for every "other person": name only, never their email or id
+    const otherUser = { select: { displayName: true } };
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        // 1. Profile
+        id: true,
+        username: true,
+        displayName: true,
+        email: true,
+        avatarUrl: true,
+        bio: true,
+        language: true,
+        role: true,
+        // isBanned: true,
+        twoFactorEnabled: true,
+        createdAt: true,
+        updatedAt: true,
+
+        // 2. RSVPs, with the screening they point to
+        rsvps: {
+          select: {
+            createdAt: true,
+            screening: { select: { filmTitle: true, startsAt: true, cinemaName: true } },
+          },
+        },
+
+        // 3. Friends and friend requests
+        // A friendship is stored twice (A→B and B→A), so the rows where userId = me are enough
+        friendships: { select: { createdAt: true, friend: otherUser } },
+        sentFriendRequests: { select: { status: true, createdAt: true, receiver: otherUser } },
+        receivedFriendRequests: { select: { status: true, createdAt: true, sender: otherUser } },
+
+        // 4. Messages: direct ones have a receiver, event ones have a screening
+        sentMessages: {
+          select: {
+            content: true,
+            type: true,
+            createdAt: true,
+            receiver: otherUser,
+            screening: { select: { filmTitle: true } },
+          },
+        },
+        receivedMessages: { select: { content: true, createdAt: true, sender: otherUser } },
+
+        // 5. Notifications received
+        notificationsRecv: {
+          select: { type: true, payload: true, readAt: true, createdAt: true, actor: otherUser },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return { exportedAt: new Date().toISOString(), ...user };
+  }
+
+
   async updateProfile(userId: string, updateDto: UpdateProfileDto) {
     const updated = await this.prisma.user.update({
       where: { id: userId },

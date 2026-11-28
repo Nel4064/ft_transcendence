@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   Param,
   Patch,
   Post,
@@ -25,9 +26,12 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { Role } from '@generated/prisma/client';
 import { MailService } from '../mail/mail.service';
+import { exportMail } from '../mail/mail-templates';
 
 @Controller('users')
 export class UsersController {
+  private readonly logger = new Logger(UsersController.name);
+
   constructor(
     private readonly usersService: UsersService,
     private readonly mailService: MailService,
@@ -54,15 +58,21 @@ export class UsersController {
     return this.usersService.updateProfile(req.user.userId, updateDto);
   }
 
-  // TEMP: test MailService, remove in step 2
   @UseGuards(JwtAuthGuard)
-  @Post('me/test-mail')
-  async testMail(@Req() req: AuthenticatedRequest) {
-    const user = await this.usersService.getProfile(req.user.userId);
-    await this.mailService.send(user.email, 'CineClub test', 'MailService works.');
-    return { message: `Test email sent to ${user.email}` };
-  }
+  @Get('me/export')
+  async exportMyData(@Req() req: AuthenticatedRequest) {
+    const data = await this.usersService.exportUserData(req.user.userId);
 
+    // Informative email: if it fails we log it, but the user still gets the export
+    try {
+      const { subject, text } = exportMail(data.language, data.displayName, data.exportedAt);
+      await this.mailService.send(data.email, subject, text);
+    } catch (err) {
+      this.logger.error(`Export email to user ${data.id} failed: ${(err as Error).message}`);
+    }
+
+    return data;
+  }
 
   @UseGuards(JwtAuthGuard)
   @Post('me/avatar')
@@ -91,6 +101,7 @@ export class UsersController {
       },
     }),
   )
+
   async uploadAvatar(@Req() req: AuthenticatedRequest, @UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new Error('No file uploaded');
