@@ -61,7 +61,7 @@
   "profile": {
     "links": {
       "edit": "Edit profile",
-      "security": "Manage two-factor authentication",
+      "security": "Secure my account",
       "privacy": "Download or delete my data (GDPR)"
     },
     "avatar": {
@@ -83,9 +83,23 @@
       "languageLabel": "Language",
       "saveButton": "Save Profile Changes"
     },
+    "security": {
+      "heading": "Security"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Use at least 6 characters.",
+      "changeButton": "Change password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "confirmLabel": "Confirm new password",
+      "saveButton": "Save password",
+      "mismatch": "The new passwords do not match.",
+      "success": "Password changed successfully.",
+      "failed": "Failed to change password."
+    },
     "twoFactor": {
       "heading": "Two-Factor Authentication (2FA)",
-      "appTitle": "Authenticator app",
       "enabled": "Enabled",
       "disabled": "Disabled",
       "description": "Secure your account using an authenticator app.",

@@ -61,7 +61,7 @@
   "profile": {
     "links": {
       "edit": "Modifier le profil",
-      "security": "Gérer l'authentification à deux facteurs",
+      "security": "Sécuriser mon compte",
       "privacy": "Télécharger ou supprimer mes données (RGPD)"
     },
     "avatar": {
@@ -83,9 +83,23 @@
       "languageLabel": "Langue",
       "saveButton": "Enregistrer les modifications"
     },
+    "security": {
+      "heading": "Sécurité"
+    },
+    "password": {
+      "title": "Mot de passe",
+      "description": "Au moins 6 caractères.",
+      "changeButton": "Changer le mot de passe",
+      "currentLabel": "Mot de passe actuel",
+      "newLabel": "Nouveau mot de passe",
+      "confirmLabel": "Confirmer le nouveau mot de passe",
+      "saveButton": "Enregistrer le mot de passe",
+      "mismatch": "Les nouveaux mots de passe ne correspondent pas.",
+      "success": "Mot de passe modifié avec succès.",
+      "failed": "Échec du changement de mot de passe."
+    },
     "twoFactor": {
       "heading": "Authentification à deux facteurs (2FA)",
-      "appTitle": "Application d'authentification",
       "enabled": "Activée",
       "disabled": "Désactivée",
       "description": "Sécurisez votre compte à l'aide d'une application d'authentification.",

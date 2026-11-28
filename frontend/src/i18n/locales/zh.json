@@ -61,7 +61,7 @@
   "profile": {
     "links": {
       "edit": "编辑个人资料",
-      "security": "管理双重身份验证",
+      "security": "保护我的账户",
       "privacy": "下载或删除我的数据 (GDPR)"
     },
     "avatar": {
@@ -83,9 +83,23 @@
       "languageLabel": "语言",
       "saveButton": "保存更改"
     },
+    "security": {
+      "heading": "安全"
+    },
+    "password": {
+      "title": "密码",
+      "description": "至少 6 个字符。",
+      "changeButton": "修改密码",
+      "currentLabel": "当前密码",
+      "newLabel": "新密码",
+      "confirmLabel": "确认新密码",
+      "saveButton": "保存密码",
+      "mismatch": "两次输入的新密码不一致。",
+      "success": "密码修改成功。",
+      "failed": "密码修改失败。"
+    },
     "twoFactor": {
       "heading": "双重身份验证 (2FA)",
-      "appTitle": "身份验证器应用",
       "enabled": "已启用",
       "disabled": "未启用",
       "description": "使用身份验证器应用保护您的账户安全。",

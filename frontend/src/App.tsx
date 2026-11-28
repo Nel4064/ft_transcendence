@@ -14,7 +14,7 @@ import { AuthProvider } from './context/AuthContext'
 import { DialogProvider } from './context/DialogContext'
 import ProfilePage from './pages/profile/ProfilePage'
 import EditProfilePage from './pages/profile/EditProfilePage'
-import Security2FAPage from './pages/profile/Security2FAPage'
+import SecurityPage from './pages/profile/SecurityPage'
 import PrivacyGDPRPage from './pages/profile/PrivacyGDPRPage'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import MovieDetailsPage from './pages/movie-details/MovieDetailsPage'
@@ -54,7 +54,7 @@ function App() {
 					<Route path="/chat" element={<ChatPage />} />
 					<Route path="/chat/:friendId" element={<ChatPage />} />
 					<Route path="/calendar" element={<CalendarPage />} />
-					<Route path="/profile/security" element={<Security2FAPage />} />
+					<Route path="/profile/security" element={<SecurityPage />} />
 					<Route path="/profile/privacy" element={<PrivacyGDPRPage />} />
 					<Route path="/profile/edit" element={<EditProfilePage />} />					
 				</Route>
