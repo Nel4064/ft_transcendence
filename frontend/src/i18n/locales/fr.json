@@ -98,6 +98,19 @@
       "confirmDisableButton": "Confirmer et désactiver",
       "cancelButton": "Annuler"
     },
+    "privacy": {
+      "heading": "Télécharger ou supprimer mes données",
+      "intro": "Vous pouvez à tout moment télécharger toutes les données que CineClub détient sur votre compte, ou le supprimer définitivement.",
+      "exportTitle": "Exporter mes données",
+      "exportDescription": "Profil, réservations, amis et messages, dans un fichier.",
+      "exportButton": "Exporter",
+      "exportFailed": "L'export des données a échoué.",
+      "deleteTitle": "Supprimer mon compte",
+      "deleteDescription": "Définitif. Cette action est irréversible.",
+      "deleteButton": "Supprimer",
+      "deleteConfirm": "Supprimer définitivement votre compte ? Cette action est irréversible.",
+      "deleteUnavailable": "La suppression du compte n'est pas encore disponible."
+    },
     "logoutButton": "Déconnexion",
     "messages": {
       "init2faFailed": "Échec de l'initialisation de la 2FA",

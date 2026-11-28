@@ -98,6 +98,19 @@
       "confirmDisableButton": "Confirm & Disable",
       "cancelButton": "Cancel"
     },
+    "privacy": {
+      "heading": "Download or delete my data",
+      "intro": "You can download everything CineClub holds about your account, or permanently delete it, at any time.",
+      "exportTitle": "Export my data",
+      "exportDescription": "Profile, RSVPs, friends and messages, as a file.",
+      "exportButton": "Export",
+      "exportFailed": "Data export failed.",
+      "deleteTitle": "Delete my account",
+      "deleteDescription": "Permanent. This cannot be undone.",
+      "deleteButton": "Delete",
+      "deleteConfirm": "Delete your account permanently? This cannot be undone.",
+      "deleteUnavailable": "Account deletion is not available yet."
+    },
     "logoutButton": "Logout",
     "messages": {
       "init2faFailed": "Failed to initialize 2FA",

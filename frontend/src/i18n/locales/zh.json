@@ -98,6 +98,19 @@
       "confirmDisableButton": "确认并禁用",
       "cancelButton": "取消"
     },
+    "privacy": {
+      "heading": "下载或删除我的数据",
+      "intro": "您可以随时下载 CineClub 保存的有关您账户的所有数据，或永久删除您的账户。",
+      "exportTitle": "导出我的数据",
+      "exportDescription": "个人资料、预约、好友和消息，导出为文件。",
+      "exportButton": "导出",
+      "exportFailed": "数据导出失败。",
+      "deleteTitle": "删除我的账户",
+      "deleteDescription": "永久删除，此操作无法撤销。",
+      "deleteButton": "删除",
+      "deleteConfirm": "确定要永久删除您的账户吗？此操作无法撤销。",
+      "deleteUnavailable": "账户删除功能暂未开放。"
+    },
     "logoutButton": "退出登录",
     "messages": {
       "init2faFailed": "初始化 2FA 失败",
