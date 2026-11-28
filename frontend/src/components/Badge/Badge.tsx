@@ -8,7 +8,6 @@ const tones: Record<Tone, string> = {
     neutral: "bg-bg text-text-muted",
     brand: "bg-brand/10 text-brand",
     admin: "bg-admin/10 text-admin",
-    success: "bg-success/10 text-success",
     danger: "bg-danger/10 text-danger",
     success: "bg-success/10 text-success",
 }
