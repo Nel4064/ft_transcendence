@@ -108,7 +108,7 @@
       "deleteTitle": "Delete my account",
       "deleteDescription": "Permanent. This cannot be undone.",
       "deleteButton": "Delete",
-      "deleteConfirm": "Delete your account permanently? This cannot be undone.",
+      "deleteConfirm": "Delete your account permanently?\n This cannot be undone.",
       "deleteUnavailable": "Account deletion is not available yet."
     },
     "logoutButton": "Logout",

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import ActionRow from '../../components/ActionRow/ActionRow'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
@@ -11,6 +12,7 @@ import Message from '../../components/Message/Message'
 function PrivacyGDPRPage() {
     const { t } = useTranslation()
     const { apiFetch } = useAuth()
+    const { confirm } = useDialog()
     const [success, setSuccess] = useState('')
     const [error, setError] = useState('')
 
@@ -27,8 +29,12 @@ function PrivacyGDPRPage() {
     }
 
     // TODO: call DELETE /api/users/me once the backend endpoint exists, then logout
-    function handleDelete() {
-        if (!window.confirm(t('profile.privacy.deleteConfirm', 'Delete your account permanently? This cannot be undone.'))) return
+    async function handleDelete() {
+        const confirmed = await confirm(
+            t('profile.privacy.deleteConfirm', 'Delete your account permanently?\n This cannot be undone.'),
+            { danger: true, confirmLabel: t('profile.privacy.deleteButton', 'Delete') },
+        )
+        if (!confirmed) return
         setError(t('profile.privacy.deleteUnavailable', 'Account deletion is not available yet.'))
     }
 

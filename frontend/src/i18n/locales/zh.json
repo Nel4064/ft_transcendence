@@ -108,7 +108,7 @@
       "deleteTitle": "删除我的账户",
       "deleteDescription": "永久删除，此操作无法撤销。",
       "deleteButton": "删除",
-      "deleteConfirm": "确定要永久删除您的账户吗？此操作无法撤销。",
+      "deleteConfirm": "确定要永久删除您的账户吗？\n 此操作无法撤销。",
       "deleteUnavailable": "账户删除功能暂未开放。"
     },
     "logoutButton": "退出登录",

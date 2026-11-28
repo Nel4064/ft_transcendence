@@ -108,7 +108,7 @@
       "deleteTitle": "Supprimer mon compte",
       "deleteDescription": "Définitif. Cette action est irréversible.",
       "deleteButton": "Supprimer",
-      "deleteConfirm": "Supprimer définitivement votre compte ? Cette action est irréversible.",
+      "deleteConfirm": "Supprimer définitivement votre compte ?\n Cette action est irréversible.",
       "deleteUnavailable": "La suppression du compte n'est pas encore disponible."
     },
     "logoutButton": "Déconnexion",
