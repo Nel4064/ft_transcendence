@@ -55,6 +55,7 @@
     "errors": {
       "passwordMismatch": "两次输入的密码不一致",
       "passwordTooLong": "密码最多 {{max}} 个字符",
+      "usernameInvalid": "用户名须为 2 到 42 个字符：字母、数字、_ 或 -",
       "mustAcceptTerms": "你必须同意服务条款和隐私政策",
       "registrationFailed": "注册失败"
     }

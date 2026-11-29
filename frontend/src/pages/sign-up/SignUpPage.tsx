@@ -5,7 +5,7 @@ import { apiFetch, useAuth } from '../../context/AuthContext'
 import Button, { buttonClass } from '../../components/button/Button'
 import Input from '../../components/Input/Input'
 import Heading from '../../components/Heading/Heading'
-import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '../../utils/limits'
+import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, USERNAME_PATTERN } from '../../utils/limits'
 
 const linkClass = 'text-brand hover:text-brand-hover'
 
@@ -42,6 +42,10 @@ function SignUpPage() {
 
 	async function handleSubmit(e: FormEvent) {
 		e.preventDefault()
+		if (!USERNAME_PATTERN.test(username)) {
+			setError(t('signUp.errors.usernameInvalid'))
+			return
+		}
 		if (password !== confirmPassword) {
 			setError(t('signUp.errors.passwordMismatch'))
 			return

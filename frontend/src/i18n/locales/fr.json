@@ -28,6 +28,7 @@
     "errors": {
       "passwordMismatch": "Les mots de passe ne correspondent pas",
       "passwordTooLong": "Le mot de passe ne doit pas dépasser {{max}} caractères",
+      "usernameInvalid": "Le nom d'utilisateur doit contenir 2 à 42 caractères : lettres, chiffres, _ ou -",
       "mustAcceptTerms": "Vous devez accepter les conditions d'utilisation",
       "registrationFailed": "Échec de l'inscription"
     }

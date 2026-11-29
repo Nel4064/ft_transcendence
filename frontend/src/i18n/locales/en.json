@@ -28,6 +28,7 @@
     "errors": {
       "passwordMismatch": "Passwords do not match",
       "passwordTooLong": "Password must be at most {{max}} characters long",
+      "usernameInvalid": "Username must be 2 to 42 characters: letters, digits, _ or -",
       "mustAcceptTerms": "You must accept the terms and conditions",
       "registrationFailed": "Registration failed"
     }
