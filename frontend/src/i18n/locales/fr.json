@@ -51,6 +51,7 @@
     "errors": {
       "twoFactorEnabled": "La 2FA est activée. Veuillez saisir le code à 6 chiffres de votre application d'authentification.",
       "oauthFailed": "Échec de la connexion 42 OAuth : {{error}}",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "enterCode": "Veuillez saisir le code à 6 chiffres",
       "loginFailed": "Échec de la connexion",
       "missingUserId": "Identifiant utilisateur manquant. Veuillez vous reconnecter.",

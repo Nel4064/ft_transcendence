@@ -74,6 +74,12 @@ function SignInPage() {
       setError(t('signIn.errors.oauthFailed', { error: oauthError }))
       window.history.replaceState({}, document.title, window.location.pathname)
     }
+
+    // Sent here by AuthProvider when the session expired
+    if (searchParams.get('expired')) {
+      setError(t('signIn.errors.sessionExpired'))
+      window.history.replaceState({}, document.title, window.location.pathname)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, navigate, t])
 
