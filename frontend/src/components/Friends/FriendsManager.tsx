@@ -119,11 +119,11 @@ export default function FriendsManager() {
                 t: latestT,
             } = latestHandlersRef.current;
 
-            if (n.type === 'FRIEND_REQUEST' && n.payload.receiverId === user.id) {
+            if (n.type === 'FRIEND_REQUEST') {
                 latestFetchPendingRequests();
             }
 
-            if (n.type === 'FRIEND_ACCEPTED' && n.payload.receiverId === user.id) {
+            if (n.type === 'FRIEND_ACCEPTED') {
                 latestFetchFriends();
                 latestShowNotification(latestT('friends.notifications.requestAcceptedByOther'), 'success');
             }

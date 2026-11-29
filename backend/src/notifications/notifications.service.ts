@@ -9,7 +9,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: NotificationsGateway,
-  ) { }
+  ) {}
 
   // Saves one notification per user except the actor, then pushes it live to connected browsers
   async notifyAllUsers(type: NotificationKind, payload: Record<string, string>, actorId: string) {
@@ -19,7 +19,6 @@ export class NotificationsService {
     await this.notifyUsers(type, payload, actorId, users.map((u) => u.id));
   }
 
-  // Saves one notification par recipient(never the actor), then pushes over the socket
   // Saves one notification per recipient (never the actor), then pushes over the socket
   async notifyUsers(
     type: NotificationKind,

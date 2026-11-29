@@ -20,7 +20,7 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
 
   private readonly logger = new Logger('NotificationsGateway');
 
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(private readonly jwtService: JwtService) { }
 
   async handleConnection(client: Socket) {
     try {
@@ -54,31 +54,10 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
     }
   }
 
-  // 全局广播（保留给全站/广播型通知）
-  sendToAll(msg: string) {
-    this.wss.emit('notificationToClient', { type: 'Notification', message: msg });
-  }
-
-  broadcastNotification(notification: NotificationEventPayload) {
-    this.wss.emit('notification', notification);
-  }
-
-  // 定向推送给指定用户
-  sendToUser(userId: string, notification: NotificationEventPayload) {
-    this.wss.to(`user_${userId}`).emit('notification', notification);
-  }
-
-  // 兼容带目标用户列表的推送；若未传 targetUserIds 则走全局广播
-  sendNotification(
-    notification: NotificationEventPayload,
-    targetUserIds?: string[],
-  ) {
-    if (targetUserIds && targetUserIds.length > 0) {
-      for (const userId of targetUserIds) {
-        this.sendToUser(userId, notification);
-      }
-      return;
-    }
-    this.wss.emit('notification', notification);
+  sendNotification(notification: NotificationEventPayload, recipientIds: string[]) {
+    if (recipientIds.length === 0) return;
+    this.wss
+      .to(recipientIds.map((id) => `user_${id}`))
+      .emit('notification', notification);
   }
 }
