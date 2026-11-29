@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { getDirectHistory, getGroupHistory } from '../../api/chat'
+import { getDirectHistory, getGroupHistory, ChatErrorCode } from '../../api/chat'
 import type { Socket } from 'socket.io-client'
 import Avatar from '../../components/Avatar/Avatar'
 import Button from '../../components/button/Button'
@@ -46,6 +46,59 @@ export type FriendUser = {
 	avatarUrl?: string | null;
 };
 
+export type DisabledInfo = {
+	message: string;
+	actionLabel?: string;
+	actionPath?: string;
+};
+
+export function getDisabledInfo(
+	errorCode: string | undefined,
+	type: MessageType,
+	conversationId?: string,
+): DisabledInfo {
+	switch (errorCode) {
+		case ChatErrorCode.SENDER_BANNED:
+			return {
+				message: 'Your account has been banned from messaging.',
+			};
+		case ChatErrorCode.RECEIVER_BANNED:
+			return {
+				message: 'This user is unavailable for messaging.',
+			};
+		case ChatErrorCode.NOT_FRIENDS:
+			return {
+				message: 'You cannot send messages because you are not friends.',
+				actionLabel: 'Go to Friends',
+				actionPath: '/friends',
+			};
+		case ChatErrorCode.NOT_ATTENDING:
+			return {
+				message: 'You must RSVP to this screening to chat in this group.',
+				actionLabel: 'View Screening',
+				actionPath: `/screenings/${conversationId}`,
+			};
+		case ChatErrorCode.SCREENING_NOT_FOUND:
+			return {
+				message: 'This screening event no longer exists.',
+				actionLabel: 'Back to Screenings',
+				actionPath: '/screenings',
+			};
+		default:
+			return type === 'DIRECT'
+				? {
+						message: 'You cannot send messages because you are not friends.',
+						actionLabel: 'Go to Friends',
+						actionPath: '/friends',
+				  }
+				: {
+						message: 'You must RSVP to this screening to chat in this group.',
+						actionLabel: 'View Screening',
+						actionPath: `/screenings/${conversationId}`,
+				  };
+	}
+}
+
 interface ChatWindowProps {
 	type: MessageType;
     conversationId?: string;
@@ -59,26 +112,24 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	const conversationKey = `${type}:${conversationId}`;
 	const activeConversationRef = useRef(conversationKey);
 
-
 	const [loading, setLoading] = useState(true);
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState('');
 	const [isSending, setIsSending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [sendError, setSendError] = useState<string | null>(null);
+	const [transientError, setTransientError] = useState<string | null>(null);
 	const [friendUser, setFriendUser] = useState<FriendUser | null>(null);
 	const [screeningInfo, setScreeningInfo] = useState<Screening | null>(null);
-	// const [isFriend, setIsFriend] = useState(true);
-	const [canSend, setCanSend] = useState(false);
+	const [disabledInfo, setDisabledInfo] = useState<DisabledInfo | null>(null);
 	// get history + friend info
 	useEffect(() => {
 		const currentKey = `${type}:${conversationId}`;
 		activeConversationRef.current = currentKey;
 	
-		setCanSend(true);
+		setDisabledInfo(null);
 		setInput('');
 		setIsSending(false);
-		setSendError(null);
+		setTransientError(null);
 		setMessages([]);
 		setFriendUser(null);
 		setScreeningInfo(null);
@@ -143,8 +194,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				setMessages((currentMessages) => mergeMessages(currentMessages, historyResult.value));
 			} else {
 				const status = getErrorStatus(historyResult.reason);
+				const errData = (historyResult.reason as any)?.data;
+				const errorCode = errData?.errorCode;
 				if (status === 403) {
-					setCanSend(false);
+					setDisabledInfo(getDisabledInfo(errorCode, type, conversationId));
 				} else if (status === 404 || status === 400) {
 					setError("This conversation doesn't exist.");
 				} else {
@@ -188,10 +241,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	function handleSend() {
 		const text = input.trim();
 		const currentTarget = conversationId;
-		if (!text || !canSend || isSending || !currentTarget || !socket) return;
+		if (!text || disabledInfo || isSending || !currentTarget || !socket) return;
 
 		setIsSending(true);
-		setSendError(null);
+		setTransientError(null);
 
 		const eventName = type === 'DIRECT' ? 'sendMessage' : 'sendGroupMessage';
 		const payload =
@@ -203,22 +256,24 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			payload,
 			(
 				timeoutError: Error | null,
-				response?: { status?: string; code?: number; message?: string },
+				response?: { status?: string; code?: number; errorCode?: string; message?: string },
 			) => {
 				if (activeConversationRef.current !== `${type}:${currentTarget}`) return;
 				setIsSending(false);
 
 				if (timeoutError) {
-					setSendError('Message could not be sent. Please try again.');
+					setTransientError('Message could not be sent. Please check your connection.');
 					return;
 				}
 
 				if (response?.status !== 'ok') {
-						if (response?.code === 403) {
-        					setCanSend(false);
-    					}
-    					setSendError(response?.message || 'Message could not be sent. Please try again.');
-    					return;
+					if (response?.code === 403) {
+						setTransientError(null);
+						setDisabledInfo(getDisabledInfo(response.errorCode, type, currentTarget));
+						return;
+					}
+					setTransientError(response?.message || 'Message could not be sent. Please try again.');
+					return;
 				}
 
 				setInput((curr) => (curr === text ? '' : curr));
@@ -334,7 +389,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				{/* empty */}
 				{!loading && !error && messages.length === 0 && (
 					<p className="text-center text-text-muted text-sm py-8">
-						{canSend? "No messages yet. Say hello!" : "No conversation history available."}
+						{!disabledInfo ? "No messages yet. Say hello!" : "No conversation history available."}
 					</p>
 				)}
 
@@ -373,13 +428,13 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				<div ref={bottomRef} />
 			</div>
 
-			{/* INPUT FORM */}
-			{sendError && (
+			{/* INPUT FORM OR DISABLED BANNER */}
+			{!disabledInfo && transientError && (
 				<p role="alert" className="mx-4 mt-3 py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">
-					{sendError}
+					{transientError}
 				</p>
 			)}
-			{error ? null : canSend ? (
+			{error ? null : !disabledInfo ? (
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
@@ -391,10 +446,13 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 						<input
 							type="text"
 							value={input}
-							disabled={!canSend || isSending}
+							disabled={isSending}
 							maxLength={500}
-							onChange={(e) => setInput(e.target.value)}
-							placeholder={canSend? "Type a message..." : "Messaging disabled"}
+							onChange={(e) => {
+								setInput(e.target.value);
+								if (transientError) setTransientError(null);
+							}}
+							placeholder={type === 'DIRECT' ? 'Type a message...' : 'Message the group attendees...'}
 							className="w-full py-2.5 px-6 bg-bg border border-border rounded-full text-sm focus:outline-none focus:border-brand transition-colors"
 						/>
 						{input.length > 400 && (
@@ -406,30 +464,27 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 					{/* send button */}
 					<button
 						type="submit"
-						disabled={!canSend || !input.trim() || isSending}
+						disabled={!input.trim() || isSending}
 						className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full text-sm font-bold transition-colors"
 					>
 						Send
 					</button>
 				</form>
-			):(
+			) : (
 				<div className="p-4 border-t border-border bg-bg flex items-center justify-between px-6 text-sm">
 					<span className="text-text-muted">
-						{
-							type === 'DIRECT'
-							? 'You cannot send messages because you are not friends.'
-							: 'You must RSVP to this screening to chat in this group.'
-						}
+						{disabledInfo.message}
 					</span>
-					<Button
-						variant="secondary"
-						size="md"
-						onClick={() => 
-							navigate(type === 'DIRECT' ? '/friends' : `/screenings/${conversationId}`)}
-						className="text-xs !py-1.5 !px-3"
-					>
-						{type === 'DIRECT' ? 'Go to Friends' : 'View Screening'}
-					</Button>
+					{disabledInfo.actionLabel && disabledInfo.actionPath && (
+						<Button
+							variant="secondary"
+							size="md"
+							onClick={() => navigate(disabledInfo.actionPath!)}
+							className="text-xs !py-1.5 !px-3"
+						>
+							{disabledInfo.actionLabel}
+						</Button>
+					)}
 				</div>
 			)}
 		</div>

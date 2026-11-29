@@ -1,6 +1,14 @@
 import { IsString, IsNotEmpty, MaxLength, IsUUID, } from 'class-validator';
 import { Transform } from 'class-transformer';
 
+export enum ChatErrorCode {
+	SENDER_BANNED = 'SENDER_BANNED',
+	RECEIVER_BANNED = 'RECEIVER_BANNED',
+	NOT_FRIENDS = 'NOT_FRIENDS',
+	NOT_ATTENDING = 'NOT_ATTENDING',
+	SCREENING_NOT_FOUND = 'SCREENING_NOT_FOUND',
+}
+
 class baseMessageDto
 {
 	@Transform(({ value }) => typeof value === 'string' ? value.trim() : value)

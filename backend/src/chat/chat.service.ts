@@ -5,7 +5,7 @@ import { Injectable,
 		NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatType } from '../generated/prisma/client.js';
-import { SendGroupMessageDto, SendMessageDto } from './dto/chat.dto';
+import { SendGroupMessageDto, SendMessageDto, ChatErrorCode } from './dto/chat.dto';
 
 @Injectable()
 export class ChatService 
@@ -15,6 +15,7 @@ export class ChatService
 	async assertUserCanChat(
 		userId: string,
 		bannedMessage = 'Your account has been banned.',
+		errorCode: ChatErrorCode = ChatErrorCode.SENDER_BANNED,
 	): Promise<void> {
 		const user = await this.prisma.user.findUnique({
 			where: { id: userId },
@@ -24,7 +25,10 @@ export class ChatService
 		if (!user)
 			throw new UnauthorizedException('User not found');
 		if (user.isBanned)
-			throw new ForbiddenException(bannedMessage);
+			throw new ForbiddenException({
+				errorCode,
+				message: bannedMessage,
+			});
 	}
 
 	private async checkFriendship(senderId: string, receiverId: string): Promise<boolean>{
@@ -54,16 +58,19 @@ export class ChatService
 		const { receiverId, content } = dto;
 		const cleanContent = content.trim();
 
-		await this.assertUserCanChat(senderId);
+		await this.assertUserCanChat(senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED);
 
 		if (receiverId === senderId)
 			throw new BadRequestException('Message cannot be sent to yourself');
 		
 		const isFriend = await this.checkFriendship(senderId, receiverId);
 		if (!isFriend)
-			throw new ForbiddenException('You are not friends yet');
+			throw new ForbiddenException({
+				errorCode: ChatErrorCode.NOT_FRIENDS,
+				message: 'You are not friends yet',
+			});
 
-		await this.assertUserCanChat(receiverId, 'This user is unavailable for messaging.');
+		await this.assertUserCanChat(receiverId, 'This user is unavailable for messaging.', ChatErrorCode.RECEIVER_BANNED);
 		
 		return this.prisma.message.create({
 			data:{
@@ -79,7 +86,10 @@ export class ChatService
 	async getDirectHistory(userId: string, friendId: string, limit: number = 50,){
 		const isFriend = await this.checkFriendship(userId, friendId);
 		if (!isFriend)
-			throw new ForbiddenException('You are not friends yet');
+			throw new ForbiddenException({
+				errorCode: ChatErrorCode.NOT_FRIENDS,
+				message: 'You are not friends yet',
+			});
 		const safeLimit = this.getSafeLimit(limit);
 		const messages = await this.prisma.message.findMany({
 			where:{
@@ -109,7 +119,10 @@ export class ChatService
 			where:{ id:screeningId },
 		});
 		if (!screening)
-			throw new NotFoundException('Screening not found');
+			throw new NotFoundException({
+				errorCode: ChatErrorCode.SCREENING_NOT_FOUND,
+				message: 'Screening not found',
+			});
 		
 		const rsvp = await this.prisma.rsvp.findUnique({
 			where:{ 
@@ -120,13 +133,16 @@ export class ChatService
 		},
 	});
 		if (!rsvp)
-			throw new ForbiddenException('User will not attend this screening');
+			throw new ForbiddenException({
+				errorCode: ChatErrorCode.NOT_ATTENDING,
+				message: 'User will not attend this screening',
+			});
 	}
 
 	async sendGroupMessage(senderId: string, dto: SendGroupMessageDto){
 		const { screeningId, content } = dto;
 		const cleanContent = content.trim();
-		await this.assertUserCanChat(senderId);
+		await this.assertUserCanChat(senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED);
 		await this.assertUserIsAttending(senderId, screeningId);
 		return this.prisma.message.create({
 			data:{
@@ -140,7 +156,7 @@ export class ChatService
 	}
 
 	async getGroupHistory(userId: string, screeningId: string, limit: number = 50){
-		await this.assertUserCanChat(userId);
+		await this.assertUserCanChat(userId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED);
 		await this.assertUserIsAttending(userId, screeningId);
 		const safeLimit = this.getSafeLimit(limit);
 		const messages = await this.prisma.message.findMany({

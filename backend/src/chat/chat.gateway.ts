@@ -108,9 +108,13 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     catch(error){
       const errorMessage = error instanceof Error ? error.message: 'Failed to send message';
       const statusCode = error instanceof HttpException ? error.getStatus() : 500;
+      const errorResponse = error instanceof HttpException ? error.getResponse() : null;
+      const errorCode = typeof errorResponse === 'object' && errorResponse !== null && 'errorCode' in errorResponse
+        ? (errorResponse as any).errorCode
+        : undefined;
 
-      client.emit('chatError', { message: errorMessage });
-      return { status: 'error', code: statusCode, message: errorMessage };
+      client.emit('chatError', { message: errorMessage, errorCode });
+      return { status: 'error', code: statusCode, errorCode, message: errorMessage };
     }
   }
 
@@ -137,8 +141,13 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
       } catch (error) {
           const errorMessage = error instanceof Error ? error.message : 'Failed to send message';
           const statusCode = error instanceof HttpException ? error.getStatus() : 500;
-          client.emit('chatError', { message: errorMessage });
-          return { status: 'error', code: statusCode, message: errorMessage };
+          const errorResponse = error instanceof HttpException ? error.getResponse() : null;
+          const errorCode = typeof errorResponse === 'object' && errorResponse !== null && 'errorCode' in errorResponse
+            ? (errorResponse as any).errorCode
+            : undefined;
+
+          client.emit('chatError', { message: errorMessage, errorCode });
+          return { status: 'error', code: statusCode, errorCode, message: errorMessage };
       }
   }
 }

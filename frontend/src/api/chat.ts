@@ -1,3 +1,11 @@
+export enum ChatErrorCode {
+	SENDER_BANNED = 'SENDER_BANNED',
+	RECEIVER_BANNED = 'RECEIVER_BANNED',
+	NOT_FRIENDS = 'NOT_FRIENDS',
+	NOT_ATTENDING = 'NOT_ATTENDING',
+	SCREENING_NOT_FOUND = 'SCREENING_NOT_FOUND',
+}
+
 type ApiFetch = (path: string, options?: RequestInit) => Promise<any>;
 
 export const getDirectHistory = (apiFetch: ApiFetch, friendId: string, limit = 50) =>
