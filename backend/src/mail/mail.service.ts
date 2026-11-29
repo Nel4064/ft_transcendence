@@ -2,10 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as nodemailer from 'nodemailer';
 
-// Returns '' when the secret is missing, so the app still starts without Mailtrap
+// Returns '' when the secret is missing or is the Makefile's "placeholder",
+// so the app still starts without Mailtrap (emails go to the logs)
 function readSecret(name: string): string {
   try {
-    return fs.readFileSync(`/run/secrets/${name}`, 'utf8').trim();
+    const value = fs.readFileSync(`/run/secrets/${name}`, 'utf8').trim();
+    return value === 'placeholder' ? '' : value;
   } catch {
     return '';
   }
