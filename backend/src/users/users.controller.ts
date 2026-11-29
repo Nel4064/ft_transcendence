@@ -64,9 +64,15 @@ export class UsersController {
     const data = await this.usersService.exportUserData(req.user.userId);
     try {
       const { subject, text } = exportMail(data.language, data.displayName, data.exportedAt);
-      await this.mailService.send(data.email, subject, text);
+      const sent = await this.mailService.send(data.email, subject, text);
+      // Audit trail: the event and the user id, never the address or the content
+      this.logger.log(sent
+        ? `Export email sent to user ${data.id}`
+        : `Export email skipped for user ${data.id} (SMTP not configured)`);
     } catch (err) {
-      this.logger.error(`Export email to user ${data.id} failed: ${(err as Error).message}`);
+      // Log SMTP codes only: Nodemailer's error message can contain the recipient address
+      const { code, responseCode } = err as { code?: string; responseCode?: number };
+      this.logger.error(`Export email to user ${data.id} failed (code=${code ?? 'unknown'}, smtp=${responseCode ?? '-'})`);
     }
     return data;
   }

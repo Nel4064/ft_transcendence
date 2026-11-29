@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as nodemailer from 'nodemailer';
 
 // Returns '' when the secret is missing or is the Makefile's "placeholder",
-// so the app still starts without Mailtrap (emails go to the logs)
+// so the app still starts without Mailtrap (emails are then skipped)
 function readSecret(name: string): string {
   try {
     const value = fs.readFileSync(`/run/secrets/${name}`, 'utf8').trim();
@@ -24,7 +24,7 @@ export class MailService {
     const user = readSecret('smtp_user');
     const pass = readSecret('smtp_pw');
     if (!host || !user || !pass) {
-      this.logger.warn('SMTP not configured: emails will be printed in the logs');
+      this.logger.warn('SMTP not configured: emails will not be sent');
       return null;
     }
     return nodemailer.createTransport({
@@ -34,12 +34,14 @@ export class MailService {
     });
   }
 
-  // Throws if sending fails: the caller decides whether that blocks the operation
-  async send(to: string, subject: string, text: string): Promise<void> {
+  // Returns true if sent, false if skipped (SMTP not configured).
+  // Throws if sending fails: the caller decides whether that blocks the operation.
+  // Never logs the address or the content: they are personal data (and may hold a secret link).
+  async send(to: string, subject: string, text: string): Promise<boolean> {
     if (!this.transporter) {
-      this.logger.log(`[mail] to=${to} subject="${subject}"\n${text}`);
-      return;
+      return false;
     }
     await this.transporter.sendMail({ from: this.from, to, subject, text });
+    return true;
   }
 }
