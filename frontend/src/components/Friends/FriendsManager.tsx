@@ -3,11 +3,11 @@ import Input from '../Input/Input';
 import EmptyState from '../EmptyState/EmptyState';
 import Loader from '../Loader/Loader';
 import FriendsCard from './FriendsCard';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { io } from 'socket.io-client';
+import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket';
 import {
     getFriends,
     getPendingRequests,
@@ -90,26 +90,52 @@ export default function FriendsManager() {
         setTimeout(() => setMessage(null), 3000);
     };
 
+    const latestHandlersRef = useRef({
+        fetchFriends,
+        fetchPendingRequests,
+        showNotification,
+        t,
+    });
+
     useEffect(() => {
-        if (!user) return;
+        latestHandlersRef.current = {
+            fetchFriends,
+            fetchPendingRequests,
+            showNotification,
+            t,
+        };
+    });
 
-        const socket = io('/notifications', { transports: ['websocket'] });
+    useEffect(() => {
+        if (!user?.id) return;
 
-        socket.on('notification', (n: { type: string; payload: Record<string, string>; createdAt: string }) => {
+        const socket = acquireNotificationsSocket();
+
+        const handleNotification = (n: { type: string; payload: Record<string, string>; createdAt: string }) => {
+            const {
+                fetchFriends: latestFetchFriends,
+                fetchPendingRequests: latestFetchPendingRequests,
+                showNotification: latestShowNotification,
+                t: latestT,
+            } = latestHandlersRef.current;
+
             if (n.type === 'FRIEND_REQUEST' && n.payload.receiverId === user.id) {
-                fetchPendingRequests();
+                latestFetchPendingRequests();
             }
 
             if (n.type === 'FRIEND_ACCEPTED' && n.payload.receiverId === user.id) {
-                fetchFriends();
-                showNotification(t('friends.notifications.requestAcceptedByOther'), 'success');
+                latestFetchFriends();
+                latestShowNotification(latestT('friends.notifications.requestAcceptedByOther'), 'success');
             }
-        });
+        };
+
+        socket.on('notification', handleNotification);
 
         return () => {
-            socket.disconnect();
+            socket.off('notification', handleNotification);
+            releaseNotificationsSocket();
         };
-    }, [user, t]);
+    }, [user?.id]);
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
