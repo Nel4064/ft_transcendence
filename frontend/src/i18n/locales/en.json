@@ -53,6 +53,7 @@
     "errors": {
       "twoFactorEnabled": "2FA is enabled. Please enter the 6-digit code from your authenticator app.",
       "oauthFailed": "42 OAuth login failed: {{error}}",
+      "sessionExpired": "Your session has expired. Please sign in again.",
       "enterCode": "Please enter the 6-digit code",
       "loginFailed": "Login failed",
       "missingUserId": "Missing user ID. Please sign in again.",
