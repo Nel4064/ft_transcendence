@@ -9,7 +9,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: NotificationsGateway,
-  ) {}
+  ) { }
 
   // Saves one notification per user except the actor, then pushes it live to connected browsers
   async notifyAllUsers(type: NotificationKind, payload: Record<string, string>, actorId: string) {
@@ -19,15 +19,24 @@ export class NotificationsService {
     await this.notifyUsers(type, payload, actorId, users.map((u) => u.id));
   }
 
-// Saves one notification par recipient(never the actor), then pushes over the socket
-  async notifyUsers(type: NotificationKind, payload: Record<string, string>, actorId: string, recipientIds: string[]) {
+  // Saves one notification par recipient(never the actor), then pushes over the socket
+  // Saves one notification per recipient (never the actor), then pushes over the socket
+  async notifyUsers(
+    type: NotificationKind,
+    payload: Record<string, string>,
+    actorId: string,
+    recipientIds: string[],
+  ) {
     const ids = [...new Set(recipientIds)].filter((id) => id !== actorId);
     if (ids.length === 0) return;
 
     await this.prisma.notification.createMany({
       data: ids.map((userId) => ({ userId, type, payload, actorId })),
     });
-    this.gateway.sendNotification({ type, payload, createdAt: new Date().toISOString() });
+    this.gateway.sendNotification(
+      { type, payload, createdAt: new Date().toISOString() },
+      ids,
+    );
   }
 
   // Latest notifications received by one user, with who caused each one
