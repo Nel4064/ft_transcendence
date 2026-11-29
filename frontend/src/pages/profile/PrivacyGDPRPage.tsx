@@ -34,7 +34,7 @@ function PrivacyGDPRPage() {
             link.click()
             URL.revokeObjectURL(url)
 
-            setSuccess(t('profile.privacy.exportSuccess', 'Your data was downloaded. You will receive a confirmation email.'))
+            setSuccess(t('profile.privacy.exportSuccess', 'Your data was downloaded.'))
         } catch (err: any) {
             setError(err.message || t('profile.privacy.exportFailed', 'Data export failed.'))
         }
