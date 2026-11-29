@@ -11,7 +11,7 @@ function ProfilePage() {
 
 	const settingsLinks = [
 		{ to: '/profile/edit', label: t('profile.links.edit', 'Edit profile') },
-		{ to: '/profile/security', label: t('profile.links.security', 'Manage two-factor authentication') },
+		{ to: '/profile/security', label: t('profile.links.security', 'Secure my account') },
 		{ to: '/profile/privacy', label: t('profile.links.privacy', 'Download or delete my data (GDPR)') },
 	]
 

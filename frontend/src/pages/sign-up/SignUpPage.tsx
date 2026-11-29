@@ -5,6 +5,7 @@ import { apiFetch, useAuth } from '../../context/AuthContext'
 import Button, { buttonClass } from '../../components/button/Button'
 import Input from '../../components/Input/Input'
 import Heading from '../../components/Heading/Heading'
+import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, USERNAME_PATTERN } from '../../utils/limits'
 
 const linkClass = 'text-brand hover:text-brand-hover'
 
@@ -41,8 +42,16 @@ function SignUpPage() {
 
 	async function handleSubmit(e: FormEvent) {
 		e.preventDefault()
+		if (!USERNAME_PATTERN.test(username)) {
+			setError(t('signUp.errors.usernameInvalid'))
+			return
+		}
 		if (password !== confirmPassword) {
 			setError(t('signUp.errors.passwordMismatch'))
+			return
+		}
+		if (password.length > MAX_PASSWORD_LENGTH) {
+			setError(t('signUp.errors.passwordTooLong', { max: MAX_PASSWORD_LENGTH }))
 			return
 		}
 		if (!acceptTerms) {
@@ -95,7 +104,7 @@ function SignUpPage() {
 							placeholder={t('signUp.placeholders.password')}
 							onChange={(e) => setPassword(e.target.value)}
 							required
-							minLength={6}
+							minLength={MIN_PASSWORD_LENGTH}
 						/>
 
 						<Input
@@ -105,7 +114,7 @@ function SignUpPage() {
 							placeholder={t('signUp.placeholders.confirmPassword')}
 							onChange={(e) => setConfirmPassword(e.target.value)}
 							required
-							minLength={6}
+							minLength={MIN_PASSWORD_LENGTH}
 						/>
 
 						<label className="mt-3 pb-2 text-body text-text-light flex items-start gap-2">
