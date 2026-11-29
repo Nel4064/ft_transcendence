@@ -45,7 +45,7 @@ function ProfileSummary({ profile, children }: ProfileSummaryProps) {
                 title={t('profile.summary.aboutMe', 'About Me')}
                 className="flex flex-col gap-3"
             >
-                <p className="text-body text-text whitespace-pre-wrap">
+                <p className="text-body text-text whitespace-pre-wrap break-words">
                     {profile.bio || t('profile.summary.emptyBio', 'Nothing here yet.')}
                 </p>
             </Card>

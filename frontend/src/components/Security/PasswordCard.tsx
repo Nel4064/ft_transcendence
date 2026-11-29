@@ -6,6 +6,7 @@ import Button from '../button/Button'
 import Card from '../Card/Card'
 import Input from '../Input/Input'
 import Message from '../Message/Message'
+import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '../../utils/limits'
 
 // Change the local password: a row with a button that opens a 3-field form
 function PasswordCard() {
@@ -36,6 +37,10 @@ function PasswordCard() {
             setError(t('profile.password.mismatch', 'The new passwords do not match.'))
             return
         }
+        if (newPassword.length > MAX_PASSWORD_LENGTH) {
+            setError(t('profile.password.tooLong', { max: MAX_PASSWORD_LENGTH }))
+            return
+        }
         try {
             await apiFetch('/api/users/me/password', {
                 method: 'PATCH',
@@ -55,7 +60,7 @@ function PasswordCard() {
 
             <ActionRow
                 title={t('profile.password.title', 'Password')}
-                description={t('profile.password.description', 'Use at least 6 characters.')}
+                description={t('profile.password.description', { min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })}
             >
                 {!isOpen && (
                     <Button onClick={() => setIsOpen(true)}>
@@ -81,7 +86,7 @@ function PasswordCard() {
                         size="md"
                         type="password"
                         autoComplete="new-password"
-                        minLength={6}
+                        minLength={MIN_PASSWORD_LENGTH}
                         label={t('profile.password.newLabel', 'New password')}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
@@ -92,7 +97,7 @@ function PasswordCard() {
                         size="md"
                         type="password"
                         autoComplete="new-password"
-                        minLength={6}
+                        minLength={MIN_PASSWORD_LENGTH}
                         label={t('profile.password.confirmLabel', 'Confirm new password')}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}

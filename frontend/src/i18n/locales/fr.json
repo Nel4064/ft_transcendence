@@ -27,6 +27,7 @@
     },
     "errors": {
       "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "passwordTooLong": "Le mot de passe ne doit pas dépasser {{max}} caractères",
       "mustAcceptTerms": "Vous devez accepter les conditions d'utilisation",
       "registrationFailed": "Échec de l'inscription"
     }
@@ -81,20 +82,23 @@
       "bioLabel": "À propos de moi",
       "bioPlaceholder": "Écrivez quelque chose sur vous...",
       "languageLabel": "Langue",
-      "saveButton": "Enregistrer les modifications"
+      "saveButton": "Enregistrer les modifications",
+      "displayNameLength": "Le nom affiché doit contenir entre 1 et {{max}} caractères.",
+      "bioTooLong": "La rubrique « À propos de moi » ne doit pas dépasser {{max}} caractères."
     },
     "security": {
       "heading": "Sécurité"
     },
     "password": {
       "title": "Mot de passe",
-      "description": "Au moins 6 caractères.",
+      "description": "Entre {{min}} et {{max}} caractères.",
       "changeButton": "Changer le mot de passe",
       "currentLabel": "Mot de passe actuel",
       "newLabel": "Nouveau mot de passe",
       "confirmLabel": "Confirmer le nouveau mot de passe",
       "saveButton": "Enregistrer le mot de passe",
       "mismatch": "Les nouveaux mots de passe ne correspondent pas.",
+      "tooLong": "Le nouveau mot de passe ne doit pas dépasser {{max}} caractères.",
       "success": "Mot de passe modifié avec succès.",
       "failed": "Échec du changement de mot de passe."
     },
