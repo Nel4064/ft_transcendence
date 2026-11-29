@@ -9,6 +9,7 @@ import Heading from '../../components/Heading/Heading'
 import Input from '../../components/Input/Input'
 import Message from '../../components/Message/Message'
 import Select from '../../components/Select/Select'
+import { MAX_DISPLAY_NAME_LENGTH, MAX_BIO_LENGTH } from '../../utils/limits'
 
 function EditProfilePage() {
   const { t, i18n } = useTranslation()
@@ -40,10 +41,23 @@ function EditProfilePage() {
     void i18n.changeLanguage(nextLang)
   }
 
+  // Live checks: the user can keep typing, the field turns red with a message
+  const nameTooLong = displayName.length > MAX_DISPLAY_NAME_LENGTH
+  const bioTooLong = bio.length > MAX_BIO_LENGTH
+
   async function handleUpdateProfile(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setSuccessMsg('')
+    // Client-side check, translated (the backend checks the same rules again)
+    if (displayName.trim().length < 1 || nameTooLong) {
+      setError(t('profile.edit.displayNameLength', { max: MAX_DISPLAY_NAME_LENGTH }))
+      return
+    }
+    if (bioTooLong) {
+      setError(t('profile.edit.bioTooLong', { max: MAX_BIO_LENGTH }))
+      return
+    }
     try {
       const data = await apiFetch('/api/users/me', {
         method: 'PATCH',
@@ -100,10 +114,9 @@ function EditProfilePage() {
         <BackButton />
         <Heading level="title">{t('profile.edit.heading', 'Edit profile')}</Heading>
 
-        {error && <Message tone="danger">{error}</Message>}
-        {successMsg && <Message tone="success">{successMsg}</Message>}
-
         <Card padding="lg" className="flex flex-col gap-6">
+          {error && <Message tone="danger">{error}</Message>}
+          {successMsg && <Message tone="success">{successMsg}</Message>}
           <div className="flex items-center gap-4">
             <Avatar size={130} />
             <Button variant="primary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
@@ -128,6 +141,7 @@ function EditProfilePage() {
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
+              error={nameTooLong ? t('profile.edit.displayNameLength', { max: MAX_DISPLAY_NAME_LENGTH }) : undefined}
               placeholder={t('profile.edit.displayNamePlaceholder', 'Enter your display name')}
             />
 
@@ -138,6 +152,7 @@ function EditProfilePage() {
               type="text"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
+              error={bioTooLong ? t('profile.edit.bioTooLong', { max: MAX_BIO_LENGTH }) : undefined}
               placeholder={t('profile.edit.bioPlaceholder', 'Write something about yourself...')}
             />
 

@@ -27,6 +27,8 @@
     },
     "errors": {
       "passwordMismatch": "Passwords do not match",
+      "passwordTooLong": "Password must be at most {{max}} characters long",
+      "usernameInvalid": "Username must be 2 to 42 characters: letters, digits, _ or -",
       "mustAcceptTerms": "You must accept the terms and conditions",
       "registrationFailed": "Registration failed"
     }
@@ -62,7 +64,7 @@
   "profile": {
     "links": {
       "edit": "Edit profile",
-      "security": "Manage two-factor authentication",
+      "security": "Secure my account",
       "privacy": "Download or delete my data (GDPR)"
     },
     "avatar": {
@@ -82,11 +84,28 @@
       "bioLabel": "About Me",
       "bioPlaceholder": "Write something about yourself...",
       "languageLabel": "Language",
-      "saveButton": "Save Profile Changes"
+      "saveButton": "Save Profile Changes",
+      "displayNameLength": "Display name must be 1 to {{max}} characters long.",
+      "bioTooLong": "About me must be at most {{max}} characters long."
+    },
+    "security": {
+      "heading": "Security"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Use {{min}} to {{max}} characters.",
+      "changeButton": "Change password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "confirmLabel": "Confirm new password",
+      "saveButton": "Save password",
+      "mismatch": "The new passwords do not match.",
+      "tooLong": "The new password must be at most {{max}} characters long.",
+      "success": "Password changed successfully.",
+      "failed": "Failed to change password."
     },
     "twoFactor": {
       "heading": "Two-Factor Authentication (2FA)",
-      "appTitle": "Authenticator app",
       "enabled": "Enabled",
       "disabled": "Disabled",
       "description": "Secure your account using an authenticator app.",

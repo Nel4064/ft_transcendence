@@ -32,7 +32,7 @@ function ProfileSummary({ profile, children }: ProfileSummaryProps) {
                 <Avatar src={profile.avatarUrl} name={name} size={100} />
                 <div>
                     <Heading level="section" as="h1">{name}</Heading>
-                    <p className="text-small text-text-muted">{profile.username}</p>
+                    <p className="text-small text-text-muted">@{profile.username}</p>
                     <div className="flex items-center justify-center gap-2 mt-3">
                         {profile.role && <RoleBadge role={profile.role} />}
                         {profile.language && <LanguageBadge language={profile.language} />}
@@ -45,7 +45,7 @@ function ProfileSummary({ profile, children }: ProfileSummaryProps) {
                 title={t('profile.summary.aboutMe', 'About Me')}
                 className="flex flex-col gap-3"
             >
-                <p className="text-body text-text whitespace-pre-wrap">
+                <p className="text-body text-text whitespace-pre-wrap break-words">
                     {profile.bio || t('profile.summary.emptyBio', 'Nothing here yet.')}
                 </p>
             </Card>

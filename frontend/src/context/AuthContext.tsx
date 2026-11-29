@@ -14,6 +14,7 @@ export type User = {
   avatarUrl?: string | null
   role: 'USER' | 'ADMIN'
   twoFactorEnabled?: boolean
+  hasPassword?: boolean   // false for 42 OAuth accounts (no local password)
   displayName: string
   language: string
   bio?: string | null
