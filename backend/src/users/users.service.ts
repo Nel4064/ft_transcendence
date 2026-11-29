@@ -1,15 +1,20 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from '../auth/dto/auth.dto';
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, GoneException, ForbiddenException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { ChangePasswordDto } from '../auth/dto/auth.dto'
 import * as fs from 'fs';
 import * as path from 'path';
-import { Role } from '@generated/prisma/client';
+import { Role, NotificationType } from '@generated/prisma/client';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+  ) { }
+
   async getAllPublicUsers() {
     return this.prisma.user.findMany({
       select: {
@@ -60,9 +65,7 @@ export class UsersService {
   }
 
   // GDPR export: everything linked to this user, as one object.
-  // other people only appear by username / display name.
   async exportUserData(userId: string) {
-    // Reused for every "other person": name only, never their email or id
     const otherUser = { select: { displayName: true } };
 
     const user = await this.prisma.user.findUnique({
@@ -161,7 +164,7 @@ export class UsersService {
       }
     }
 
-    // 3. Update the new avatar URL in the database
+    // Update the new avatar URL in the database
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: { avatarUrl: newAvatarUrl },
@@ -210,6 +213,87 @@ export class UsersService {
     return { message: 'Password changed successfully' };
   }
 
-  
+  // Derived secret: a deletion token is never accepted as a login token, and vice versa
+  private deletionSecret(): string {
+    return `${process.env.JWT_SECRET}:account-deletion`;
+  }
 
+  // Email 1: signed link token, valid 30 minutes
+  createDeletionToken(userId: string): string {
+    return this.jwtService.sign(
+      { sub: userId, purpose: 'account-deletion' },
+      { secret: this.deletionSecret(), expiresIn: '30m' },
+    );
+  }
+
+  // Returns the user id if the token is valid, not expired and made for deletion
+  verifyDeletionToken(token: string): string {
+    try {
+      const payload = this.jwtService.verify<{ sub: string; purpose: string }>(token, {
+        secret: this.deletionSecret(),
+      });
+      if (payload.purpose !== 'account-deletion') {
+        throw new Error('wrong purpose');
+      }
+      return payload.sub;
+    } catch {
+      throw new BadRequestException('Invalid or expired deletion link');
+    }
+  }
+
+  // Deletes the user and everything linked to them.
+  async deleteAccount(userId: string) {
+    // 1. Read what we need BEFORE the row disappears (live only within this method)
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, displayName: true, language: true, avatarUrl: true },
+    });
+    if (!user) {
+      throw new GoneException('This account has already been deleted');
+    }
+
+    // 2. One transaction: everything is deleted, or nothing is
+    await this.prisma.$transaction([
+      // Notifications this user caused for others: delete the friend ones
+      // (meaningless without their author); club ones are kept, see below
+      this.prisma.notification.deleteMany({
+        where: {
+          actorId: userId,
+          type: {
+            in: [NotificationType.FRIEND_REQUEST, NotificationType.FRIEND_ACCEPTED, NotificationType.FRIEND_RSVP],
+          },
+        },
+      }),
+      // Cascade deletes: friendships, friend requests, RSVPs, messages, notifications received.
+      // SetNull anonymises: club notifications this user caused (shown as "CineClub")
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
+
+    // 3. The avatar file lives on disk, outside the database: we remove it "manually"
+    this.deleteUploadedFile(user.avatarUrl);
+
+    return {
+      email: user.email,
+      displayName: user.displayName,
+      language: user.language,
+      deletedAt: new Date().toISOString(),
+    };
+  }
+
+  // Deletes a file only if it really is inside uploads/ (never an external URL or "../" path)
+  private deleteUploadedFile(fileUrl: string | null) {
+    if (!fileUrl?.startsWith('/uploads/')) {
+      return;   // no avatar file (e.g. seed users' Unsplash pictures, with external URL only)
+    }
+    const uploadsDir = path.resolve(process.cwd(), 'uploads');
+    const filePath = path.resolve(process.cwd(), '.' + fileUrl);
+    if (!filePath.startsWith(uploadsDir + path.sep)) {
+      return;   // "/uploads/../package.json" would resolve outside uploads/: refuse
+    }
+    try {
+      fs.unlinkSync(filePath);
+    } catch {
+      // Already gone: nothing to do
+    }
+  }
 }
