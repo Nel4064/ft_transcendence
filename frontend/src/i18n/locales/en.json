@@ -85,7 +85,7 @@
     },
     "twoFactor": {
       "heading": "Two-Factor Authentication (2FA)",
-      "statusLabel": "Status:",
+      "appTitle": "Authenticator app",
       "enabled": "Enabled",
       "disabled": "Disabled",
       "description": "Secure your account using an authenticator app.",
@@ -98,6 +98,20 @@
       "disablePrompt": "Enter the 6-digit code from your authenticator app to disable 2FA:",
       "confirmDisableButton": "Confirm & Disable",
       "cancelButton": "Cancel"
+    },
+    "privacy": {
+      "heading": "Download or delete my data",
+      "intro": "You can download everything CineClub holds about your account, or permanently delete it, at any time.",
+      "exportTitle": "Export my data",
+      "exportDescription": "Profile, RSVPs, friends and messages, as a file.",
+      "exportButton": "Export",
+      "exportFailed": "Data export failed.",
+      "exportSuccess": "Your data was downloaded.",
+      "deleteTitle": "Delete my account",
+      "deleteDescription": "Permanent. This cannot be undone.",
+      "deleteButton": "Delete",
+      "deleteConfirm": "Delete your account permanently?\n This cannot be undone.",
+      "deleteUnavailable": "Account deletion is not available yet."
     },
     "logoutButton": "Logout",
     "messages": {

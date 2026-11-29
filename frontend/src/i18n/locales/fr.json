@@ -85,7 +85,7 @@
     },
     "twoFactor": {
       "heading": "Authentification à deux facteurs (2FA)",
-      "statusLabel": "Statut :",
+      "appTitle": "Application d'authentification",
       "enabled": "Activée",
       "disabled": "Désactivée",
       "description": "Sécurisez votre compte à l'aide d'une application d'authentification.",
@@ -98,6 +98,20 @@
       "disablePrompt": "Saisissez le code à 6 chiffres de votre application d'authentification pour désactiver la 2FA :",
       "confirmDisableButton": "Confirmer et désactiver",
       "cancelButton": "Annuler"
+    },
+    "privacy": {
+      "heading": "Télécharger ou supprimer mes données",
+      "intro": "Vous pouvez à tout moment télécharger toutes les données que CineClub détient sur votre compte, ou le supprimer définitivement.",
+      "exportTitle": "Exporter mes données",
+      "exportDescription": "Profil, réservations, amis et messages, dans un fichier.",
+      "exportButton": "Exporter",
+      "exportFailed": "L'export des données a échoué.",
+      "exportSuccess": "Vos données ont été téléchargées.",
+      "deleteTitle": "Supprimer mon compte",
+      "deleteDescription": "Définitif. Cette action est irréversible.",
+      "deleteButton": "Supprimer",
+      "deleteConfirm": "Supprimer définitivement votre compte ?\n Cette action est irréversible.",
+      "deleteUnavailable": "La suppression du compte n'est pas encore disponible."
     },
     "logoutButton": "Déconnexion",
     "messages": {

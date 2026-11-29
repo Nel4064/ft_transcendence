@@ -20,7 +20,7 @@ type DialogProps = {
 const dialogClass =
     "m-auto w-[calc(100%-2rem)] max-w-md p-6 rounded-lg border border-border bg-surface text-text shadow-card " +
     "backdrop:bg-black/40"
-const messageClass = "text-body text-text"
+const messageClass = "text-body text-text whitespace-pre-line"
 
 function Dialog({ open, kind, message, tone = 'info', danger = false, confirmLabel, onClose }: DialogProps) {
     const { t } = useTranslation()
