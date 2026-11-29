@@ -51,6 +51,7 @@ function App() {
 					<Route path="/screenings/:id" element={<ScreenDetailsPage />} />
 					<Route path="/friends" element={<FriendsPage />} />
 					<Route path="/users/:id" element={<UserProfilePage />} />
+					<Route path="/chat" element={<ChatPage />} />
 					<Route path="/chat/:friendId" element={<ChatPage />} />
 					<Route path="/calendar" element={<CalendarPage />} />
 					<Route path="/profile/security" element={<Security2FAPage />} />
