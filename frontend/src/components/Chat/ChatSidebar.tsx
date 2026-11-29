@@ -103,7 +103,7 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                             ) : (
                                 <div className="space-y-2">
                                     {eventGroups.map((group) => {
-                                        // const unreadCount = unreadCounts[group.id] ?? 0;
+                                        const unreadCount = unreadCounts[group.id] ?? 0;
                                     return (
                                         <button
                                             key={group.id}
@@ -123,14 +123,14 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                         <span className="min-w-0 flex-1 truncate font-medium">
                                             {group.filmTitle}
                                         </span>
-                                        {/* {unreadCount > 0 && (
+                                        {unreadCount > 0 && (
                                             <span
                                                 aria-label={`${unreadCount} unread messages`}
                                                 className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-xs font-semibold text-white"
                                             >
                                                 {unreadCount > 99 ? '99+' : unreadCount}
                                             </span>
-                                        )} */}
+                                        )}
                                     </button>
                                 );
                             })}

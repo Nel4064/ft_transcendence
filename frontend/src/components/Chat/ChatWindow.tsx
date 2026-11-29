@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { getDirectHistory } from '../../api/chat'
+import { getDirectHistory, getGroupHistory } from '../../api/chat'
 import type { Socket } from 'socket.io-client'
 import Avatar from '../../components/Avatar/Avatar'
 import Button from '../../components/button/Button'
 import MessageBubble from './MessageBubble'
 import { isSameDate, getMessageDateLabel } from '../../utils/formatMessageTime'
 import { mergeMessages, shouldGroupMessage } from '../../utils/groupedMessages'
+import { getScreening, type Screening } from '../../api/screenings'
 
 const UUID_REGEX =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,11 +21,15 @@ function getErrorStatus(error: unknown): number | undefined {
 	return undefined;
 }
 
+export type MessageType = 'DIRECT' | 'EVENT';
+
 export type Message = {
 	id: string;
+	type: MessageType;
 	content: string;
 	senderId: string;
-	receiverId: string;
+	receiverId: string | null;
+	screeningId: string | null;
 	createdAt: string;
 	sender: {
 		id: string;
@@ -42,15 +47,18 @@ export type FriendUser = {
 };
 
 interface ChatWindowProps {
-    friendId?: string;
+	type: MessageType;
+    conversationId?: string;
 	socket: Socket | null;
 }
 
-export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
+export default function ChatWindow({ type, conversationId, socket }: ChatWindowProps) {
 	const { user, apiFetch } = useAuth();
 	const navigate = useNavigate();
 	const bottomRef = useRef<HTMLDivElement | null>(null);
-	const activeFriendIdRef = useRef(friendId);
+	const conversationKey = `${type}:${conversationId}`;
+	const activeConversationRef = useRef(conversationKey);
+
 
 	const [loading, setLoading] = useState(true);
 	const [messages, setMessages] = useState<Message[]>([]);
@@ -59,19 +67,27 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 	const [error, setError] = useState<string | null>(null);
 	const [sendError, setSendError] = useState<string | null>(null);
 	const [friendUser, setFriendUser] = useState<FriendUser | null>(null);
-	const [isFriend, setIsFriend] = useState(true);
+	const [screeningInfo, setScreeningInfo] = useState<Screening | null>(null);
+	// const [isFriend, setIsFriend] = useState(true);
+	const [canSend, setCanSend] = useState(false);
 	// get history + friend info
 	useEffect(() => {
-		activeFriendIdRef.current = friendId;
-		setIsFriend(true);
+		const currentKey = `${type}:${conversationId}`;
+		activeConversationRef.current = currentKey;
+	
+		setCanSend(true);
 		setInput('');
 		setIsSending(false);
 		setSendError(null);
 		setMessages([]);
 		setFriendUser(null);
-		if (!friendId) return;
-
-		if (!UUID_REGEX.test(friendId)) {
+		setScreeningInfo(null);
+	
+		if (!conversationId){
+			setLoading(false);
+			return;
+		}
+		if (!UUID_REGEX.test(conversationId)) {
 			setError("This conversation doesn't exist.");
 			setLoading(false);
 			return;
@@ -89,14 +105,25 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
     		// 	),
     		// 	apiFetch(`/users/${friendId}`),
 			// ]);
-			const [historyResult, profileResult] = await Promise.allSettled([
-				getDirectHistory(apiFetch, friendId),
-				apiFetch(`/users/${friendId}`), // can be moved to api/friends.ts
+			const fetchHistoryResult = 
+				type === 'DIRECT'
+					? getDirectHistory(apiFetch, conversationId)
+					: getGroupHistory(apiFetch, conversationId);
+			
+			const fetchConversationInfo =
+				type == 'DIRECT'
+					? apiFetch(`/users/${conversationId}`)
+					: getScreening(apiFetch, conversationId);
+		
+			const [historyResult, conversationInfo] = await Promise.allSettled([
+				fetchHistoryResult,
+				fetchConversationInfo,
 			]);
+
 			if (isCancelled) return;
 
-			if (profileResult.status === 'rejected') {
-				const status = getErrorStatus(profileResult.reason);
+			if (conversationInfo.status === 'rejected') {
+				const status = getErrorStatus(conversationInfo.reason);
 				setError(
 					status === 404 || status === 400
 						? "This conversation doesn't exist."
@@ -105,15 +132,19 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 				setLoading(false);
 				return;
 			}
-
-			setFriendUser(profileResult.value);
+			
+			if (type === 'DIRECT'){
+				setFriendUser(conversationInfo.value);
+			} else {
+				setScreeningInfo(conversationInfo.value);
+			}
 
 			if (historyResult.status === 'fulfilled') {
 				setMessages((currentMessages) => mergeMessages(currentMessages, historyResult.value));
 			} else {
 				const status = getErrorStatus(historyResult.reason);
 				if (status === 403) {
-					setIsFriend(false);
+					setCanSend(false);
 				} else if (status === 404 || status === 400) {
 					setError("This conversation doesn't exist.");
 				} else {
@@ -125,23 +156,29 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 		};
 		void fetchData();
 		return () => { isCancelled = true; };
-	}, [friendId, apiFetch]);
+	}, [type, conversationId, apiFetch]);
 
 	// listen to the page-scoped websocket connection
 	useEffect(() => {
-		if (!socket) return;
+		if (!socket || !conversationId) return;
 
-		const handleNewMessage = (msg: Message) => {
-			if (msg.senderId === friendId || msg.receiverId === friendId) {
-				setMessages((currentMessages) => mergeMessages(currentMessages, [msg]));
+		const handleIncomingMessage = (msg: Message) => {
+			const isCurrent = 
+				type === 'DIRECT' 
+				? msg.senderId === conversationId || msg.receiverId === conversationId
+				: msg.screeningId === conversationId;
+			if (isCurrent) {
+				setMessages((current) => mergeMessages(current,  [msg]));
 			}
 		};
 
-		socket.on('newMessage', handleNewMessage);
+		socket.on('newMessage', handleIncomingMessage);
+		socket.on('newGroupMessage', handleIncomingMessage);
 		return () => {
-			socket.off('newMessage', handleNewMessage);
+			socket.off('newMessage', handleIncomingMessage);
+			socket.off('newGroupMessage', handleIncomingMessage);
 		};
-	}, [friendId, socket]);
+	}, [type, conversationId, socket]);
 
 	// auto scroll to bottom
 	useEffect(() => {
@@ -150,33 +187,55 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 
 	function handleSend() {
 		const text = input.trim();
-		const targetFriendId = friendId;
-		if (!text || !isFriend || isSending || !targetFriendId || !socket) return;
+		const currentTarget = conversationId;
+		if (!text || !canSend || isSending || !currentTarget || !socket) return;
 
 		setIsSending(true);
 		setSendError(null);
+
+		const eventName = type === 'DIRECT' ? 'sendMessage' : 'sendGroupMessage';
+		const payload =
+			type === 'DIRECT'
+				? { receiverId: currentTarget, content: text }
+				: { screeningId: currentTarget, content: text };
 		socket.timeout(10000).emit(
-			'sendMessage',
-			{ receiverId: targetFriendId, content: text },
-			(timeoutError: Error | null, response?: { status?: string; code?: number; message?: string }) => {
-				if (activeFriendIdRef.current !== targetFriendId) return;
+			eventName,
+			payload,
+			(
+				timeoutError: Error | null,
+				response?: { status?: string; code?: number; message?: string },
+			) => {
+				if (activeConversationRef.current !== `${type}:${currentTarget}`) return;
 				setIsSending(false);
+
 				if (timeoutError) {
 					setSendError('Message could not be sent. Please try again.');
 					return;
 				}
+
 				if (response?.status !== 'ok') {
-						if (response?.code === 403 || response?.message?.toLowerCase().includes('not friends')) {
-        					setIsFriend(false);
+						if (response?.code === 403) {
+        					setCanSend(false);
     					}
     					setSendError(response?.message || 'Message could not be sent. Please try again.');
     					return;
 				}
-				setInput((currentInput) => currentInput === text ? '' : currentInput);
+
+				setInput((curr) => (curr === text ? '' : curr));
 			},
 		);
 	}
-
+	// if select no conversation
+	if (!conversationId) {
+		return (
+			<div className="flex h-full items-center justify-center p-6 text-center text-sm text-text-muted">
+				{type === 'DIRECT'
+					? 'Select a friend to start chatting.'
+					: 'Select an event group to join the chat.'}
+			</div>
+		);
+	}
+ 
 	return (
 		<div className="flex-1 flex flex-col h-full">
 
@@ -185,39 +244,70 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 				{/* back to friends page */}
 				<button
 					type="button"
-					onClick={() => navigate('/friends')}
+					onClick={() => navigate(type === 'DIRECT' ? '/friends' : '/screenings')}
 					className="py-1 px-2 text-sm text-text-muted hover:text-text hover:bg-surface rounded-md transition-colors cursor-pointer"
 					title="Back to Friends"
 				>
-					← Friends
+					{type === 'DIRECT' ? '← Friends' : '← Screenings'}
 				</button>
 
-				{/* avatar & friend name */}
-				<div
-					className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
-					onClick={() => friendUser && navigate(`/users/${friendUser.id}`)}
-					title="Click to view profile"
-				>
-					{friendUser && (
-						<Avatar
-							src={friendUser.avatarUrl}
-							name={friendUser.displayName || friendUser.username}
-							size={42}
-						/>
-					)}
-					<div className="flex flex-col">
-						<h2 className="font-bold text-text text-base leading-snug">
-							{friendUser
-								? friendUser.displayName || friendUser.username
-								: error ? 'Conversation unavailable' : 'Loading...'}
-						</h2>
-						{friendUser?.username && (
-							<p className="text-xs text-text-muted">@{friendUser.username}</p>
+				{type === 'DIRECT' ? (
+					//friend DM: avatar & friend name
+					<div
+						className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
+						onClick={() => friendUser && navigate(`/users/${friendUser.id}`)}
+						title="Click to view profile"
+					>
+						{friendUser && (
+							<Avatar
+								src={friendUser.avatarUrl}
+								name={friendUser.displayName || friendUser.username}
+								size={42}
+							/>
 						)}
+						<div className="flex flex-col">
+							<h2 className="font-bold text-text text-base leading-snug">
+								{friendUser
+									? friendUser.displayName || friendUser.username
+									: error ? 'Conversation unavailable' : 'Loading...'}
+							</h2>
+							{friendUser?.username && (
+								<p className="text-xs text-text-muted">@{friendUser.username}</p>
+							)}
+						</div>
 					</div>
-				</div>
-			</div>
-
+				):(
+					// Event group chat header
+					<div
+						className="flex min-w-0 cursor-pointer items-center gap-3 transition-opacity hover:opacity-80"
+						onClick={() => screeningInfo && navigate(`/screenings/${screeningInfo.id}`)}
+						title="Click to view screening details"
+					>
+						{
+							screeningInfo?.posterUrl ? (
+								<img
+									src={screeningInfo.posterUrl}
+									alt={screeningInfo.filmTitle}
+									className="h-10 w-10 rounded-md object-cover border border-border"
+								/>
+							) : (
+							<Avatar name={screeningInfo?.filmTitle || 'Screening'} size={40} />
+						)}
+						<div className="flex min-w-0 flex-col">
+							<h2 className="truncate text-base font-bold leading-snug text-text">
+								{screeningInfo?.filmTitle || (error ? 'Event unavailable' : 'Loading...')}
+							</h2>
+							{screeningInfo && (
+								<p className="truncate text-xs text-text-muted">
+									{screeningInfo.cinemaName || 'Cinema Event'}
+									{screeningInfo.totalGoingCount !== undefined &&
+										` • ${screeningInfo.totalGoingCount} going`}
+								</p>
+							)}
+						</div>
+					</div>
+				)}
+		</div>
 			{/* MESSAGE LIST */}
 			<div className="flex-1 overflow-y-auto p-6">
 
@@ -232,8 +322,11 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 						<p role="alert" className="py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">
 							{error}
 						</p>
-						<Button variant="secondary" onClick={() => navigate('/friends')}>
-							Back to Friends
+						<Button 
+							variant="secondary" 
+							onClick={() => navigate(type === 'DIRECT' ? '/friends' : '/screenings')}
+						>
+							{type === 'DIRECT' ? 'Back to Friends' : 'Back to Screenings'}
 						</Button>
 					</div>
 				)}
@@ -241,7 +334,7 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 				{/* empty */}
 				{!loading && !error && messages.length === 0 && (
 					<p className="text-center text-text-muted text-sm py-8">
-						{isFriend? "No messages yet. Say hello!" : "No conversation history available."}
+						{canSend? "No messages yet. Say hello!" : "No conversation history available."}
 					</p>
 				)}
 
@@ -286,7 +379,7 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 					{sendError}
 				</p>
 			)}
-			{error ? null : isFriend? (
+			{error ? null : canSend ? (
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
@@ -298,10 +391,10 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 						<input
 							type="text"
 							value={input}
-							disabled={!isFriend || isSending}
+							disabled={!canSend || isSending}
 							maxLength={500}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder={isFriend? "Type a message..." : "Messaging disabled"}
+							placeholder={canSend? "Type a message..." : "Messaging disabled"}
 							className="w-full py-2.5 px-6 bg-bg border border-border rounded-full text-sm focus:outline-none focus:border-brand transition-colors"
 						/>
 						{input.length > 400 && (
@@ -313,7 +406,7 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 					{/* send button */}
 					<button
 						type="submit"
-						disabled={!isFriend || !input.trim() || isSending}
+						disabled={!canSend || !input.trim() || isSending}
 						className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full text-sm font-bold transition-colors"
 					>
 						Send
@@ -322,15 +415,20 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 			):(
 				<div className="p-4 border-t border-border bg-bg flex items-center justify-between px-6 text-sm">
 					<span className="text-text-muted">
-						You cannot send messages because you are not friends.
+						{
+							type === 'DIRECT'
+							? 'You cannot send messages because you are not friends.'
+							: 'You must RSVP to this screening to chat in this group.'
+						}
 					</span>
 					<Button
 						variant="secondary"
 						size="md"
-						onClick={() => navigate('/friends')}
+						onClick={() => 
+							navigate(type === 'DIRECT' ? '/friends' : `/screenings/${conversationId}`)}
 						className="text-xs !py-1.5 !px-3"
 					>
-						Go to Friends
+						{type === 'DIRECT' ? 'Go to Friends' : 'View Screening'}
 					</Button>
 				</div>
 			)}

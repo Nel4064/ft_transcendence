@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Message } from './ChatWindow';
 import Avatar from '../Avatar/Avatar';
 import { formatMessageTime } from '../../utils/formatMessageTime';
+import React, { memo } from 'react';
 
 interface MessageBubbleProps {
 	msg: Message;
@@ -9,7 +10,7 @@ interface MessageBubbleProps {
 	isGrouped: boolean;
 }
 
-export default function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
+function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
 	const navigate = useNavigate();
 
 	return (
@@ -68,3 +69,5 @@ export default function MessageBubble({ msg, isMe, isGrouped }: MessageBubblePro
 		</div>
 	);
 }
+
+export default memo(MessageBubble);
