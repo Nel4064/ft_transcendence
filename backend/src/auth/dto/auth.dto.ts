@@ -1,5 +1,10 @@
-import { IsString, IsNotEmpty, IsEmail, IsEnum, IsOptional, MinLength, Length } from 'class-validator';
+import { IsString, IsNotEmpty, IsEmail, IsEnum, IsOptional, MinLength, MaxLength, Length } from 'class-validator';
 import { Language } from '../../generated/prisma/client.js';
+
+// Same values as the frontend (frontend/src/utils/limits.ts): change both together
+export const MAX_DISPLAY_NAME_LENGTH = 42;
+export const MAX_BIO_LENGTH = 300;        // "About me"
+export const MAX_PASSWORD_LENGTH = 64;    // NIST guidance, below bcrypt's 72-byte limit
 
 export class RegisterDto {
   @IsString()
@@ -15,6 +20,7 @@ export class RegisterDto {
   @IsString()
   @IsOptional() // Optional to support 42 OAuth login
   @MinLength(6, { message: 'Password must be at least 6 characters long' })
+  @MaxLength(MAX_PASSWORD_LENGTH, { message: `Password must be at most ${MAX_PASSWORD_LENGTH} characters long` })
   password?: string;
 }
 
@@ -51,10 +57,12 @@ export class TwoFactorLoginDto {
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
+  @Length(1, MAX_DISPLAY_NAME_LENGTH, { message: `Display name must be 1 to ${MAX_DISPLAY_NAME_LENGTH} characters long` })
   displayName?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(MAX_BIO_LENGTH, { message: `About me must be at most ${MAX_BIO_LENGTH} characters long` })
   bio?: string;
 
   @IsOptional()
@@ -68,5 +76,6 @@ export class ChangePasswordDto {
 
   @IsString()
   @MinLength(6, { message: 'New password must be at least 6 characters long' })
+  @MaxLength(MAX_PASSWORD_LENGTH, { message: `New password must be at most ${MAX_PASSWORD_LENGTH} characters long` })
   newPassword: string;
 }
