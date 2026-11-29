@@ -94,10 +94,12 @@ function Navbar() {
                         <NavLink to="/calendar" className={linkClass}>
                             {t('navbar.calendar')}
                         </NavLink>
-
                         <NavLink to="/friends" className={`${linkClass} relative`}>
                             {t('navbar.friends')}
                             <Alert show={pendingCount > 0} />
+                        </NavLink>
+                        <NavLink to="/chat" className={linkClass}>
+                            {t('navbar.chat')}
                         </NavLink>
                         <NavLink to="/notifications" className={`${linkClass} relative`}>
                             {t('navbar.notifications')}
@@ -167,6 +169,9 @@ function Navbar() {
                                 {pendingCount}
                             </span>
                         )}
+                    </NavLink>
+                    <NavLink to="/chat" onClick={closeMenu} className={`${linkClass} py-1`}>
+                        {t('navbar.chat')}
                     </NavLink>
                     <NavLink to="/notifications" onClick={closeMenu} className={`${linkClass} py-1 flex items-center justify-between`}>
                         <span>{t('navbar.notifications')}</span>
