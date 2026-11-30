@@ -85,6 +85,11 @@ export class UsersController {
   @Post('me/delete-request')
   @HttpCode(HttpStatus.OK)
   async requestAccountDeletion(@Req() req: AuthenticatedRequest) {
+    // Without it the email would carry a broken "undefined/confirm-deletion" link
+    if (!process.env.FRONTEND_URL) {
+      this.logger.error('Deletion request refused: FRONTEND_URL is not set');
+      throw new ServiceUnavailableException('Account deletion is not available right now');
+    }
     const user = await this.usersService.getProfile(req.user.userId);
     const token = this.usersService.createDeletionToken(user.id);
     const link = `${process.env.FRONTEND_URL}/confirm-deletion?token=${encodeURIComponent(token)}`;
