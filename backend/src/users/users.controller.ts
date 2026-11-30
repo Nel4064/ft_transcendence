@@ -12,7 +12,10 @@ import {
   UseFilters,
   UseInterceptors,
   UploadedFile,
-  BadRequestException
+  BadRequestException,
+  HttpCode,
+  HttpStatus,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -26,7 +29,8 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { Role } from '@generated/prisma/client';
 import { MailService } from '../mail/mail.service';
-import { exportMail } from '../mail/mail-templates';
+import { exportMail, deletionRequestMail, accountDeletedMail } from '../mail/mail-templates';
+import { ConfirmDeletionDto } from './dto/users.dto';
 
 @Controller('users')
 export class UsersController {
@@ -75,6 +79,58 @@ export class UsersController {
       this.logger.error(`Export email to user ${data.id} failed (code=${code ?? 'unknown'}, smtp=${responseCode ?? '-'})`);
     }
     return data;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('me/delete-request')
+  @HttpCode(HttpStatus.OK)
+  async requestAccountDeletion(@Req() req: AuthenticatedRequest) {
+    const user = await this.usersService.getProfile(req.user.userId);
+    const token = this.usersService.createDeletionToken(user.id);
+    const link = `${process.env.FRONTEND_URL}/confirm-deletion?token=${encodeURIComponent(token)}`;
+
+    let sent = false;
+    try {
+      const { subject, text } = deletionRequestMail(user.language, user.displayName, link);
+      sent = await this.mailService.send(user.email, subject, text);
+    } catch (err) {
+      // SMTP codes only: the error message can contain the address, and the mail holds the link
+      const { code, responseCode } = err as { code?: string; responseCode?: number };
+      this.logger.error(`Deletion request email to user ${user.id} failed (code=${code ?? 'unknown'}, smtp=${responseCode ?? '-'})`);
+      throw new ServiceUnavailableException('Could not send the confirmation email, please try again later');
+    }
+
+    if (!sent) {
+      this.logger.warn(`Deletion request email skipped for user ${user.id} (SMTP not configured)`);
+      throw new ServiceUnavailableException('Email is not configured on this server');
+    }
+
+    this.logger.log(`Deletion requested by user ${user.id}, confirmation email sent`);
+    return { message: 'Confirmation email sent' };
+  }
+
+  // GDPR deletion, step 2: public (the link may be opened logged out, e.g. on a phone).
+  // The signed token from the email is the proof. 400 if invalid/expired, 410 if already deleted.
+  @Post('delete-confirm')
+  @HttpCode(HttpStatus.OK)
+  async confirmAccountDeletion(@Body() dto: ConfirmDeletionDto) {
+    const userId = this.usersService.verifyDeletionToken(dto.token);
+    const deleted = await this.usersService.deleteAccount(userId);
+    this.logger.log(`Account ${userId} deleted (GDPR request)`);
+
+    // The account is gone whatever happens next: a mail failure is logged, never returned
+    try {
+      const { subject, text } = accountDeletedMail(deleted.language, deleted.displayName, deleted.deletedAt);
+      const sent = await this.mailService.send(deleted.email, subject, text);
+      if (!sent) {
+        this.logger.warn(`Deletion confirmation email skipped for user ${userId} (SMTP not configured)`);
+      }
+    } catch (err) {
+      const { code, responseCode } = err as { code?: string; responseCode?: number };
+      this.logger.error(`Deletion confirmation email to user ${userId} failed (code=${code ?? 'unknown'}, smtp=${responseCode ?? '-'})`);
+    }
+
+    return { message: 'Account deleted' };
   }
 
   @UseGuards(JwtAuthGuard)
