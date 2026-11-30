@@ -51,6 +51,8 @@
 	font-family: var(--ds-font-sans);
 	color: var(--ds-text);
 	background: var(--ds-bg);
+	/* always reserve the scrollbar's space, so the layout does not shift between short and long pages */
+	scrollbar-gutter: stable;
 }
 
 body {

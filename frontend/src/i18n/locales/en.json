@@ -289,7 +289,11 @@
     "goingCount": "{{count}} going",
     "friendsGoing": "{{count}} friends going:",
     "noFriendsGoing": "No friends going yet",
-    "chatPlaceholder": "Add chat here",
+    "groupChat": {
+      "title": "Group chat",
+      "description": "Chat with attendees of this screening.",
+      "open": "Open chat"
+    },
     "actions": {
       "going": "Going ✓",
       "rsvp": "RSVP",
@@ -502,6 +506,7 @@
     "confirm": "Confirm",
     "ok": "OK",
     "viewProfile": "View profile",
+    "viewScreening": "View screening",
     "pagination": {
       "previous": "Previous",
       "next": "Next",
@@ -509,25 +514,35 @@
     }
   },
   "chat": {
-    "groupPlaceholder": "Event group chat will be available here.",
-    "backToFriends": "Back to Friends",
-    "backToFriendsLabel": "← Friends",
-    "goToFriends": "Go to Friends",
+    "pageTitle": "Chat",
     "unavailable": "Conversation unavailable",
     "loading": "Loading...",
     "emptyWithFriend": "No messages yet. Say hello!",
     "emptyNoHistory": "No conversation history available.",
     "inputPlaceholder": "Type a message...",
-    "messagingDisabled": "Messaging disabled",
     "sendButton": "Send",
     "notFriendsNotice": "You cannot send messages because you are not friends.",
+    "selectFriend": "Select a friend to start chatting.",
+    "selectGroup": "Select an event group to join the chat.",
+    "eventUnavailable": "Event unavailable",
+    "defaultCinema": "Cinema event",
+    "groupInputPlaceholder": "Message the group attendees...",
+    "disabled": {
+      "notAttending": "You must RSVP to this screening to chat in this group.",
+      "screeningNotFound": "This screening event no longer exists."
+    },
+    "time": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "yesterdayAt": "Yesterday {{time}}"
+    },
     "errors": {
+      "connectionFailed": "Message could not be sent. Please check your connection.",
       "notFound": "This conversation doesn't exist.",
       "loadFailed": "Unable to load this conversation. Please try again.",
       "sendFailed": "Message could not be sent. Please try again."
     },
     "sidebar": {
-      "title": "Chat",
       "tabs": {
         "groups": "Event Groups",
         "friends": "Friends DM"
@@ -535,7 +550,8 @@
       "groupsEmpty": "Event group conversations will appear here.",
       "loading": "Loading friends...",
       "loadFailed": "Failed to load friends.",
-      "errorPrefix": "Error:",
+      "loadingGroups": "Loading groups...",
+      "groupsLoadFailed": "Failed to load event groups.",
       "noFriends": "You have no friends yet.",
       "unreadCount_one": "{{count}} unread message",
       "unreadCount_other": "{{count}} unread messages"

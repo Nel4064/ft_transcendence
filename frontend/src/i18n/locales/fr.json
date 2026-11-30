@@ -289,7 +289,11 @@
     "goingCount": "{{count}} participants",
     "friendsGoing": "{{count}} amis participent :",
     "noFriendsGoing": "Aucun ami ne participe pour le moment",
-    "chatPlaceholder": "Ajouter le chat ici",
+    "groupChat": {
+      "title": "Discussion de groupe",
+      "description": "Discutez avec les participants de cette séance.",
+      "open": "Ouvrir la discussion"
+    },
     "actions": {
       "going": "J'y vais ✓",
       "rsvp": "Participer",
@@ -502,6 +506,7 @@
     "confirm": "Confirmer",
     "ok": "OK",
     "viewProfile": "Voir le profil",
+    "viewScreening": "Voir la séance",
     "pagination": {
       "previous": "Précédent",
       "next": "Suivant",
@@ -509,25 +514,35 @@
     }
   },
   "chat": {
-    "groupPlaceholder": "La discussion de groupe de l'événement sera bientôt disponible ici.",
-    "backToFriends": "Retour aux amis",
-    "backToFriendsLabel": "← Amis",
-    "goToFriends": "Aller aux amis",
+    "pageTitle": "Discussion",
     "unavailable": "Conversation indisponible",
     "loading": "Chargement...",
     "emptyWithFriend": "Aucun message pour l'instant. Dites bonjour !",
     "emptyNoHistory": "Aucun historique de conversation disponible.",
     "inputPlaceholder": "Écrire un message...",
-    "messagingDisabled": "Messagerie désactivée",
     "sendButton": "Envoyer",
     "notFriendsNotice": "Vous ne pouvez pas envoyer de messages car vous n'êtes pas amis.",
+    "selectFriend": "Sélectionnez un ami pour commencer à discuter.",
+    "selectGroup": "Sélectionnez un groupe d'événement pour rejoindre la discussion.",
+    "eventUnavailable": "Événement indisponible",
+    "defaultCinema": "Séance de cinéma",
+    "groupInputPlaceholder": "Écrire aux participants...",
+    "disabled": {
+      "notAttending": "Vous devez vous inscrire à cette séance pour discuter dans ce groupe.",
+      "screeningNotFound": "Cette séance n'existe plus."
+    },
+    "time": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "yesterdayAt": "Hier {{time}}"
+    },
     "errors": {
+      "connectionFailed": "Le message n'a pas pu être envoyé. Vérifiez votre connexion.",
       "notFound": "Cette conversation n'existe pas.",
       "loadFailed": "Impossible de charger cette conversation. Veuillez réessayer.",
       "sendFailed": "Le message n'a pas pu être envoyé. Veuillez réessayer."
     },
     "sidebar": {
-      "title": "Discussion",
       "tabs": {
         "groups": "Groupes d'événements",
         "friends": "Messages privés"
@@ -535,7 +550,8 @@
       "groupsEmpty": "Les discussions de groupe d'événements apparaîtront ici.",
       "loading": "Chargement des amis...",
       "loadFailed": "Échec du chargement des amis.",
-      "errorPrefix": "Erreur :",
+      "loadingGroups": "Chargement des groupes...",
+      "groupsLoadFailed": "Échec du chargement des groupes.",
       "noFriends": "Vous n'avez pas encore d'amis.",
       "unreadCount_one": "{{count}} message non lu",
       "unreadCount_other": "{{count}} messages non lus"

@@ -241,17 +241,17 @@ export default function FriendsManager() {
                         <EmptyState message={t('friends.empty.friends')} />
                     ) : (
                         friends.map((friend) => (
-                            <FriendsCard key={friend.id} user={friend} subtitle={`@${friend.username}`}>
-                                <Button onClick={() => navigate(`/chat/${friend.id}`)}>
-                                    {t('friends.actions.chat')}
-                                </Button>
-                                <Button
-                                    variant="danger"
-                                    onClick={() => handleRemoveFriend(friend.id, friend.displayName || friend.username)}
-                                >
-                                    {t('friends.actions.remove')}
-                                </Button>
-                            </FriendsCard>
+							<FriendsCard key={friend.id} user={friend} subtitle={`@${friend.username}`}>
+								<Button onClick={() => navigate(`/chat/${friend.id}`)}>
+									{t('friends.actions.chat')}
+								</Button>
+								<Button
+									variant="danger"
+									onClick={() => handleRemoveFriend(friend.id, friend.displayName || friend.username)}
+								>
+									{t('friends.actions.remove')}
+								</Button>
+							</FriendsCard>
                         ))
                     )}
                 </div>
