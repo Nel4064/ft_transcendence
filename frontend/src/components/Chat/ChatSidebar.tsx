@@ -59,7 +59,7 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
             setGroupError(null);
             try{
                 const eventData = await getMyRsvpScreenings(apiFetch);
-                if (!cancelled) setEventGroups(eventData);
+                if (!cancelled) setEventGroups(eventData.filter(s => s.isGoing));
             } catch(error) {
                 if (!cancelled)
                     setGroupError(error instanceof Error? error.message : 'Failed to load event groups.');

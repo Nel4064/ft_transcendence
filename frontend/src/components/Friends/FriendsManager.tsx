@@ -243,13 +243,13 @@ export default function FriendsManager() {
                         friends.map((friend) => (
 							<FriendsCard key={friend.id} user={friend} subtitle={`@${friend.username}`}>
 								<Button onClick={() => navigate(`/chat/${friend.id}`)}>
-									Chat
+									{t('friends.actions.chat')}
 								</Button>
 								<Button
 									variant="danger"
 									onClick={() => handleRemoveFriend(friend.id, friend.displayName || friend.username)}
 								>
-									Remove
+									{t('friends.actions.remove')}
 								</Button>
 							</FriendsCard>
                         ))
