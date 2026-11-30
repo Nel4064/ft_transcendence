@@ -113,32 +113,33 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                             <div className="space-y-2">
                                 {eventGroups.map((group) => {
                                     const unreadCount = unreadCounts[group.id] ?? 0;
+                                    const hasUnread = unreadCount > 0;
                                     return (
                                         <button
                                             key={group.id}
                                             type="button"
                                             onClick={() => navigate(`/chat/group/${group.id}`)}
                                             className={`w-full flex items-center gap-3 rounded-lg p-3 text-left transition-colors 
-                                                ${activeScreeningId === group.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'
+                ${activeScreeningId === group.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'
                                                 }
-                                            `}
+            `}
                                         >
                                             <ScreeningThumb
                                                 src={group.posterUrl}
                                                 title={group.filmTitle}
                                                 height={84}
                                             />
-                                            <span className="min-w-0 flex-1 truncate font-medium">
-                                                {group.filmTitle}
-                                            </span>
-                                            {unreadCount > 0 && (
-                                                <span
-                                                    aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
-                                                    className="min-w-5 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-xs font-semibold text-white"
-                                                >
-                                                    {unreadCount > 99 ? '99+' : unreadCount}
+                                            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                                                <span className="truncate font-medium">
+                                                    {group.filmTitle}
                                                 </span>
-                                            )}
+                                                {hasUnread && (
+                                                    <span
+                                                        aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
+                                                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"
+                                                    />
+                                                )}
+                                            </div>
                                         </button>
                                     );
                                 })}
@@ -157,7 +158,6 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                 {friends.map((f) => {
                                     const unreadCount = unreadCounts[f.id] ?? 0;
                                     const hasUnread = unreadCount > 0;
-                                    console.log('[ChatSidebar]', { friendIds: friends.map((f) => f.id), unreadCounts });
                                     return (
                                         <button
                                             key={f.id}

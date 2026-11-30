@@ -73,12 +73,12 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
         socketRef.current = socket;
 
         const handleIncoming = (message: Message) => {
-            console.log('[unread debug]', {
+            console.log('[group unread debug]', {
                 myId: user?.id,
                 senderId: message?.senderId,
                 type: message?.type,
                 screeningId: message?.screeningId,
-                activeTarget: activeTargetRef.current,
+                raw: message,
             });
             if (message.senderId === user.id) return;
 
