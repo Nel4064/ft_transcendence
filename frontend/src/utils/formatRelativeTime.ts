@@ -4,9 +4,13 @@ const LOCALE_MAP: Record<string, string> = {
 	zh: 'zh-CN'
 }
 
+// i18next language ("fr", "zh-CN", ...) -> locale for Intl / toLocale*String ("fr-FR", ...)
+export function getDateLocale(language = 'en'): string {
+	return LOCALE_MAP[language.toLowerCase().slice(0, 2)] || 'en-GB'
+}
+
 export function formatRelativeTime(dateInput: string | Date, locale = 'en'): string {
-	const normalizedKey = locale.toLowerCase().slice(0, 2)
-	const safeLocale = LOCALE_MAP[normalizedKey] || 'en-GB'
+	const safeLocale = getDateLocale(locale)
 
 	const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
 	const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000)

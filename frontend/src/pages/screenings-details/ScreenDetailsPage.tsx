@@ -323,14 +323,14 @@ function ScreenDetailsPage() {
 
                 <div className={`${boxClass} flex items-center justify-between gap-4`}>
                     <div>
-                        <p className="text-body font-medium text-text">Group chat</p>
-                        <p className="text-sm text-text-muted">Chat with attendees of this screening.</p>
+                        <p className="text-body font-medium text-text">{t('screeningDetails.groupChat.title')}</p>
+                        <p className="text-sm text-text-muted">{t('screeningDetails.groupChat.description')}</p>
                     </div>
                     <Link
                         to={`/chat/group/${screening.id}`}
                         className={buttonClass('primary')}
                     >
-                        Open chat
+                        {t('screeningDetails.groupChat.open')}
                     </Link>
                 </div>
             </ul>

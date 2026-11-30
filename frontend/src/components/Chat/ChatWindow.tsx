@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import { getDirectHistory, getGroupHistory, ChatErrorCode } from '../../api/chat'
 import type { Socket } from 'socket.io-client'
@@ -7,6 +8,7 @@ import FeedbackMessage from '../Message/Message'
 import MessageBubble from './MessageBubble'
 import ScreeningThumbLink from '../ScreeningThumb/ScreeningThumbLink'
 import { isSameDate, getMessageDateLabel } from '../../utils/formatMessageTime'
+import { getDateLocale } from '../../utils/formatRelativeTime'
 import { mergeMessages, shouldGroupMessage } from '../../utils/groupedMessages'
 import { getScreening, type Screening } from '../../api/screenings'
 
@@ -46,20 +48,20 @@ export type FriendUser = {
 	avatarUrl?: string | null;
 };
 
-// Why sending is not allowed, by server error code
-const DISABLED_MESSAGES: Record<string, string> = {
-	// TODO: ban disabled until implementation decision
-	// [ChatErrorCode.SENDER_BANNED]: 'Your account has been banned from messaging.',
-	// [ChatErrorCode.RECEIVER_BANNED]: 'This user is unavailable for messaging.',
-	[ChatErrorCode.NOT_FRIENDS]: 'You cannot send messages because you are not friends.',
-	[ChatErrorCode.NOT_ATTENDING]: 'You must RSVP to this screening to chat in this group.',
-	[ChatErrorCode.SCREENING_NOT_FOUND]: 'This screening event no longer exists.',
+// Why sending is not allowed, by server error code (values are i18n keys, translated when rendered)
+const DISABLED_MESSAGE_KEYS: Record<string, string> = {
+	// TODO: ban disabled until implementation decision (add the keys to the locale files when re-enabling)
+	// [ChatErrorCode.SENDER_BANNED]: 'chat.disabled.senderBanned',
+	// [ChatErrorCode.RECEIVER_BANNED]: 'chat.disabled.receiverBanned',
+	[ChatErrorCode.NOT_FRIENDS]: 'chat.notFriendsNotice',
+	[ChatErrorCode.NOT_ATTENDING]: 'chat.disabled.notAttending',
+	[ChatErrorCode.SCREENING_NOT_FOUND]: 'chat.disabled.screeningNotFound',
 };
 
 // Unknown or missing code: fall back to the usual reason for this conversation type
-export function getDisabledMessage(errorCode: string | undefined, type: MessageType): string {
-	return DISABLED_MESSAGES[errorCode ?? '']
-		?? DISABLED_MESSAGES[type === 'DIRECT' ? ChatErrorCode.NOT_FRIENDS : ChatErrorCode.NOT_ATTENDING];
+export function getDisabledMessageKey(errorCode: string | undefined, type: MessageType): string {
+	return DISABLED_MESSAGE_KEYS[errorCode ?? '']
+		?? DISABLED_MESSAGE_KEYS[type === 'DIRECT' ? ChatErrorCode.NOT_FRIENDS : ChatErrorCode.NOT_ATTENDING];
 }
 
 interface ChatWindowProps {
@@ -70,6 +72,8 @@ interface ChatWindowProps {
 
 export default function ChatWindow({ type, conversationId, socket }: ChatWindowProps) {
 	const { user, apiFetch } = useAuth();
+	const { t, i18n } = useTranslation();
+	const dateLocale = getDateLocale(i18n.language);
 	const bottomRef = useRef<HTMLDivElement | null>(null);
 	const conversationKey = `${type}:${conversationId}`;
 	const activeConversationRef = useRef(conversationKey);
@@ -78,20 +82,21 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState('');
 	const [isSending, setIsSending] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [transientError, setTransientError] = useState<string | null>(null);
+	// the three error states hold i18n keys, not text: t() translates them when rendering
+	const [errorKey, setErrorKey] = useState<string | null>(null);
+	const [transientErrorKey, setTransientErrorKey] = useState<string | null>(null);
 	const [friendUser, setFriendUser] = useState<FriendUser | null>(null);
 	const [screeningInfo, setScreeningInfo] = useState<Screening | null>(null);
-	const [disabledMessage, setDisabledMessage] = useState<string | null>(null);
+	const [disabledKey, setDisabledKey] = useState<string | null>(null);
 	// get history + friend info
 	useEffect(() => {
 		const currentKey = `${type}:${conversationId}`;
 		activeConversationRef.current = currentKey;
 	
-		setDisabledMessage(null);
+		setDisabledKey(null);
 		setInput('');
 		setIsSending(false);
-		setTransientError(null);
+		setTransientErrorKey(null);
 		setMessages([]);
 		setFriendUser(null);
 		setScreeningInfo(null);
@@ -101,14 +106,14 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			return;
 		}
 		if (!UUID_REGEX.test(conversationId)) {
-			setError("This conversation doesn't exist.");
+			setErrorKey('chat.errors.notFound');
 			setLoading(false);
 			return;
 		}
 
 		let isCancelled = false;
 		setLoading(true);
-		setError(null);
+		setErrorKey(null);
 
 		const fetchData = async () => {
 			// ---- test status 500 ----
@@ -137,10 +142,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 
 			if (conversationInfo.status === 'rejected') {
 				const status = getErrorStatus(conversationInfo.reason);
-				setError(
+				setErrorKey(
 					status === 404 || status === 400
-						? "This conversation doesn't exist."
-						: 'Unable to load this conversation. Please try again.',
+						? 'chat.errors.notFound'
+						: 'chat.errors.loadFailed',
 				);
 				setLoading(false);
 				return;
@@ -159,11 +164,11 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				const errData = (historyResult.reason as any)?.data;
 				const errorCode = errData?.errorCode;
 				if (status === 403) {
-					setDisabledMessage(getDisabledMessage(errorCode, type));
+					setDisabledKey(getDisabledMessageKey(errorCode, type));
 				} else if (status === 404 || status === 400) {
-					setError("This conversation doesn't exist.");
+					setErrorKey('chat.errors.notFound');
 				} else {
-					setError('Unable to load this conversation. Please try again.');
+					setErrorKey('chat.errors.loadFailed');
 				}
 			}
 
@@ -203,10 +208,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	function handleSend() {
 		const text = input.trim();
 		const currentTarget = conversationId;
-		if (!text || disabledMessage || isSending || !currentTarget || !socket) return;
+		if (!text || disabledKey || isSending || !currentTarget || !socket) return;
 
 		setIsSending(true);
-		setTransientError(null);
+		setTransientErrorKey(null);
 
 		const eventName = type === 'DIRECT' ? 'sendMessage' : 'sendGroupMessage';
 		const payload =
@@ -224,17 +229,17 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				setIsSending(false);
 
 				if (timeoutError) {
-					setTransientError('Message could not be sent. Please check your connection.');
+					setTransientErrorKey('chat.errors.connectionFailed');
 					return;
 				}
 
 				if (response?.status !== 'ok') {
 					if (response?.code === 403 || response?.errorCode === ChatErrorCode.SCREENING_NOT_FOUND) {
-						setTransientError(null);
-						setDisabledMessage(getDisabledMessage(response.errorCode, type));
+						setTransientErrorKey(null);
+						setDisabledKey(getDisabledMessageKey(response.errorCode, type));
 						return;
 					}
-					setTransientError(response?.message || 'Message could not be sent. Please try again.');
+					setTransientErrorKey('chat.errors.sendFailed');
 					return;
 				}
 
@@ -246,9 +251,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	if (!conversationId) {
 		return (
 			<div className="flex h-full items-center justify-center p-6 text-center text-sm text-text-muted">
-				{type === 'DIRECT'
-					? 'Select a friend to start chatting.'
-					: 'Select an event group to join the chat.'}
+				{type === 'DIRECT' ? t('chat.selectFriend') : t('chat.selectGroup')}
 			</div>
 		);
 	}
@@ -274,7 +277,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 							<h2 className="font-bold text-text text-base leading-snug">
 								{friendUser
 									? friendUser.displayName || friendUser.username
-									: error ? 'Conversation unavailable' : 'Loading...'}
+									: errorKey ? t('chat.unavailable') : t('chat.loading')}
 							</h2>
 							{friendUser?.username && (
 								<p className="text-xs text-text-muted">@{friendUser.username}</p>
@@ -294,12 +297,12 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 						)}
 						<div className="flex min-w-0 flex-col">
 							<h2 className="truncate text-base font-bold leading-snug text-text">
-								{screeningInfo?.filmTitle || (error ? 'Event unavailable' : 'Loading...')}
+								{screeningInfo?.filmTitle || (errorKey ? t('chat.eventUnavailable') : t('chat.loading'))}
 							</h2>
 							{screeningInfo && (
 								<>
 									<p className="truncate text-xs text-text-muted">
-										{new Date(screeningInfo.startsAt).toLocaleString('en-GB', {
+										{new Date(screeningInfo.startsAt).toLocaleString(dateLocale, {
 											weekday: 'short',
 											day: 'numeric',
 											month: 'short',
@@ -308,9 +311,9 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 										})}
 									</p>
 									<p className="truncate text-xs text-text-muted">
-										{screeningInfo.cinemaName || 'Cinema Event'}
+										{screeningInfo.cinemaName || t('chat.defaultCinema')}
 										{screeningInfo.totalGoingCount !== undefined &&
-											` • ${screeningInfo.totalGoingCount} going`}
+											` • ${t('screeningDetails.goingCount', { count: screeningInfo.totalGoingCount })}`}
 									</p>
 								</>
 							)}
@@ -323,25 +326,25 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 
 				{/* loading */}
 				{loading && (
-					<p className="text-center text-text-muted text-sm py-8">Loading...</p>
+					<p className="text-center text-text-muted text-sm py-8">{t('chat.loading')}</p>
 				)}
 
 				{/* error */}
-				{!loading && error && (
+				{!loading && errorKey && (
 					<div className="flex justify-center py-8">
-						<FeedbackMessage tone="danger">{error}</FeedbackMessage>
+						<FeedbackMessage tone="danger">{t(errorKey)}</FeedbackMessage>
 					</div>
 				)}
 
 				{/* empty */}
-				{!loading && !error && messages.length === 0 && (
+				{!loading && !errorKey && messages.length === 0 && (
 					<p className="text-center text-text-muted text-sm py-8">
-						{!disabledMessage ? "No messages yet. Say hello!" : "No conversation history available."}
+						{!disabledKey ? t('chat.emptyWithFriend') : t('chat.emptyNoHistory')}
 					</p>
 				)}
 
 				{/* messages */}
-				{!loading && !error && messages.map((msg, index) => {
+				{!loading && !errorKey && messages.map((msg, index) => {
 					const isMe = msg.senderId === user?.id;
 					const previousMessage = messages[index - 1];
 					const nextMessage = messages[index + 1];
@@ -357,7 +360,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 								<div className="mb-4 flex items-center gap-3 py-1">
 									<div className="h-px flex-1 bg-border" />
 									<span className="text-xs font-medium text-text-muted">
-										{getMessageDateLabel(msg.createdAt)}
+										{getMessageDateLabel(msg.createdAt, t, dateLocale)}
 									</span>
 									<div className="h-px flex-1 bg-border" />
 								</div>
@@ -376,11 +379,11 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			</div>
 
 			{/* INPUT FORM */}
-			{!error && (
+			{!errorKey && (
 				<>
-					{(transientError || disabledMessage) && (
+					{(transientErrorKey || disabledKey) && (
 						<div className="mx-4 mt-3 mb-3">
-							<FeedbackMessage tone="danger">{transientError || disabledMessage}</FeedbackMessage>
+							<FeedbackMessage tone="danger">{t((transientErrorKey || disabledKey)!)}</FeedbackMessage>
 						</div>
 					)}
 				<form
@@ -397,9 +400,9 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 							maxLength={500}
 							onChange={(e) => {
 								setInput(e.target.value);
-								if (transientError) setTransientError(null);
+								if (transientErrorKey) setTransientErrorKey(null);
 							}}
-							placeholder={type === 'DIRECT' ? 'Type a message...' : 'Message the group attendees...'}
+							placeholder={type === 'DIRECT' ? t('chat.inputPlaceholder') : t('chat.groupInputPlaceholder')}
 							className="w-full py-2.5 px-6 bg-bg border border-border rounded-full text-sm focus:outline-none focus:border-brand transition-colors"
 						/>
 						{input.length > 400 && (
@@ -411,10 +414,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 					{/* send button */}
 					<button
 						type="submit"
-						disabled={!input.trim() || isSending || !!disabledMessage}
+						disabled={!input.trim() || isSending || !!disabledKey}
 						className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full text-sm font-bold transition-colors"
 					>
-						Send
+						{t('chat.sendButton')}
 					</button>
 				</form>
 				</>

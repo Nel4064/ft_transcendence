@@ -289,7 +289,11 @@
     "goingCount": "{{count}} participants",
     "friendsGoing": "{{count}} amis participent :",
     "noFriendsGoing": "Aucun ami ne participe pour le moment",
-    "chatPlaceholder": "Ajouter le chat ici",
+    "groupChat": {
+      "title": "Discussion de groupe",
+      "description": "Discutez avec les participants de cette séance.",
+      "open": "Ouvrir la discussion"
+    },
     "actions": {
       "going": "J'y vais ✓",
       "rsvp": "Participer",
@@ -510,7 +514,6 @@
     }
   },
   "chat": {
-    "groupPlaceholder": "La discussion de groupe de l'événement sera bientôt disponible ici.",
     "pageTitle": "Discussion",
     "backToFriends": "Retour aux amis",
     "backToFriendsLabel": "← Amis",
@@ -523,7 +526,22 @@
     "messagingDisabled": "Messagerie désactivée",
     "sendButton": "Envoyer",
     "notFriendsNotice": "Vous ne pouvez pas envoyer de messages car vous n'êtes pas amis.",
+    "selectFriend": "Sélectionnez un ami pour commencer à discuter.",
+    "selectGroup": "Sélectionnez un groupe d'événement pour rejoindre la discussion.",
+    "eventUnavailable": "Événement indisponible",
+    "defaultCinema": "Séance de cinéma",
+    "groupInputPlaceholder": "Écrire aux participants...",
+    "disabled": {
+      "notAttending": "Vous devez vous inscrire à cette séance pour discuter dans ce groupe.",
+      "screeningNotFound": "Cette séance n'existe plus."
+    },
+    "time": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "yesterdayAt": "Hier {{time}}"
+    },
     "errors": {
+      "connectionFailed": "Le message n'a pas pu être envoyé. Vérifiez votre connexion.",
       "notFound": "Cette conversation n'existe pas.",
       "loadFailed": "Impossible de charger cette conversation. Veuillez réessayer.",
       "sendFailed": "Le message n'a pas pu être envoyé. Veuillez réessayer."
@@ -537,6 +555,8 @@
       "groupsEmpty": "Les discussions de groupe d'événements apparaîtront ici.",
       "loading": "Chargement des amis...",
       "loadFailed": "Échec du chargement des amis.",
+      "loadingGroups": "Chargement des groupes...",
+      "groupsLoadFailed": "Échec du chargement des groupes.",
       "errorPrefix": "Erreur :",
       "noFriends": "Vous n'avez pas encore d'amis.",
       "unreadCount_one": "{{count}} message non lu",

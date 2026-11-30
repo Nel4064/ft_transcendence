@@ -1,7 +1,9 @@
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Message } from './ChatWindow';
 import AvatarLink from '../Avatar/AvatarLink';
 import { formatMessageTime } from '../../utils/formatMessageTime';
+import { getDateLocale } from '../../utils/formatRelativeTime';
 
 interface MessageBubbleProps {
 	msg: Message;
@@ -10,6 +12,8 @@ interface MessageBubbleProps {
 }
 
 function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
+	const { t, i18n } = useTranslation();
+	const time = formatMessageTime(msg.createdAt, t, getDateLocale(i18n.language));
 
 	return (
 		<div className={`flex ${isMe ? 'justify-end' : 'justify-start items-start gap-2.5'}`}>
@@ -34,7 +38,7 @@ function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
 				{!isGrouped && (
 					isMe ? (
 						<time dateTime={msg.createdAt} className="mb-1 px-1 text-[11px] text-text-muted">
-							{formatMessageTime(msg.createdAt)}
+							{time}
 						</time>
 					) : (
 						<div className="mb-1 flex items-baseline gap-2 px-1">
@@ -42,7 +46,7 @@ function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
 								{msg.sender.displayName || msg.sender.username}
 							</span>
 							<time dateTime={msg.createdAt} className="text-[11px] text-text-muted">
-								{formatMessageTime(msg.createdAt)}
+								{time}
 							</time>
 						</div>
 					)

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { getFriends } from '../../api/friends';
 import { getMyRsvpScreenings, type Screening } from '../../api/screenings';
@@ -27,24 +28,25 @@ interface ChatSidebarProps {
 export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, activeScreeningId, unreadCounts }: ChatSidebarProps) {
     const { apiFetch } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const [friends, setFriends] = useState<Friend[]>([]);
     const [friendsLoading, setFriendsLoading] = useState(true);
-    const [friendsError, setFriendsError] = useState<string | null>(null);
+    const [friendsFailed, setFriendsFailed] = useState(false);
     
     const [eventGroups, setEventGroups] = useState<Screening[]>([]);
     const [groupLoading, setGroupLoading] = useState(true);
-    const [groupError, setGroupError] = useState<string | null>(null);
+    const [groupsFailed, setGroupsFailed] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         async function loadFriends() {
             setFriendsLoading(true);
-            setFriendsError(null);
+            setFriendsFailed(false);
             try { 
                 const friendsData = await getFriends(apiFetch);
                 if (!cancelled)  setFriends(friendsData);
-            } catch (error) {
-                if (!cancelled) setFriendsError(error instanceof Error? error.message: 'Failed to load friends.');
+            } catch {
+                if (!cancelled) setFriendsFailed(true);
             } finally {
                 if (!cancelled) setFriendsLoading(false);
             }
@@ -57,13 +59,12 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
         let cancelled = false;
         async function loadEventGroups(){
             setGroupLoading(true);
-            setGroupError(null);
+            setGroupsFailed(false);
             try{
                 const eventData = await getMyRsvpScreenings(apiFetch);
                 if (!cancelled) setEventGroups(eventData.filter(s => s.isGoing));
-            } catch(error) {
-                if (!cancelled)
-                    setGroupError(error instanceof Error? error.message : 'Failed to load event groups.');
+            } catch {
+                if (!cancelled) setGroupsFailed(true);
             } finally {
                 if (!cancelled) setGroupLoading(false);
             }
@@ -80,14 +81,14 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                     aria-pressed={activeTab === 'groups'}
                     onClick={() => setActiveTab('groups')}
                 >
-                    Event Groups
+                    {t('chat.sidebar.tabs.groups')}
                 </Button>
                 <Button
                     variant={activeTab === 'friends' ? 'primary' : 'secondary'}
                     aria-pressed={activeTab === 'friends'}
                     onClick={() => setActiveTab('friends')}
                 >
-                    Friends DM
+                    {t('chat.sidebar.tabs.friends')}
                 </Button>
             </div>
 
@@ -96,11 +97,11 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                     {activeTab === 'groups' && (
                         // <p className="text-center text-sm text-text-muted">Event group conversations will appear here.</p>
                         groupLoading ? (
-                            <p className="text-center text-sm text-text-muted">Loading groups...</p>
-                        ): groupError ? (
-                             <p className="text-center text-sm text-text-muted">Error: {groupError}</p>
+                            <p className="text-center text-sm text-text-muted">{t('chat.sidebar.loadingGroups')}</p>
+                        ): groupsFailed ? (
+                             <p className="text-center text-sm text-text-muted">{t('chat.sidebar.groupsLoadFailed')}</p>
                         ) : eventGroups.length === 0 ? (
-                                 <p className="text-center text-sm text-text-muted">You have no event groups yet.</p>
+                                 <p className="text-center text-sm text-text-muted">{t('chat.sidebar.groupsEmpty')}</p>
                             ) : (
                                 <div className="space-y-2">
                                     {eventGroups.map((group) => {
@@ -126,7 +127,7 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                         </span>
                                         {unreadCount > 0 && (
                                             <span
-                                                aria-label={`${unreadCount} unread messages`}
+                                                aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
                                                 className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-xs font-semibold text-white"
                                             >
                                                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -140,11 +141,11 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                             )}
                     {activeTab === 'friends' && (
                         friendsLoading ? ( 
-                            <p className="text-center text-sm text-text-muted">Loading friends...</p>
-                    ) : friendsError ? ( 
-                            <p className="text-center text-sm text-text-muted">Error: {friendsError}</p>
+                            <p className="text-center text-sm text-text-muted">{t('chat.sidebar.loading')}</p>
+                    ) : friendsFailed ? ( 
+                            <p className="text-center text-sm text-text-muted">{t('chat.sidebar.loadFailed')}</p>
                     ) : friends.length === 0 ? (
-                            <p className="text-center text-sm text-text-muted">You have no friends yet.</p>
+                            <p className="text-center text-sm text-text-muted">{t('chat.sidebar.noFriends')}</p>
                     ) : (
                         <div className="space-y-2">
                             {friends.map((f) => {
@@ -170,7 +171,7 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                         </span>
                                         {unreadCount > 0 && (
                                             <span
-                                                aria-label={`${unreadCount} unread messages`}
+                                                aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
                                                 className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-xs font-semibold text-white"
                                             >
                                                 {unreadCount > 99 ? '99+' : unreadCount}
