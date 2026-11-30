@@ -130,8 +130,10 @@
       "deleteTitle": "Supprimer mon compte",
       "deleteDescription": "Définitif. Cette action est irréversible.",
       "deleteButton": "Supprimer",
-      "deleteConfirm": "Supprimer définitivement votre compte ?\n Cette action est irréversible.",
-      "deleteUnavailable": "La suppression du compte n'est pas encore disponible."
+      "deleteConfirm": "Supprimer définitivement votre compte ?\nNous allons vous envoyer un lien de confirmation par email. Cette action est irréversible.",
+      "deleteConfirmButton": "M'envoyer le lien",
+      "deleteEmailSent": "Consultez votre boîte mail : nous vous avons envoyé un lien pour confirmer la suppression. Il expire dans 30 minutes.",
+      "deleteRequestFailed": "Impossible d'envoyer l'email de confirmation. Veuillez réessayer plus tard."
     },
     "logoutButton": "Déconnexion",
     "messages": {

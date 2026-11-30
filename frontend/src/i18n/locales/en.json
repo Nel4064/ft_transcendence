@@ -130,8 +130,10 @@
       "deleteTitle": "Delete my account",
       "deleteDescription": "Permanent. This cannot be undone.",
       "deleteButton": "Delete",
-      "deleteConfirm": "Delete your account permanently?\n This cannot be undone.",
-      "deleteUnavailable": "Account deletion is not available yet."
+      "deleteConfirm": "Delete your account permanently?\nWe will email you a link to confirm. This cannot be undone.",
+      "deleteConfirmButton": "Email me the link",
+      "deleteEmailSent": "Check your inbox: we sent you a link to confirm the deletion. It expires in 30 minutes.",
+      "deleteRequestFailed": "We could not send the confirmation email. Please try again later."
     },
     "logoutButton": "Logout",
     "messages": {

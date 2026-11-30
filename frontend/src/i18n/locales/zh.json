@@ -130,8 +130,10 @@
       "deleteTitle": "删除我的账户",
       "deleteDescription": "永久删除，此操作无法撤销。",
       "deleteButton": "删除",
-      "deleteConfirm": "确定要永久删除您的账户吗？\n 此操作无法撤销。",
-      "deleteUnavailable": "账户删除功能暂未开放。"
+      "deleteConfirm": "确定要永久删除您的账户吗？\n我们将通过电子邮件向您发送确认链接。此操作无法撤销。",
+      "deleteConfirmButton": "发送链接给我",
+      "deleteEmailSent": "请查收邮件：我们已向您发送确认删除的链接，30 分钟内有效。",
+      "deleteRequestFailed": "无法发送确认邮件，请稍后再试。"
     },
     "logoutButton": "退出登录",
     "messages": {
