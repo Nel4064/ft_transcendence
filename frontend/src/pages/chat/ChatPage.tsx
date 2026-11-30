@@ -94,7 +94,7 @@ export default function ChatPage() {
     const backLabel = isFriendsTab ? t('navbar.friends') : t('navbar.screenings');
 
     return (
-        <main className="mx-auto flex h-[calc(100vh-120px)] w-full max-w-[1200px] min-h-0 flex-col px-4 py-6">
+        <main data-full-height className="mx-auto flex h-full w-full max-w-[1200px] min-h-0 flex-col px-4 py-6">
             <div className="mb-4 flex items-center justify-between gap-4">
                 <Heading className="tracking-tight">{t('chat.pageTitle')}</Heading>
                 <BackButton label={backLabel} onClick={() => navigate(backPath)} />
