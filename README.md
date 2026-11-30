@@ -29,6 +29,18 @@ Socket.io
 Deployment:
 Podman
 
+## Architecture
+
+Containerized monorepo following a 3-tier architecture behind an nginx reverse proxy.
+
+- **Backend**: modular NestJS application organized by functional domain (auth, users, friends, screenings, chat, notifications, admin, mail), with layered separation between controllers, services, and data access (Prisma ORM).
+- **Frontend**: React single-page application with a dedicated API access layer that mirrors the backend modules.
+
+```
+nginx (reverse proxy) ──► frontend (React SPA)
+                      └─► backend (NestJS REST API + WebSockets) ──► PostgreSQL (Prisma)
+```
+
 ## Prerequisites
 
 - [Podman](https://podman.io/) and `podman-compose`
@@ -68,7 +80,7 @@ make volumes
 
 | Service       | URL                                              |
 |---------------|--------------------------------------------------|
-| Website       | https://localhost:1024                           |
+| Website       | https://localhost:8443                           |
 | API           | http://localhost:3000                            |
 | Prisma Studio | http://localhost:5555 (when started, see below)  |
 

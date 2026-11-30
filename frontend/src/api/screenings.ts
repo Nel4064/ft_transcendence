@@ -61,33 +61,55 @@ export const removeScreening = async (apiFetch: ApiFetch, cinemaId: number, show
 };
 
 // Upload avec XMLHttpRequest (et pas fetch) pour pouvoir suivre la progression
+
 export const uploadScreeningFiles = (
-    id: string,
-    formData: FormData,
-    onProgress: (percent: number) => void,
+	id: string,
+	formData: FormData,
+	onProgress: (percent: number) => void,
 ): Promise<Screening> =>
-    new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `/api/screenings/${id}/files`);
+	new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open('POST', `/api/screenings/${id}/files`);
 
-        const token = localStorage.getItem('token') || localStorage.getItem('jwt_token');
-        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+		const token = localStorage.getItem('token') || localStorage.getItem('jwt_token');
+		if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
-        xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-        };
-        xhr.onload = () => {
-            let data: any = null;
-            try { data = JSON.parse(xhr.responseText); } catch { /* réponse non JSON (ex: 413 nginx) */ }
-            if (xhr.status >= 200 && xhr.status < 300) {
-                resolve(data);
-            } else {
-                reject(new Error(data?.message || t('screeningDetails.files.errors.uploadFailedWithStatus', { status: xhr.status })));
-            }
-        };
-        xhr.onerror = () => reject(new Error(t('screeningDetails.files.errors.networkError')));
-        xhr.send(formData); // pas de Content-Type : le navigateur le met tout seul
-    });
+		xhr.upload.onprogress = (e) => {
+			if (e.lengthComputable && e.total > 0) {
+				onProgress(Math.round((e.loaded / e.total) * 100));
+			}
+		};
+
+		xhr.onload = () => {
+			let data: any = null;
+			try {
+				data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+			} catch {
+				/* 非 JSON 响应，例如 413 nginx */
+			}
+
+			if (xhr.status >= 200 && xhr.status < 300) {
+				resolve(data);
+			} else {
+				reject(
+					new Error(
+						data?.message ||
+							i18n.t('screeningDetails.files.errors.uploadFailedWithStatus', {
+								status: xhr.status,
+							}),
+					),
+				);
+			}
+		};
+
+		xhr.onerror = () =>
+			reject(new Error(i18n.t('screeningDetails.files.errors.networkError')));
+
+		xhr.ontimeout = () =>
+			reject(new Error(i18n.t('screeningDetails.files.errors.networkError')));
+
+		xhr.send(formData);
+	});
 
 export async function deleteScreeningFile(
     apiFetch: ApiFetch,
