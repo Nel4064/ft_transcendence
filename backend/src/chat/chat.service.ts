@@ -14,21 +14,23 @@ export class ChatService
 
 	async assertUserCanChat(
 		userId: string,
-		bannedMessage = 'Your account has been banned.',
-		errorCode: ChatErrorCode = ChatErrorCode.SENDER_BANNED,
+		// TODO: ban disabled until implementation decision
+		// bannedMessage = 'Your account has been banned.',
+		// errorCode: ChatErrorCode = ChatErrorCode.SENDER_BANNED,
 	): Promise<void> {
 		const user = await this.prisma.user.findUnique({
 			where: { id: userId },
-			select: { isBanned: true },
+			select: { id: true }, // TODO: was { isBanned: true }, ban disabled
 		});
 
 		if (!user)
 			throw new UnauthorizedException('User not found');
-		if (user.isBanned)
-			throw new ForbiddenException({
-				errorCode,
-				message: bannedMessage,
-			});
+		// TODO: ban disabled until implementation decision
+		// if (user.isBanned)
+		// 	throw new ForbiddenException({
+		// 		errorCode,
+		// 		message: bannedMessage,
+		// 	});
 	}
 
 	private async checkFriendship(senderId: string, receiverId: string): Promise<boolean>{
@@ -58,7 +60,7 @@ export class ChatService
 		const { receiverId, content } = dto;
 		const cleanContent = content.trim();
 
-		await this.assertUserCanChat(senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED);
+		await this.assertUserCanChat(senderId); // TODO: ban disabled, was (senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED)
 
 		if (receiverId === senderId)
 			throw new BadRequestException('Message cannot be sent to yourself');
@@ -70,7 +72,7 @@ export class ChatService
 				message: 'You are not friends yet',
 			});
 
-		await this.assertUserCanChat(receiverId, 'This user is unavailable for messaging.', ChatErrorCode.RECEIVER_BANNED);
+		await this.assertUserCanChat(receiverId); // TODO: ban disabled, was (receiverId, 'This user is unavailable for messaging.', ChatErrorCode.RECEIVER_BANNED)
 		
 		return this.prisma.message.create({
 			data:{
@@ -142,7 +144,7 @@ export class ChatService
 	async sendGroupMessage(senderId: string, dto: SendGroupMessageDto){
 		const { screeningId, content } = dto;
 		const cleanContent = content.trim();
-		await this.assertUserCanChat(senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED);
+		await this.assertUserCanChat(senderId); // TODO: ban disabled, was (senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED)
 		await this.assertUserIsAttending(senderId, screeningId);
 		return this.prisma.message.create({
 			data:{
@@ -156,7 +158,7 @@ export class ChatService
 	}
 
 	async getGroupHistory(userId: string, screeningId: string, limit: number = 50){
-		await this.assertUserCanChat(userId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED);
+		await this.assertUserCanChat(userId); // TODO: ban disabled, was (userId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED)
 		await this.assertUserIsAttending(userId, screeningId);
 		const safeLimit = this.getSafeLimit(limit);
 		const messages = await this.prisma.message.findMany({

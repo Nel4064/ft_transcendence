@@ -48,8 +48,9 @@ export type FriendUser = {
 
 // Why sending is not allowed, by server error code
 const DISABLED_MESSAGES: Record<string, string> = {
-	[ChatErrorCode.SENDER_BANNED]: 'Your account has been banned from messaging.',
-	[ChatErrorCode.RECEIVER_BANNED]: 'This user is unavailable for messaging.',
+	// TODO: ban disabled until implementation decision
+	// [ChatErrorCode.SENDER_BANNED]: 'Your account has been banned from messaging.',
+	// [ChatErrorCode.RECEIVER_BANNED]: 'This user is unavailable for messaging.',
 	[ChatErrorCode.NOT_FRIENDS]: 'You cannot send messages because you are not friends.',
 	[ChatErrorCode.NOT_ATTENDING]: 'You must RSVP to this screening to chat in this group.',
 	[ChatErrorCode.SCREENING_NOT_FOUND]: 'This screening event no longer exists.',
