@@ -5,6 +5,7 @@ import { getFriends } from '../../api/friends';
 import { getMyRsvpScreenings, type Screening } from '../../api/screenings';
 import Avatar from '../Avatar/Avatar';
 import ChatTabButton from './ChatTabButton';
+import ScreeningThumb from '../ScreeningThumb/ScreeningThumb';
 
 type Friend = {
     id: string;
@@ -115,10 +116,10 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                                     }
                                                 `}
                                         >
-                                        <Avatar
+                                        <ScreeningThumb
                                             src={group.posterUrl}
-                                            name={group.filmTitle}
-                                            size={30}
+                                            title={group.filmTitle}
+                                            height={84}
                                         />
                                         <span className="min-w-0 flex-1 truncate font-medium">
                                             {group.filmTitle}
@@ -162,7 +163,7 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                         <Avatar
                                             src={f?.avatarUrl}
                                             name={f.displayName || f.username}
-                                            size={30}
+                                            size={56}
                                         />
                                         <span className="min-w-0 flex-1 truncate font-medium">
                                             {f.displayName || f.username}

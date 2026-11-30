@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { getDirectHistory, getGroupHistory, ChatErrorCode } from '../../api/chat'
 import type { Socket } from 'socket.io-client'
-import Avatar from '../../components/Avatar/Avatar'
+import AvatarLink from '../Avatar/AvatarLink'
 import Button from '../../components/button/Button'
 import MessageBubble from './MessageBubble'
+import ScreeningThumbLink from '../ScreeningThumb/ScreeningThumbLink'
 import { isSameDate, getMessageDateLabel } from '../../utils/formatMessageTime'
 import { mergeMessages, shouldGroupMessage } from '../../utils/groupedMessages'
 import { getScreening, type Screening } from '../../api/screenings'
@@ -308,16 +309,13 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 
 				{type === 'DIRECT' ? (
 					//friend DM: avatar & friend name
-					<div
-						className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
-						onClick={() => friendUser && navigate(`/users/${friendUser.id}`)}
-						title="Click to view profile"
-					>
+					<div className="flex items-center gap-3">
 						{friendUser && (
-							<Avatar
+							<AvatarLink
+								userId={friendUser.id}
 								src={friendUser.avatarUrl}
 								name={friendUser.displayName || friendUser.username}
-								size={42}
+								size={56}
 							/>
 						)}
 						<div className="flex flex-col">
@@ -333,20 +331,14 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 					</div>
 				):(
 					// Event group chat header
-					<div
-						className="flex min-w-0 cursor-pointer items-center gap-3 transition-opacity hover:opacity-80"
-						onClick={() => screeningInfo && navigate(`/screenings/${screeningInfo.id}`)}
-						title="Click to view screening details"
-					>
-						{
-							screeningInfo?.posterUrl ? (
-								<img
-									src={screeningInfo.posterUrl}
-									alt={screeningInfo.filmTitle}
-									className="h-10 w-10 rounded-md object-cover border border-border"
-								/>
-							) : (
-							<Avatar name={screeningInfo?.filmTitle || 'Screening'} size={40} />
+					<div className="flex min-w-0 items-center gap-3">
+						{screeningInfo && (
+							<ScreeningThumbLink
+								screeningId={screeningInfo.id}
+								src={screeningInfo.posterUrl}
+								title={screeningInfo.filmTitle}
+								height={84}
+							/>
 						)}
 						<div className="flex min-w-0 flex-col">
 							<h2 className="truncate text-base font-bold leading-snug text-text">
