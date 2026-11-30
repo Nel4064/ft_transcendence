@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
-import Button from '../../components/button/Button'
+import Button, { buttonClass } from '../../components/button/Button'
 import Avatar from '../../components/Avatar/Avatar'
 import Icon from '../../components/Icon/Icon'
 import type { Screening } from '../../api/screenings'
@@ -259,8 +259,17 @@ function ScreenDetailsPage() {
                     </div>
                 </li>
 
-                <div className={boxClass}>
-                    Add chat here
+                <div className={`${boxClass} flex items-center justify-between gap-4`}>
+                    <div>
+                        <p className="text-body font-medium text-text">Group chat</p>
+                        <p className="text-sm text-text-muted">Chat with attendees of this screening.</p>
+                    </div>
+                    <Link
+                        to={`/chat/group/${screening.id}`}
+                        className={buttonClass('primary')}
+                    >
+                        Open chat
+                    </Link>
                 </div>
             </ul>
             

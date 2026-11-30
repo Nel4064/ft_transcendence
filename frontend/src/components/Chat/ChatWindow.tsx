@@ -267,7 +267,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				}
 
 				if (response?.status !== 'ok') {
-					if (response?.code === 403) {
+					if (response?.code === 403 || response?.errorCode === ChatErrorCode.SCREENING_NOT_FOUND) {
 						setTransientError(null);
 						setDisabledInfo(getDisabledInfo(response.errorCode, type, currentTarget));
 						return;
@@ -353,11 +353,22 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 								{screeningInfo?.filmTitle || (error ? 'Event unavailable' : 'Loading...')}
 							</h2>
 							{screeningInfo && (
-								<p className="truncate text-xs text-text-muted">
-									{screeningInfo.cinemaName || 'Cinema Event'}
-									{screeningInfo.totalGoingCount !== undefined &&
-										` • ${screeningInfo.totalGoingCount} going`}
-								</p>
+								<>
+									<p className="truncate text-xs text-text-muted">
+										{new Date(screeningInfo.startsAt).toLocaleString('en-GB', {
+											weekday: 'short',
+											day: 'numeric',
+											month: 'short',
+											hour: '2-digit',
+											minute: '2-digit',
+										})}
+									</p>
+									<p className="truncate text-xs text-text-muted">
+										{screeningInfo.cinemaName || 'Cinema Event'}
+										{screeningInfo.totalGoingCount !== undefined &&
+											` • ${screeningInfo.totalGoingCount} going`}
+									</p>
+								</>
 							)}
 						</div>
 					</div>
@@ -428,13 +439,26 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				<div ref={bottomRef} />
 			</div>
 
-			{/* INPUT FORM OR DISABLED BANNER */}
-			{!disabledInfo && transientError && (
-				<p role="alert" className="mx-4 mt-3 py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">
-					{transientError}
-				</p>
-			)}
-			{error ? null : !disabledInfo ? (
+			{/* INPUT FORM */}
+			{!error && (
+				<>
+					{(transientError || disabledInfo) && (
+						<div className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-md bg-danger/10 px-3 py-2 text-danger">
+							<p role="alert" className="text-body font-bold">
+								{transientError || disabledInfo?.message}
+							</p>
+							{disabledInfo?.actionLabel && disabledInfo.actionPath && (
+								<Button
+									variant="secondary"
+									size="md"
+									onClick={() => navigate(disabledInfo.actionPath!)}
+									className="shrink-0 text-xs !py-1.5 !px-3"
+								>
+									{disabledInfo.actionLabel}
+								</Button>
+							)}
+						</div>
+					)}
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
@@ -446,7 +470,6 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 						<input
 							type="text"
 							value={input}
-							disabled={isSending}
 							maxLength={500}
 							onChange={(e) => {
 								setInput(e.target.value);
@@ -464,28 +487,13 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 					{/* send button */}
 					<button
 						type="submit"
-						disabled={!input.trim() || isSending}
+						disabled={!input.trim() || isSending || !!disabledInfo}
 						className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full text-sm font-bold transition-colors"
 					>
 						Send
 					</button>
 				</form>
-			) : (
-				<div className="p-4 border-t border-border bg-bg flex items-center justify-between px-6 text-sm">
-					<span className="text-text-muted">
-						{disabledInfo.message}
-					</span>
-					{disabledInfo.actionLabel && disabledInfo.actionPath && (
-						<Button
-							variant="secondary"
-							size="md"
-							onClick={() => navigate(disabledInfo.actionPath!)}
-							className="text-xs !py-1.5 !px-3"
-						>
-							{disabledInfo.actionLabel}
-						</Button>
-					)}
-				</div>
+				</>
 			)}
 		</div>
 	);
