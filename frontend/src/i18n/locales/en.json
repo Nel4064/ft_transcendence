@@ -515,15 +515,11 @@
   },
   "chat": {
     "pageTitle": "Chat",
-    "backToFriends": "Back to Friends",
-    "backToFriendsLabel": "← Friends",
-    "goToFriends": "Go to Friends",
     "unavailable": "Conversation unavailable",
     "loading": "Loading...",
     "emptyWithFriend": "No messages yet. Say hello!",
     "emptyNoHistory": "No conversation history available.",
     "inputPlaceholder": "Type a message...",
-    "messagingDisabled": "Messaging disabled",
     "sendButton": "Send",
     "notFriendsNotice": "You cannot send messages because you are not friends.",
     "selectFriend": "Select a friend to start chatting.",
@@ -547,7 +543,6 @@
       "sendFailed": "Message could not be sent. Please try again."
     },
     "sidebar": {
-      "title": "Chat",
       "tabs": {
         "groups": "Event Groups",
         "friends": "Friends DM"
@@ -557,7 +552,6 @@
       "loadFailed": "Failed to load friends.",
       "loadingGroups": "Loading groups...",
       "groupsLoadFailed": "Failed to load event groups.",
-      "errorPrefix": "Error:",
       "noFriends": "You have no friends yet.",
       "unreadCount_one": "{{count}} unread message",
       "unreadCount_other": "{{count}} unread messages"

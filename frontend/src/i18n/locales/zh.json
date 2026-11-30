@@ -515,15 +515,11 @@
   },
   "chat": {
     "pageTitle": "聊天",
-    "backToFriends": "返回好友列表",
-    "backToFriendsLabel": "← 好友",
-    "goToFriends": "前往好友列表",
     "unavailable": "会话不可用",
     "loading": "加载中...",
     "emptyWithFriend": "还没有消息，打个招呼吧！",
     "emptyNoHistory": "暂无历史聊天记录。",
     "inputPlaceholder": "输入消息...",
-    "messagingDisabled": "已禁用消息发送",
     "sendButton": "发送",
     "notFriendsNotice": "你们还不是好友，无法发送消息。",
     "selectFriend": "选择一位好友开始聊天。",
@@ -547,7 +543,6 @@
       "sendFailed": "消息发送失败，请重试。"
     },
     "sidebar": {
-      "title": "聊天",
       "tabs": {
         "groups": "活动群聊",
         "friends": "好友私信"
@@ -557,7 +552,6 @@
       "loadFailed": "加载好友列表失败。",
       "loadingGroups": "正在加载群聊...",
       "groupsLoadFailed": "加载活动群聊失败。",
-      "errorPrefix": "错误：",
       "noFriends": "你还没有添加好友。",
       "unreadCount_other": "{{count}} 条未读消息"
     }

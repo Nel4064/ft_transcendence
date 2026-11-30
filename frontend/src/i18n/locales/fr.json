@@ -515,15 +515,11 @@
   },
   "chat": {
     "pageTitle": "Discussion",
-    "backToFriends": "Retour aux amis",
-    "backToFriendsLabel": "← Amis",
-    "goToFriends": "Aller aux amis",
     "unavailable": "Conversation indisponible",
     "loading": "Chargement...",
     "emptyWithFriend": "Aucun message pour l'instant. Dites bonjour !",
     "emptyNoHistory": "Aucun historique de conversation disponible.",
     "inputPlaceholder": "Écrire un message...",
-    "messagingDisabled": "Messagerie désactivée",
     "sendButton": "Envoyer",
     "notFriendsNotice": "Vous ne pouvez pas envoyer de messages car vous n'êtes pas amis.",
     "selectFriend": "Sélectionnez un ami pour commencer à discuter.",
@@ -547,7 +543,6 @@
       "sendFailed": "Le message n'a pas pu être envoyé. Veuillez réessayer."
     },
     "sidebar": {
-      "title": "Discussion",
       "tabs": {
         "groups": "Groupes d'événements",
         "friends": "Messages privés"
@@ -557,7 +552,6 @@
       "loadFailed": "Échec du chargement des amis.",
       "loadingGroups": "Chargement des groupes...",
       "groupsLoadFailed": "Échec du chargement des groupes.",
-      "errorPrefix": "Erreur :",
       "noFriends": "Vous n'avez pas encore d'amis.",
       "unreadCount_one": "{{count}} message non lu",
       "unreadCount_other": "{{count}} messages non lus"
