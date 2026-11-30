@@ -27,6 +27,8 @@
     },
     "errors": {
       "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "passwordTooLong": "Le mot de passe ne doit pas dépasser {{max}} caractères",
+      "usernameInvalid": "Le nom d'utilisateur doit contenir 2 à 42 caractères : lettres, chiffres, _ ou -",
       "mustAcceptTerms": "Vous devez accepter les conditions d'utilisation",
       "registrationFailed": "Échec de l'inscription"
     }
@@ -51,6 +53,7 @@
     "errors": {
       "twoFactorEnabled": "La 2FA est activée. Veuillez saisir le code à 6 chiffres de votre application d'authentification.",
       "oauthFailed": "Échec de la connexion 42 OAuth : {{error}}",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "enterCode": "Veuillez saisir le code à 6 chiffres",
       "loginFailed": "Échec de la connexion",
       "missingUserId": "Identifiant utilisateur manquant. Veuillez vous reconnecter.",
@@ -61,7 +64,7 @@
   "profile": {
     "links": {
       "edit": "Modifier le profil",
-      "security": "Gérer l'authentification à deux facteurs",
+      "security": "Sécuriser mon compte",
       "privacy": "Télécharger ou supprimer mes données (RGPD)"
     },
     "avatar": {
@@ -81,11 +84,28 @@
       "bioLabel": "À propos de moi",
       "bioPlaceholder": "Écrivez quelque chose sur vous...",
       "languageLabel": "Langue",
-      "saveButton": "Enregistrer les modifications"
+      "saveButton": "Enregistrer les modifications",
+      "displayNameLength": "Le nom affiché doit contenir entre 1 et {{max}} caractères.",
+      "bioTooLong": "La rubrique « À propos de moi » ne doit pas dépasser {{max}} caractères."
+    },
+    "security": {
+      "heading": "Sécurité"
+    },
+    "password": {
+      "title": "Mot de passe",
+      "description": "Entre {{min}} et {{max}} caractères.",
+      "changeButton": "Changer le mot de passe",
+      "currentLabel": "Mot de passe actuel",
+      "newLabel": "Nouveau mot de passe",
+      "confirmLabel": "Confirmer le nouveau mot de passe",
+      "saveButton": "Enregistrer le mot de passe",
+      "mismatch": "Les nouveaux mots de passe ne correspondent pas.",
+      "tooLong": "Le nouveau mot de passe ne doit pas dépasser {{max}} caractères.",
+      "success": "Mot de passe modifié avec succès.",
+      "failed": "Échec du changement de mot de passe."
     },
     "twoFactor": {
       "heading": "Authentification à deux facteurs (2FA)",
-      "appTitle": "Application d'authentification",
       "enabled": "Activée",
       "disabled": "Désactivée",
       "description": "Sécurisez votre compte à l'aide d'une application d'authentification.",

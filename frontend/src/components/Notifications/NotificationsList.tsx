@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { io } from 'socket.io-client'
 import NotificationsCard from './NotificationsCard'
 import { useAuth } from '../../context/AuthContext'
 import { getNotifications, markAllNotificationsRead, type NotificationItem } from '../../api/notifications'
@@ -9,6 +8,7 @@ import { formatRelativeTime } from '../../utils/formatRelativeTime'
 import Loader from '../Loader/Loader'
 import EmptyState from '../EmptyState/EmptyState'
 import i18n from '../../i18n'
+import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket'
 
 const listClass = "flex flex-col gap-2.5"
 const errorClass = "text-body text-danger"
@@ -20,12 +20,13 @@ function NotificationsList() {
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
 	const [, setNow] = useState(Date.now())
-	
 
 	useEffect(() => {
 		const timer = setInterval(() => setNow(Date.now()), 60 * 1000)
 		return () => clearInterval(timer)
 	}, [])
+
+	const loadRef = useRef<() => void>(() => {})
 
 	useEffect(() => {
 		function markAllRead() {
@@ -44,12 +45,23 @@ function NotificationsList() {
 				.finally(() => setLoading(false))
 		}
 
+		loadRef.current = load
 		load()
-		const socket = io('/notifications')
-		socket.on('notification', load)
-
-		return () => { socket.disconnect() }
 	}, [apiFetch])
+
+	useEffect(() => {
+		const socket = acquireNotificationsSocket()
+		const handleNotification = () => {
+			loadRef.current()
+		}
+
+		socket.on('notification', handleNotification)
+
+		return () => {
+			socket.off('notification', handleNotification)
+			releaseNotificationsSocket()
+		}
+	}, [])
 
 	if (loading)
 		return <Loader />

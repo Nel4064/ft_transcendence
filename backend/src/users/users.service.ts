@@ -54,6 +54,7 @@ export class UsersService {
         twoFactorEnabled: true,
         createdAt: true,
         updatedAt: true,
+        passwordHash: true,   // only read to compute hasPassword, never returned
       },
     });
 
@@ -61,7 +62,9 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    return user;
+    // 42 OAuth accounts have no local password: the frontend hides "Change password" for them
+    const { passwordHash, ...profile } = user;
+    return { ...profile, hasPassword: passwordHash !== null };
   }
 
   // GDPR export: everything linked to this user, as one object.

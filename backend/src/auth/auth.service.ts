@@ -19,6 +19,8 @@ export class AuthService {
 
     async register(dto: RegisterDto & { identifier?: string }) {
         const username = dto.username || dto.identifier;
+        // Same address whatever the case: Bob@x.com and bob@x.com are one account
+        const email = dto.email.trim().toLowerCase();
 
         if (!username) {
             throw new BadRequestException('Username is required');
@@ -27,7 +29,7 @@ export class AuthService {
         // 1. Check if username or email is already taken
         const existingUser = await this.prisma.user.findFirst({
             where: {
-                OR: [{ email: dto.email }, { username: username }],
+                OR: [{ email }, { username: username }],
             },
         });
         if (existingUser) {
@@ -44,7 +46,7 @@ export class AuthService {
         const user = await this.prisma.user.create({
             data: {
                 username: username, // 👈 使用解析出来的 username
-                email: dto.email,
+                email,
                 passwordHash: hashedPassword,
                 displayName: username,
             },
@@ -55,11 +57,11 @@ export class AuthService {
         return { message: 'Registration successful', user: result };
     }
     async login(dto: LoginDto) {
-        // 1. Find user by email or username
+        // 1. Find user by email or username (emails are stored lowercase, see register)
         const user = await this.prisma.user.findFirst({
             where: {
                 OR: [
-                    { email: dto.identifier },
+                    { email: dto.identifier.trim().toLowerCase() },
                     { username: dto.identifier },
                 ],
             },

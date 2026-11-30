@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Logo from '../Logo/Logo';
@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import Avatar from '../Avatar/Avatar';
 import { buttonClass } from '../button/Button';
 import { getPendingRequests } from '../../api/friends';
-import { io } from 'socket.io-client';
+import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket';
 import Alert from '../Alert/Alert';
 import { getNotifications } from '../../api/notifications';
 
@@ -34,13 +34,18 @@ function Navbar() {
         }
     };
 
+    const fetchCountsRef = useRef(fetchCounts);
+    useEffect(() => {
+        fetchCountsRef.current = fetchCounts;
+    });
+
     useEffect(() => {
         if (!user?.id) return;
 
-        fetchCounts();
+        fetchCountsRef.current();
 
         const handleLocalUpdate = () => {
-            fetchCounts();
+            fetchCountsRef.current();
         };
 
         window.addEventListener('update_navbar', handleLocalUpdate);
@@ -49,19 +54,27 @@ function Navbar() {
 
     useEffect(() => {
         if (!user?.id) return;
-        const socket = io('/notifications', { transports: ['websocket'] });
+        const socket = acquireNotificationsSocket();
 
-        socket.on('connect', () => {
+        const handleConnect = () => {
             console.log('✅ Navbar WebSocket connection success! ID:', socket.id);
-        });
+        };
 
-        socket.on('notification', () => {
-            fetchCounts();
-        });
+        const handleNotification = () => {
+            fetchCountsRef.current();
+        };
+
+        if (socket.connected) {
+            handleConnect();
+        }
+        socket.on('connect', handleConnect);
+        socket.on('notification', handleNotification);
 
         return () => {
             console.log('❌ Navbar WebSocket disconnect');
-            socket.disconnect();
+            socket.off('connect', handleConnect);
+            socket.off('notification', handleNotification);
+            releaseNotificationsSocket();
         };
     }, [user?.id]);
 

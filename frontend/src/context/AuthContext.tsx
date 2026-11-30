@@ -14,6 +14,7 @@ export type User = {
   avatarUrl?: string | null
   role: 'USER' | 'ADMIN'
   twoFactorEnabled?: boolean
+  hasPassword?: boolean   // false for 42 OAuth accounts (no local password)
   displayName: string
   language: string
   bio?: string | null
@@ -87,6 +88,13 @@ export async function apiFetch(
     } catch {
       data = { message: text }
     }
+  }
+
+  // A token was sent but refused: the session expired (1h) or is invalid.
+  // AuthProvider listens for this event, logs out and goes back to sign-in.
+  // (Without a token, 401 is a normal answer: wrong password on the sign-in form.)
+  if (response.status === 401 && token) {
+    window.dispatchEvent(new Event('auth:expired'))
   }
 
   if (!response.ok) {
@@ -312,6 +320,19 @@ export function AuthProvider({
     localStorage.removeItem('temp_token')
     setUser(null)
   }
+
+  // Session expired (see apiFetch): log out, then reload on the sign-in page with a message
+  useEffect(() => {
+    function handleExpired() {
+      logout()
+      if (window.location.pathname !== '/signin') {
+        window.location.assign('/signin?expired=1')
+      }
+    }
+    window.addEventListener('auth:expired', handleExpired)
+    return () => window.removeEventListener('auth:expired', handleExpired)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Implement disable 2FA
   async function disable2fa(password: string, code?: string): Promise<void> {
