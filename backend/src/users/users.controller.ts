@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   Param,
   Patch,
   Post,
@@ -24,10 +25,17 @@ import { MulterErrorFilter } from './multer-error.filter';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { Role } from '@generated/prisma/client';
+import { MailService } from '../mail/mail.service';
+import { exportMail } from '../mail/mail-templates';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  private readonly logger = new Logger(UsersController.name);
+
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly mailService: MailService,
+  ) { }
 
   @Get()
   async getAllUsers() {
@@ -48,6 +56,25 @@ export class UsersController {
   @Patch('me')
   async updateProfile(@Req() req: AuthenticatedRequest, @Body() updateDto: UpdateProfileDto) {
     return this.usersService.updateProfile(req.user.userId, updateDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me/export')
+  async exportMyData(@Req() req: AuthenticatedRequest) {
+    const data = await this.usersService.exportUserData(req.user.userId);
+    try {
+      const { subject, text } = exportMail(data.language, data.displayName, data.exportedAt);
+      const sent = await this.mailService.send(data.email, subject, text);
+      // Audit trail: the event and the user id, never the address or the content
+      this.logger.log(sent
+        ? `Export email sent to user ${data.id}`
+        : `Export email skipped for user ${data.id} (SMTP not configured)`);
+    } catch (err) {
+      // Log SMTP codes only: Nodemailer's error message can contain the recipient address
+      const { code, responseCode } = err as { code?: string; responseCode?: number };
+      this.logger.error(`Export email to user ${data.id} failed (code=${code ?? 'unknown'}, smtp=${responseCode ?? '-'})`);
+    }
+    return data;
   }
 
   @UseGuards(JwtAuthGuard)
@@ -77,6 +104,7 @@ export class UsersController {
       },
     }),
   )
+
   async uploadAvatar(@Req() req: AuthenticatedRequest, @UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new Error('No file uploaded');

@@ -10,39 +10,43 @@ import BottomNav from './components/BottomNav/BottomNav'
 import PrivacyPolicyPage from './pages/privacy-policy/PrivacyPolicyPage'
 import TermsOfServicePage from './pages/terms-of-service/TermsOfServicePage'
 import FriendsPage from './pages/friends/FriendsPage'
-import ManageMembersPage from './pages/manage-members/ManageMembersPage'
 import { AuthProvider } from './context/AuthContext'
+import { DialogProvider } from './context/DialogContext'
 import ProfilePage from './pages/profile/ProfilePage'
+import EditProfilePage from './pages/profile/EditProfilePage'
+import SecurityPage from './pages/profile/SecurityPage'
+import PrivacyGDPRPage from './pages/profile/PrivacyGDPRPage'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import MovieDetailsPage from './pages/movie-details/MovieDetailsPage'
 import ScreenDetailsPage from './pages/screenings-details/ScreenDetailsPage'
 import UserProfilePage from './pages/profile/UserProfilePage'
-import ScreeningsList from './pages/screenings/ScreeningsList'
+import ScreeningsPage from './pages/screenings/ScreeningsPage'
 import CalendarPage from './pages/calendar/CalendarPage'
 import ChatPage from './pages/chat/ChatPage'
 import AdminDashboard from './pages/admin/AdminDashboard'
+import StatusPage from './pages/status/StatusPage'
 
 
 function App() {
 	return (
 		<AuthProvider>
+		<DialogProvider>
 			<BrowserRouter>
 			<div className="min-h-screen flex flex-col">
 			<Navbar />
 			<div className="flex-1">
 				<Routes>
-				{/* Pages publiques */}
 				<Route path="/" element={<HomePage />} />
 				<Route path="/signin" element={<SignInPage />} />
 				<Route path="/signup" element={<SignUpPage />} />
 				<Route path="/privacypolicy" element={<PrivacyPolicyPage />} />
 				<Route path="/termsofservice" element={<TermsOfServicePage />} />
+				<Route path="/status" element={<StatusPage />} />
 
-				{/* Pages réservées aux utilisateurs connectés */}
 				<Route element={<ProtectedRoute />}>
 					<Route path="/profile" element={<ProfilePage />} />
 					<Route path="/notifications" element={<NotificationsPage />} />
-					<Route path="/screenings" element={<ScreeningsList />} />
+					<Route path="/screenings" element={<ScreeningsPage />} />
 					<Route path="/movies/:title" element={<MovieDetailsPage />} />
 					<Route path="/screenings/:id" element={<ScreenDetailsPage />} />
 					<Route path="/friends" element={<FriendsPage />} />
@@ -50,11 +54,13 @@ function App() {
 					<Route path="/chat/:friendId" element={<ChatPage />} />
 					<Route path="/chat/group/:screeningId" element={<ChatPage />} />
 					<Route path="/calendar" element={<CalendarPage />} />
+					<Route path="/profile/security" element={<SecurityPage />} />
+					<Route path="/profile/privacy" element={<PrivacyGDPRPage />} />
+					<Route path="/profile/edit" element={<EditProfilePage />} />					
 				</Route>
 
 				<Route element={<ProtectedRoute adminOnly />}>
 					<Route path="/select-movies" element={<SelectMoviesPage />} />
-					<Route path="/manage-members" element={<ManageMembersPage />} />
 					<Route path="/admin" element={<AdminDashboard />} />
 				</Route>
 
@@ -68,6 +74,7 @@ function App() {
 			<BottomNav />
 			</div>
 			</BrowserRouter>
+		</DialogProvider>
 		</AuthProvider>
 	)
 }
