@@ -68,7 +68,7 @@ make volumes
 
 | Service       | URL                                              |
 |---------------|--------------------------------------------------|
-| Website       | https://localhost:1024                           |
+| Website       | https://localhost:8443                           |
 | API           | http://localhost:3000                            |
 | Prisma Studio | http://localhost:5555 (when started, see below)  |
 
