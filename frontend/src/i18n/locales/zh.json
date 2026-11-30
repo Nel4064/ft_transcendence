@@ -511,6 +511,7 @@
   },
   "chat": {
     "groupPlaceholder": "活动群聊功能将在此处上线。",
+    "pageTitle": "聊天",
     "backToFriends": "返回好友列表",
     "backToFriendsLabel": "← 好友",
     "goToFriends": "前往好友列表",

@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getFriends } from '../../api/friends';
 import { getMyRsvpScreenings, type Screening } from '../../api/screenings';
 import Avatar from '../Avatar/Avatar';
-import ChatTabButton from './ChatTabButton';
+import Button from '../button/Button';
 import ScreeningThumb from '../ScreeningThumb/ScreeningThumb';
 
 type Friend = {
@@ -73,22 +73,22 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
     }, [apiFetch]);
 
     return (
-        <aside className="flex h-64 w-full shrink-0 flex-col border-b border-border bg-surface md:h-full md:w-72 md:border-b-0 md:border-r">
-            <div className="border-b border-border p-4">
-                <h2 className="text-lg font-semibold text-text">Chat</h2>
-            </div>
-
+        <aside className="flex h-64 w-full shrink-0 flex-col border-b border-border bg-surface md:h-full md:w-80 md:border-b-0 md:border-r">
             <div className="grid grid-cols-2 gap-2 p-3">
-                <ChatTabButton
-                    label="Event Groups"
-                    isActive={activeTab === 'groups'}
+                <Button
+                    variant={activeTab === 'groups' ? 'primary' : 'secondary'}
+                    aria-pressed={activeTab === 'groups'}
                     onClick={() => setActiveTab('groups')}
-                />
-                <ChatTabButton
-                    label="Friends DM"
-                    isActive={activeTab === 'friends'}
+                >
+                    Event Groups
+                </Button>
+                <Button
+                    variant={activeTab === 'friends' ? 'primary' : 'secondary'}
+                    aria-pressed={activeTab === 'friends'}
                     onClick={() => setActiveTab('friends')}
-                />
+                >
+                    Friends DM
+                </Button>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto p-4">

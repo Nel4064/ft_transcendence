@@ -511,6 +511,7 @@
   },
   "chat": {
     "groupPlaceholder": "La discussion de groupe de l'événement sera bientôt disponible ici.",
+    "pageTitle": "Discussion",
     "backToFriends": "Retour aux amis",
     "backToFriendsLabel": "← Amis",
     "goToFriends": "Aller aux amis",

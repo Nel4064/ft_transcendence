@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { io, type Socket } from 'socket.io-client';
+import BackButton from '../../components/BackButton/BackButton';
+import Heading from '../../components/Heading/Heading';
 import ChatWindow, { type Message } from '../../components/Chat/ChatWindow';
 import ChatSidebar, { type ChatTab } from '../../components/Chat/ChatSidebar';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +11,8 @@ import { useAuth } from '../../context/AuthContext';
 export default function ChatPage() {
     const { friendId, screeningId } = useParams();
     const { user } = useAuth();
+    const { t } = useTranslation();
+    const navigate = useNavigate();
 
     const [activeTab, setActiveTab] = useState<ChatTab>(screeningId ? 'groups' : 'friends');
     const [chatSocket, setChatSocket] = useState<Socket | null>(null);
@@ -84,9 +89,17 @@ export default function ChatPage() {
         });
     }, [activeTab, friendId, screeningId]);
 
-    
+    const isFriendsTab = activeTab === 'friends';
+    const backPath = isFriendsTab ? '/friends' : '/screenings';
+    const backLabel = isFriendsTab ? t('navbar.friends') : t('navbar.screenings');
+
     return (
-        <main className="mx-auto flex h-[calc(100vh-120px)] w-full max-w-[1200px] min-h-0 px-4 py-6">
+        <main className="mx-auto flex h-[calc(100vh-120px)] w-full max-w-[1200px] min-h-0 flex-col px-4 py-6">
+            <div className="mb-4 flex items-center justify-between gap-4">
+                <Heading className="tracking-tight">{t('chat.pageTitle')}</Heading>
+                <BackButton label={backLabel} onClick={() => navigate(backPath)} />
+            </div>
+
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface md:flex-row">
                 <ChatSidebar
                     activeTab={activeTab}

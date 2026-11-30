@@ -297,15 +297,6 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 
 			{/* HEADER */}
 			<div className="flex items-center gap-4 px-6 py-4 border-b border-border bg-surface">
-				{/* back to friends page */}
-				<button
-					type="button"
-					onClick={() => navigate(type === 'DIRECT' ? '/friends' : '/screenings')}
-					className="py-1 px-2 text-sm text-text-muted hover:text-text hover:bg-surface rounded-md transition-colors cursor-pointer"
-					title="Back to Friends"
-				>
-					{type === 'DIRECT' ? '← Friends' : '← Screenings'}
-				</button>
 
 				{type === 'DIRECT' ? (
 					//friend DM: avatar & friend name
@@ -380,12 +371,6 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 						<p role="alert" className="py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">
 							{error}
 						</p>
-						<Button 
-							variant="secondary" 
-							onClick={() => navigate(type === 'DIRECT' ? '/friends' : '/screenings')}
-						>
-							{type === 'DIRECT' ? 'Back to Friends' : 'Back to Screenings'}
-						</Button>
 					</div>
 				)}
 

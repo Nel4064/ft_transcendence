@@ -511,6 +511,7 @@
   },
   "chat": {
     "groupPlaceholder": "Event group chat will be available here.",
+    "pageTitle": "Chat",
     "backToFriends": "Back to Friends",
     "backToFriendsLabel": "← Friends",
     "goToFriends": "Go to Friends",
