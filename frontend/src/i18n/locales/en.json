@@ -33,6 +33,17 @@
       "registrationFailed": "Registration failed"
     }
   },
+  "confirmDeletion": {
+    "heading": "Delete my account",
+    "intro": "This permanently deletes your CineClub account: profile, friends, RSVPs and messages. This cannot be undone.",
+    "button": "Delete my account permanently",
+    "deleting": "Deleting...",
+    "done": "Your account has been deleted.\nA confirmation email is on its way. Goodbye!",
+    "invalid": "This link is invalid or has expired.\nRequest a new one from your privacy settings.",
+    "gone": "This account has already been deleted.",
+    "failed": "Something went wrong.\nPlease try again.",
+    "backHome": "Back to home"
+  },
   "signIn": {
     "twoFactorHeading": "Two-Factor Authentication",
     "twoFactorPrompt": "Enter the 6-digit code from your authenticator app.",
@@ -132,7 +143,7 @@
       "deleteButton": "Delete",
       "deleteConfirm": "Delete your account permanently?\nWe will email you a link to confirm. This cannot be undone.",
       "deleteConfirmButton": "Email me the link",
-      "deleteEmailSent": "Check your inbox: we sent you a link to confirm the deletion. It expires in 30 minutes.",
+      "deleteEmailSent": "Check your inbox. We have sent you a link to confirm the deletion.\nIt expires in 30 minutes.",
       "deleteRequestFailed": "We could not send the confirmation email. Please try again later."
     },
     "logoutButton": "Logout",
