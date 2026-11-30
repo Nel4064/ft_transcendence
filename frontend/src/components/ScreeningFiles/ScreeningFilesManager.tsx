@@ -33,7 +33,6 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 
 	useEffect(() => {
 		if (!isPast) return
-		if (posterPreview) URL.revokeObjectURL(posterPreview)
 		setPosterFile(null)
 		setPosterPreview(null)
 		setAttachmentFiles([])
@@ -62,7 +61,6 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 			return setError(t('screeningDetails.files.errors.tooLarge', { name: file.name }))
 		}
 
-		if (posterPreview) URL.revokeObjectURL(posterPreview)
 		setPosterFile(file)
 		setPosterPreview(URL.createObjectURL(file))
 	}
@@ -109,14 +107,10 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 		setError('')
 		setProgress(0)
 		try {
-			const updated = await uploadScreeningFiles(screening.id, formData, setProgress)
-			setProgress(100)
-			onUpdated(updated)
-			if (posterPreview) URL.revokeObjectURL(posterPreview)
+			onUpdated(await uploadScreeningFiles(screening.id, formData, setProgress))
 			setPosterFile(null)
 			setPosterPreview(null)
 			setAttachmentFiles([])
-			await new Promise((resolve) => setTimeout(resolve, 300))
 		} catch (err: any) {
 			setError(err.message)
 		} finally {
@@ -141,7 +135,6 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 
 	const isUploadedPoster = !!screening.posterUrl?.startsWith('/uploads/screenings/')
 	const uploadedAttachments = screening.attachments ?? []
-	const clampedProgress = progress === null ? 0 : Math.min(100, Math.max(0, progress))
 
 	return (
 		<section className="mt-8 p-4 bg-surface border border-border rounded-lg shadow-card flex flex-col gap-6">
@@ -250,26 +243,16 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 			</div>
 
 			{progress !== null && (
-				<div className="flex flex-col gap-1.5">
-					<div className="flex items-center justify-between text-small text-text-muted">
-						<span>{t('screeningDetails.files.uploading', { progress: clampedProgress })}</span>
-						<span className="font-medium text-text tabular-nums">{clampedProgress}%</span>
-					</div>
-					<div
-						role="progressbar"
-						aria-valuenow={clampedProgress}
-						aria-valuemin={0}
-						aria-valuemax={100}
-						className="w-full h-2.5 bg-border/60 rounded-full overflow-hidden"
-					>
-						<div
-							className="h-full bg-brand transition-[width] duration-150 ease-out rounded-full"
-							style={{ width: `${clampedProgress}%` }}
-						/>
-					</div>
+				<div
+					role="progressbar"
+					aria-valuenow={progress}
+					aria-valuemin={0}
+					aria-valuemax={100}
+					className="w-full h-2.5 bg-border/60 rounded-full overflow-hidden"
+				>
+					<div className="h-full bg-brand transition-[width] duration-150 ease-out" style={{ width: `${progress}%` }} />
 				</div>
 			)}
-
 			{error && (
 				<p className="py-2 px-3 rounded-md bg-danger/10 text-danger text-small font-bold text-center">
 					{error}
@@ -284,7 +267,7 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 				disabled={(!posterFile && attachmentFiles.length === 0) || progress !== null}
 			>
 				{progress !== null
-					? t('screeningDetails.files.uploading', { progress: clampedProgress })
+					? t('screeningDetails.files.uploading', { progress })
 					: t('screeningDetails.files.upload')}
 			</Button>
 		</section>
