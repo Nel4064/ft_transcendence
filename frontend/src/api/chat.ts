@@ -1,10 +1,12 @@
-export enum ChatErrorCode {
-	SENDER_BANNED = 'SENDER_BANNED',
-	RECEIVER_BANNED = 'RECEIVER_BANNED',
-	NOT_FRIENDS = 'NOT_FRIENDS',
-	NOT_ATTENDING = 'NOT_ATTENDING',
-	SCREENING_NOT_FOUND = 'SCREENING_NOT_FOUND',
-}
+export const ChatErrorCode = {
+	SENDER_BANNED: 'SENDER_BANNED',
+	RECEIVER_BANNED: 'RECEIVER_BANNED',
+	NOT_FRIENDS: 'NOT_FRIENDS',
+	NOT_ATTENDING: 'NOT_ATTENDING',
+	SCREENING_NOT_FOUND: 'SCREENING_NOT_FOUND',
+} as const;
+
+export type ChatErrorCode = (typeof ChatErrorCode)[keyof typeof ChatErrorCode];
 
 type ApiFetch = (path: string, options?: RequestInit) => Promise<any>;
 
