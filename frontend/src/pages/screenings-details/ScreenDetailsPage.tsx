@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link} from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
+import Button, { buttonClass } from '../../components/button/Button'
 import BackButton from '../../components/BackButton/BackButton'
-import Button from '../../components/button/Button'
 import AvatarLink from '../../components/Avatar/AvatarLink'
 import Icon from '../../components/Icon/Icon'
 import type { Screening } from '../../api/screenings'
@@ -321,8 +321,17 @@ function ScreenDetailsPage() {
                     </div>
                 </li>
 
-                <div className={boxClass}>
-                    {t('screeningDetails.chatPlaceholder')}
+                <div className={`${boxClass} flex items-center justify-between gap-4`}>
+                    <div>
+                        <p className="text-body font-medium text-text">{t('screeningDetails.groupChat.title')}</p>
+                        <p className="text-sm text-text-muted">{t('screeningDetails.groupChat.description')}</p>
+                    </div>
+                    <Link
+                        to={`/chat/group/${screening.id}`}
+                        className={buttonClass('primary')}
+                    >
+                        {t('screeningDetails.groupChat.open')}
+                    </Link>
                 </div>
             </ul>
 

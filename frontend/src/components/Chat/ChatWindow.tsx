@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
-import { getDirectHistory } from '../../api/chat'
+import { getDirectHistory, getGroupHistory, ChatErrorCode } from '../../api/chat'
 import type { Socket } from 'socket.io-client'
-import AvatarLink from '../../components/Avatar/AvatarLink'
-import Button from '../../components/button/Button'
+import AvatarLink from '../Avatar/AvatarLink'
+import FeedbackMessage from '../Message/Message'
 import MessageBubble from './MessageBubble'
+import ScreeningThumbLink from '../ScreeningThumb/ScreeningThumbLink'
 import { isSameDate, getMessageDateLabel } from '../../utils/formatMessageTime'
+import { getDateLocale } from '../../utils/formatRelativeTime'
 import { mergeMessages, shouldGroupMessage } from '../../utils/groupedMessages'
+import { getScreening, type Screening } from '../../api/screenings'
 
 const UUID_REGEX =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,11 +23,15 @@ function getErrorStatus(error: unknown): number | undefined {
 	return undefined;
 }
 
+export type MessageType = 'DIRECT' | 'EVENT';
+
 export type Message = {
 	id: string;
+	type: MessageType;
 	content: string;
 	senderId: string;
-	receiverId: string;
+	receiverId: string | null;
+	screeningId: string | null;
 	createdAt: string;
 	sender: {
 		id: string;
@@ -42,77 +48,127 @@ export type FriendUser = {
 	avatarUrl?: string | null;
 };
 
+// Why sending is not allowed, by server error code (values are i18n keys, translated when rendered)
+const DISABLED_MESSAGE_KEYS: Record<string, string> = {
+	// TODO: ban disabled until implementation decision (add the keys to the locale files when re-enabling)
+	// [ChatErrorCode.SENDER_BANNED]: 'chat.disabled.senderBanned',
+	// [ChatErrorCode.RECEIVER_BANNED]: 'chat.disabled.receiverBanned',
+	[ChatErrorCode.NOT_FRIENDS]: 'chat.notFriendsNotice',
+	[ChatErrorCode.NOT_ATTENDING]: 'chat.disabled.notAttending',
+	[ChatErrorCode.SCREENING_NOT_FOUND]: 'chat.disabled.screeningNotFound',
+};
+
+// Unknown or missing code: fall back to the usual reason for this conversation type
+export function getDisabledMessageKey(errorCode: string | undefined, type: MessageType): string {
+	return DISABLED_MESSAGE_KEYS[errorCode ?? '']
+		?? DISABLED_MESSAGE_KEYS[type === 'DIRECT' ? ChatErrorCode.NOT_FRIENDS : ChatErrorCode.NOT_ATTENDING];
+}
+
 interface ChatWindowProps {
-    friendId?: string;
+	type: MessageType;
+    conversationId?: string;
 	socket: Socket | null;
 }
 
-export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
-	const { t } = useTranslation();
+export default function ChatWindow({ type, conversationId, socket }: ChatWindowProps) {
 	const { user, apiFetch } = useAuth();
-	const navigate = useNavigate();
+	const { t, i18n } = useTranslation();
+	const dateLocale = getDateLocale(i18n.language);
 	const bottomRef = useRef<HTMLDivElement | null>(null);
-	const activeFriendIdRef = useRef(friendId);
+	const conversationKey = `${type}:${conversationId}`;
+	const activeConversationRef = useRef(conversationKey);
 
 	const [loading, setLoading] = useState(true);
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState('');
 	const [isSending, setIsSending] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [sendError, setSendError] = useState<string | null>(null);
+	// the three error states hold i18n keys, not text: t() translates them when rendering
+	const [errorKey, setErrorKey] = useState<string | null>(null);
+	const [transientErrorKey, setTransientErrorKey] = useState<string | null>(null);
 	const [friendUser, setFriendUser] = useState<FriendUser | null>(null);
-	const [isFriend, setIsFriend] = useState(true);
+	const [screeningInfo, setScreeningInfo] = useState<Screening | null>(null);
+	const [disabledKey, setDisabledKey] = useState<string | null>(null);
 	// get history + friend info
 	useEffect(() => {
-		activeFriendIdRef.current = friendId;
-		setIsFriend(true);
+		const currentKey = `${type}:${conversationId}`;
+		activeConversationRef.current = currentKey;
+	
+		setDisabledKey(null);
 		setInput('');
 		setIsSending(false);
-		setSendError(null);
+		setTransientErrorKey(null);
 		setMessages([]);
 		setFriendUser(null);
-		if (!friendId) return;
-
-		if (!UUID_REGEX.test(friendId)) {
-			setError(t('chat.errors.notFound', "This conversation doesn't exist."));
+		setScreeningInfo(null);
+	
+		if (!conversationId){
+			setLoading(false);
+			return;
+		}
+		if (!UUID_REGEX.test(conversationId)) {
+			setErrorKey('chat.errors.notFound');
 			setLoading(false);
 			return;
 		}
 
 		let isCancelled = false;
 		setLoading(true);
-		setError(null);
+		setErrorKey(null);
 
 		const fetchData = async () => {
-			const [historyResult, profileResult] = await Promise.allSettled([
-				getDirectHistory(apiFetch, friendId),
-				apiFetch(`/users/${friendId}`),
+			// ---- test status 500 ----
+			// const [historyResult, profileResult] = await Promise.allSettled([
+    		// 	Promise.reject(
+        	// 		Object.assign(new Error('Test error'), { status: 500 })
+    		// 	),
+    		// 	apiFetch(`/users/${friendId}`),
+			// ]);
+			const fetchHistoryResult = 
+				type === 'DIRECT'
+					? getDirectHistory(apiFetch, conversationId)
+					: getGroupHistory(apiFetch, conversationId);
+			
+			const fetchConversationInfo =
+				type == 'DIRECT'
+					? apiFetch(`/users/${conversationId}`)
+					: getScreening(apiFetch, conversationId);
+		
+			const [historyResult, conversationInfo] = await Promise.allSettled([
+				fetchHistoryResult,
+				fetchConversationInfo,
 			]);
+
 			if (isCancelled) return;
 
-			if (profileResult.status === 'rejected') {
-				const status = getErrorStatus(profileResult.reason);
-				setError(
+			if (conversationInfo.status === 'rejected') {
+				const status = getErrorStatus(conversationInfo.reason);
+				setErrorKey(
 					status === 404 || status === 400
-						? t('chat.errors.notFound', "This conversation doesn't exist.")
-						: t('chat.errors.loadFailed', 'Unable to load this conversation. Please try again.'),
+						? 'chat.errors.notFound'
+						: 'chat.errors.loadFailed',
 				);
 				setLoading(false);
 				return;
 			}
-
-			setFriendUser(profileResult.value);
+			
+			if (type === 'DIRECT'){
+				setFriendUser(conversationInfo.value);
+			} else {
+				setScreeningInfo(conversationInfo.value);
+			}
 
 			if (historyResult.status === 'fulfilled') {
 				setMessages((currentMessages) => mergeMessages(currentMessages, historyResult.value));
 			} else {
 				const status = getErrorStatus(historyResult.reason);
+				const errData = (historyResult.reason as any)?.data;
+				const errorCode = errData?.errorCode;
 				if (status === 403) {
-					setIsFriend(false);
+					setDisabledKey(getDisabledMessageKey(errorCode, type));
 				} else if (status === 404 || status === 400) {
-					setError(t('chat.errors.notFound', "This conversation doesn't exist."));
+					setErrorKey('chat.errors.notFound');
 				} else {
-					setError(t('chat.errors.loadFailed', 'Unable to load this conversation. Please try again.'));
+					setErrorKey('chat.errors.loadFailed');
 				}
 			}
 
@@ -120,23 +176,29 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 		};
 		void fetchData();
 		return () => { isCancelled = true; };
-	}, [friendId, apiFetch, t]);
+	}, [type, conversationId, apiFetch]);
 
 	// listen to the page-scoped websocket connection
 	useEffect(() => {
-		if (!socket) return;
+		if (!socket || !conversationId) return;
 
-		const handleNewMessage = (msg: Message) => {
-			if (msg.senderId === friendId || msg.receiverId === friendId) {
-				setMessages((currentMessages) => mergeMessages(currentMessages, [msg]));
+		const handleIncomingMessage = (msg: Message) => {
+			const isCurrent = 
+				type === 'DIRECT' 
+				? msg.senderId === conversationId || msg.receiverId === conversationId
+				: msg.screeningId === conversationId;
+			if (isCurrent) {
+				setMessages((current) => mergeMessages(current,  [msg]));
 			}
 		};
 
-		socket.on('newMessage', handleNewMessage);
+		socket.on('newMessage', handleIncomingMessage);
+		socket.on('newGroupMessage', handleIncomingMessage);
 		return () => {
-			socket.off('newMessage', handleNewMessage);
+			socket.off('newMessage', handleIncomingMessage);
+			socket.off('newGroupMessage', handleIncomingMessage);
 		};
-	}, [friendId, socket]);
+	}, [type, conversationId, socket]);
 
 	// auto scroll to bottom
 	useEffect(() => {
@@ -145,108 +207,150 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 
 	function handleSend() {
 		const text = input.trim();
-		const targetFriendId = friendId;
-		if (!text || !isFriend || isSending || !targetFriendId || !socket) return;
+		const currentTarget = conversationId;
+		if (!text || disabledKey || isSending || !currentTarget || !socket) return;
 
 		setIsSending(true);
-		setSendError(null);
+		setTransientErrorKey(null);
+
+		const eventName = type === 'DIRECT' ? 'sendMessage' : 'sendGroupMessage';
+		const payload =
+			type === 'DIRECT'
+				? { receiverId: currentTarget, content: text }
+				: { screeningId: currentTarget, content: text };
 		socket.timeout(10000).emit(
-			'sendMessage',
-			{ receiverId: targetFriendId, content: text },
-			(timeoutError: Error | null, response?: { status?: string; code?: number; message?: string }) => {
-				if (activeFriendIdRef.current !== targetFriendId) return;
+			eventName,
+			payload,
+			(
+				timeoutError: Error | null,
+				response?: { status?: string; code?: number; errorCode?: string; message?: string },
+			) => {
+				if (activeConversationRef.current !== `${type}:${currentTarget}`) return;
 				setIsSending(false);
+
 				if (timeoutError) {
-					setSendError(t('chat.errors.sendFailed', 'Message could not be sent. Please try again.'));
+					setTransientErrorKey('chat.errors.connectionFailed');
 					return;
 				}
+
 				if (response?.status !== 'ok') {
-					if (response?.code === 403 || response?.message?.toLowerCase().includes('not friends')) {
-						setIsFriend(false);
+					if (response?.code === 403 || response?.errorCode === ChatErrorCode.SCREENING_NOT_FOUND) {
+						setTransientErrorKey(null);
+						setDisabledKey(getDisabledMessageKey(response.errorCode, type));
+						return;
 					}
-					setSendError(response?.message || t('chat.errors.sendFailed', 'Message could not be sent. Please try again.'));
+					setTransientErrorKey('chat.errors.sendFailed');
 					return;
 				}
-				setInput((currentInput) => currentInput === text ? '' : currentInput);
+
+				setInput((curr) => (curr === text ? '' : curr));
 			},
 		);
 	}
-
+	// if select no conversation
+	if (!conversationId) {
+		return (
+			<div className="flex h-full items-center justify-center p-6 text-center text-sm text-text-muted">
+				{type === 'DIRECT' ? t('chat.selectFriend') : t('chat.selectGroup')}
+			</div>
+		);
+	}
+ 
 	return (
 		<div className="flex-1 flex flex-col h-full">
 
 			{/* HEADER */}
 			<div className="flex items-center gap-4 px-6 py-4 border-b border-border bg-surface">
-				{/* back to friends page */}
-				<button
-					type="button"
-					onClick={() => navigate('/friends')}
-					className="py-1 px-2 text-sm text-text-muted hover:text-text hover:bg-surface rounded-md transition-colors cursor-pointer"
-					title={t('chat.backToFriends', 'Back to Friends')}
-				>
-					{t('chat.backToFriendsLabel', '← Friends')}
-				</button>
 
-				{/* avatar & friend name */}
-				<div className="flex items-center gap-3">
-					{friendUser && (
-						<AvatarLink
-							userId={friendUser.id}
-							src={friendUser.avatarUrl}
-							name={friendUser.displayName || friendUser.username}
-							size={42}
-						/>
-					)}
-					<div className="flex flex-col">
-						<h2 className="font-bold text-text text-base leading-snug">
-							{friendUser
-								? friendUser.displayName || friendUser.username
-								: error ? t('chat.unavailable', 'Conversation unavailable') : t('chat.loading', 'Loading...')}
-						</h2>
-						{friendUser?.username && (
-							<p className="text-xs text-text-muted">@{friendUser.username}</p>
+				{type === 'DIRECT' ? (
+					//friend DM: avatar & friend name
+					<div className="flex items-center gap-3">
+						{friendUser && (
+							<AvatarLink
+								userId={friendUser.id}
+								src={friendUser.avatarUrl}
+								name={friendUser.displayName || friendUser.username}
+								size={56}
+							/>
 						)}
+						<div className="flex flex-col">
+							<h2 className="font-bold text-text text-base leading-snug">
+								{friendUser
+									? friendUser.displayName || friendUser.username
+									: errorKey ? t('chat.unavailable') : t('chat.loading')}
+							</h2>
+							{friendUser?.username && (
+								<p className="text-xs text-text-muted">@{friendUser.username}</p>
+							)}
+						</div>
 					</div>
-				</div>
-			</div>
-
+				):(
+					// Event group chat header
+					<div className="flex min-w-0 items-center gap-3">
+						{screeningInfo && (
+							<ScreeningThumbLink
+								screeningId={screeningInfo.id}
+								src={screeningInfo.posterUrl}
+								title={screeningInfo.filmTitle}
+								height={84}
+							/>
+						)}
+						<div className="flex min-w-0 flex-col">
+							<h2 className="truncate text-base font-bold leading-snug text-text">
+								{screeningInfo?.filmTitle || (errorKey ? t('chat.eventUnavailable') : t('chat.loading'))}
+							</h2>
+							{screeningInfo && (
+								<>
+									<p className="truncate text-xs text-text-muted">
+										{new Date(screeningInfo.startsAt).toLocaleString(dateLocale, {
+											weekday: 'short',
+											day: 'numeric',
+											month: 'short',
+											hour: '2-digit',
+											minute: '2-digit',
+										})}
+									</p>
+									<p className="truncate text-xs text-text-muted">
+										{screeningInfo.cinemaName || t('chat.defaultCinema')}
+										{screeningInfo.totalGoingCount !== undefined &&
+											` • ${t('screeningDetails.goingCount', { count: screeningInfo.totalGoingCount })}`}
+									</p>
+								</>
+							)}
+						</div>
+					</div>
+				)}
+		</div>
 			{/* MESSAGE LIST */}
 			<div className="flex-1 overflow-y-auto p-6">
 
 				{/* loading */}
 				{loading && (
-					<p className="text-center text-text-muted text-sm py-8">{t('chat.loading', 'Loading...')}</p>
+					<p className="text-center text-text-muted text-sm py-8">{t('chat.loading')}</p>
 				)}
 
 				{/* error */}
-				{!loading && error && (
-					<div className="flex flex-col items-center gap-3 py-8 text-center">
-						<p role="alert" className="py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">
-							{error}
-						</p>
-						<Button variant="secondary" onClick={() => navigate('/friends')}>
-							{t('chat.backToFriends', 'Back to Friends')}
-						</Button>
+				{!loading && errorKey && (
+					<div className="flex justify-center py-8">
+						<FeedbackMessage tone="danger">{t(errorKey)}</FeedbackMessage>
 					</div>
 				)}
 
 				{/* empty */}
-				{!loading && !error && messages.length === 0 && (
+				{!loading && !errorKey && messages.length === 0 && (
 					<p className="text-center text-text-muted text-sm py-8">
-						{isFriend
-							? t('chat.emptyWithFriend', 'No messages yet. Say hello!')
-							: t('chat.emptyNoHistory', 'No conversation history available.')}
+						{!disabledKey ? t('chat.emptyWithFriend') : t('chat.emptyNoHistory')}
 					</p>
 				)}
 
 				{/* messages */}
-				{!loading && !error && messages.map((msg, index) => {
+				{!loading && !errorKey && messages.map((msg, index) => {
 					const isMe = msg.senderId === user?.id;
 					const previousMessage = messages[index - 1];
 					const nextMessage = messages[index + 1];
 					const showDateSeparator = !previousMessage
 						|| !isSameDate(
-							new Date(previousMessage.createdAt),
+							new Date(previousMessage.createdAt), 
 							new Date(msg.createdAt));
 					const isGrouped = shouldGroupMessage(previousMessage, msg);
 					const groupsWithNext = nextMessage !== undefined && shouldGroupMessage(msg, nextMessage);
@@ -256,12 +360,12 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 								<div className="mb-4 flex items-center gap-3 py-1">
 									<div className="h-px flex-1 bg-border" />
 									<span className="text-xs font-medium text-text-muted">
-										{getMessageDateLabel(msg.createdAt)}
+										{getMessageDateLabel(msg.createdAt, t, dateLocale)}
 									</span>
 									<div className="h-px flex-1 bg-border" />
 								</div>
 							)}
-							<MessageBubble
+ 							<MessageBubble 
 								msg={msg}
 								isMe={isMe}
 								isGrouped={isGrouped}
@@ -275,12 +379,13 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 			</div>
 
 			{/* INPUT FORM */}
-			{sendError && (
-				<p role="alert" className="mx-4 mt-3 py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">
-					{sendError}
-				</p>
-			)}
-			{error ? null : isFriend ? (
+			{!errorKey && (
+				<>
+					{(transientErrorKey || disabledKey) && (
+						<div className="mx-4 mt-3 mb-3">
+							<FeedbackMessage tone="danger">{t((transientErrorKey || disabledKey)!)}</FeedbackMessage>
+						</div>
+					)}
 				<form
 					onSubmit={(e) => {
 						e.preventDefault();
@@ -292,12 +397,12 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 						<input
 							type="text"
 							value={input}
-							disabled={!isFriend || isSending}
 							maxLength={500}
-							onChange={(e) => setInput(e.target.value)}
-							placeholder={isFriend
-								? t('chat.inputPlaceholder', 'Type a message...')
-								: t('chat.messagingDisabled', 'Messaging disabled')}
+							onChange={(e) => {
+								setInput(e.target.value);
+								if (transientErrorKey) setTransientErrorKey(null);
+							}}
+							placeholder={type === 'DIRECT' ? t('chat.inputPlaceholder') : t('chat.groupInputPlaceholder')}
 							className="w-full py-2.5 px-6 bg-bg border border-border rounded-full text-sm focus:outline-none focus:border-brand transition-colors"
 						/>
 						{input.length > 400 && (
@@ -309,26 +414,13 @@ export default function ChatWindow({ friendId, socket }: ChatWindowProps) {
 					{/* send button */}
 					<button
 						type="submit"
-						disabled={!isFriend || !input.trim() || isSending}
+						disabled={!input.trim() || isSending || !!disabledKey}
 						className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full text-sm font-bold transition-colors"
 					>
-						{t('chat.sendButton', 'Send')}
+						{t('chat.sendButton')}
 					</button>
 				</form>
-			) : (
-				<div className="p-4 border-t border-border bg-bg flex items-center justify-between px-6 text-sm">
-					<span className="text-text-muted">
-						{t('chat.notFriendsNotice', 'You cannot send messages because you are not friends.')}
-					</span>
-					<Button
-						variant="secondary"
-						size="md"
-						onClick={() => navigate('/friends')}
-						className="text-xs !py-1.5 !px-3"
-					>
-						{t('chat.goToFriends', 'Go to Friends')}
-					</Button>
-				</div>
+				</>
 			)}
 		</div>
 	);

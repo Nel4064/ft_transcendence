@@ -32,9 +32,10 @@ function App() {
 		<AuthProvider>
 		<DialogProvider>
 			<BrowserRouter>
-			<div className="min-h-screen flex flex-col">
+			{/* a page marked data-full-height gets exactly the space between Navbar and BottomNav (e.g. chat) */}
+			<div className="min-h-screen flex flex-col has-[[data-full-height]]:h-dvh has-[[data-full-height]]:min-h-0">
 			<Navbar />
-			<div className="flex-1">
+			<div className="flex-1 has-[[data-full-height]]:min-h-0">
 				<Routes>
 				<Route path="/" element={<HomePage />} />
 				<Route path="/signin" element={<SignInPage />} />
@@ -53,6 +54,7 @@ function App() {
 					<Route path="/users/:id" element={<UserProfilePage />} />
 					<Route path="/chat" element={<ChatPage />} />
 					<Route path="/chat/:friendId" element={<ChatPage />} />
+					<Route path="/chat/group/:screeningId" element={<ChatPage />} />
 					<Route path="/calendar" element={<CalendarPage />} />
 					<Route path="/profile/security" element={<SecurityPage />} />
 					<Route path="/profile/privacy" element={<PrivacyGDPRPage />} />
