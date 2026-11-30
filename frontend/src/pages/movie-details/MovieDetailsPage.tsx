@@ -10,6 +10,7 @@ import Button from '../../components/button/Button'
 import Icon from '../../components/Icon/Icon'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
+import Trailer from '../../components/Trailer/Trailer'
 
 const FEED_URL = 'https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines'
 
@@ -192,12 +193,7 @@ function MovieDetailsPage() {
 
 					<p className={synopsisClass}>{displaySynopsis ?? t('movieDetails.noSynopsis')}</p>
 					{trailer && (
-						<section className="mt-6">
-							<Heading level="section" className="mb-4">{t('movieDetails.trailer')}</Heading>
-							<div className={boxClass}>
-								<video src={trailer} controls className="w-full rounded-md" />
-							</div>
-						</section>
+						<Trailer key={trailer} url={trailer} title={t('movieDetails.trailer')} boxClass={boxClass} />
 					)}
 				</div>
 			</section>
