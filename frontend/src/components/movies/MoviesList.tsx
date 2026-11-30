@@ -91,6 +91,7 @@ function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListPr
 			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
 			.then((data) => setRows((data.results ?? []).filter((r: FeedRow) => r.filmtitle && r.showstart)))
 			.catch((err) => console.error('Failed to load feed:', err))
+
 	}, [])
 
 	const term = searchTerm.trim().toLowerCase()
@@ -140,7 +141,15 @@ function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListPr
 			(title) => !titleCache.has(title) || !genreCache.has(title)
 		)
 
-		if (missing.length === 0) return
+		if (missing.length === 0) {
+			console.log('[genre debug]', {
+				rowsLen: rows.length,
+				targetLen: targetTitles.length,
+				missingLen: missing.length,
+				genreCacheSize: genreCache.size,
+			})
+			return
+		} 
 
 		Promise.all(
 			missing.map(async (title) => {
