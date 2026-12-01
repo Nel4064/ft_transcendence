@@ -9,7 +9,7 @@ export type NotificationType =
     | 'CLUB_PICK_REMOVED'
     | 'FRIEND_RSVP'
     | 'FRIEND_RSVP_CANCELLED'
-    | 'ROLE_CHANGED'
+//    | 'ROLE_CHANGED'
 //    | 'EVENT_CANCELLED' // if event is cancelled (outside CineClub user's scope)
 
 // One row from GET /notifications (dates arrive as ISO strings in JSON)
