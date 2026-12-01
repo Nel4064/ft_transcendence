@@ -97,7 +97,7 @@ services:
     secrets:
       - postgres_backend_user_pw
     volumes:
-      - ./backups:/backups:Z
+      - ${BACKUP_DIR:-./backups}:/backups:Z
     networks:
       - server-side
     restart: unless-stopped
@@ -141,7 +141,6 @@ secrets:
     external: true
   smtp_pw:
     external: true
-    external: true  
   # --- TMDB access key
   tmdb_access_key:
     external: true
