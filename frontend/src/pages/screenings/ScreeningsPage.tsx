@@ -7,6 +7,7 @@ import { useDialog } from '../../context/DialogContext'
 import { type Screening, getMyRsvpScreenings, rsvp, cancelRsvp } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
+import { screeningCalendarEvent } from '../../utils/screeningCalendarEvent'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import EmptyState from '../../components/EmptyState/EmptyState'
@@ -148,6 +149,14 @@ export default function ScreeningsPage() {
                                     initialGoingCount={s.totalGoingCount || 0}
                                     disabled={activeTab === 'history'}
                                     onRsvp={handleRsvp}
+                                    calendarEvent={activeTab === 'upcoming' && s.startsAt
+                                        ? screeningCalendarEvent(
+                                            s,
+                                            localizedTitle,
+                                            getLocalizedValue(s.synopsisTranslations, i18n.language, s.synopsis ?? '')
+                                                || t('screeningDetails.calendar.defaultDescription'),
+                                        )
+                                        : undefined}
                                 />
                             );
                         })}

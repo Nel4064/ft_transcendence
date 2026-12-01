@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import Icon from '../Icon/Icon'
+import AddToCalendar from '../AddToCalendar/AddToCalendar'
+import type { CalendarEvent } from '../../utils/calendarEvent'
 
 interface RsvpCardProps {
     id: string;
@@ -13,6 +15,7 @@ interface RsvpCardProps {
     initialGoingCount: number;
     onRsvp: (id: string) => Promise<void>;
     disabled?: boolean;
+    calendarEvent?: CalendarEvent;   // shown as "Add to calendar" buttons while the user is going
 }
 
 export default function RsvpScreeningCard({
@@ -24,7 +27,8 @@ export default function RsvpScreeningCard({
     initialIsGoing,
     initialGoingCount,
     onRsvp,
-    disabled
+    disabled,
+    calendarEvent
 }: RsvpCardProps) {
     const { t } = useTranslation();
     const [isGoing, setIsGoing] = useState(initialIsGoing);
@@ -56,41 +60,47 @@ export default function RsvpScreeningCard({
     };
 
     return (
-        <div className="flex items-center justify-between p-4 bg-surface border border-border rounded-lg shadow-card">
-            <Link to={`/screenings/${id}`} className="flex items-center gap-4 flex-1 hover:opacity-80 transition-opacity">
-                <img src={image} alt={movie} className="w-16 h-24 object-cover rounded-md shadow-card" />
-                <div className="flex flex-col">
-                    <h3 className="font-serif font-bold text-[18px] text-text mb-1">{movie}</h3>
-                    <p className="flex gap-2 items-center text-body text-text font-medium">
-                        <Icon name="calendar-event" />
-                        {dateFormatted}
-                    </p>
-                    <p className="flex gap-2 items-center text-body text-text-muted mt-1">
-                        <Icon name="map-pin" />
-                        {cinema}
-                    </p>
-                </div>
-            </Link>
+        <div className="p-4 bg-surface border border-border rounded-lg shadow-card">
+            <div className="flex items-center justify-between">
+                <Link to={`/screenings/${id}`} className="flex items-center gap-4 flex-1 hover:opacity-80 transition-opacity">
+                    <img src={image} alt={movie} className="w-16 h-24 object-cover rounded-md shadow-card" />
+                    <div className="flex flex-col">
+                        <h3 className="font-serif font-bold text-[18px] text-text mb-1">{movie}</h3>
+                        <p className="flex gap-2 items-center text-body text-text font-medium">
+                            <Icon name="calendar-event" />
+                            {dateFormatted}
+                        </p>
+                        <p className="flex gap-2 items-center text-body text-text-muted mt-1">
+                            <Icon name="map-pin" />
+                            {cinema}
+                        </p>
+                    </div>
+                </Link>
 
-            <div className="flex flex-col items-end shrink-0 pl-4 border-l border-border">
-                <p className="text-sm text-gray-400 mb-2">
-                    {t('screeningDetails.goingCount', { count: goingCount })}
-                </p>
-                <button
-                    onClick={handleClick}
-                    disabled={isProcessing || disabled}
-                    className={`px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors
-                        ${disabled ? 'opacity-50 cursor-not-allowed' : ''} 
-                        ${isGoing
-                            ? 'bg-green-100 text-green-800 border border-transparent'
-                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                        }`}
-                >
-                    {isProcessing
-                        ? '...'
-                        : (isGoing ? t('screeningDetails.actions.going') : t('screeningDetails.actions.rsvp'))}
-                </button>
+                <div className="flex flex-col items-end shrink-0 pl-4 border-l border-border">
+                    <p className="text-sm text-gray-400 mb-2">
+                        {t('screeningDetails.goingCount', { count: goingCount })}
+                    </p>
+                    <button
+                        onClick={handleClick}
+                        disabled={isProcessing || disabled}
+                        className={`px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors
+                            ${disabled ? 'opacity-50 cursor-not-allowed' : ''} 
+                            ${isGoing
+                                ? 'bg-green-100 text-green-800 border border-transparent'
+                                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                            }`}
+                    >
+                        {isProcessing
+                            ? '...'
+                            : (isGoing ? t('screeningDetails.actions.going') : t('screeningDetails.actions.rsvp'))}
+                    </button>
+                </div>
             </div>
+            {/* outside the <Link>: a link inside a link is invalid HTML. sm:ml-20 lines it up with the text (poster w-16 + gap-4) */}
+            {isGoing && !disabled && calendarEvent && (
+                <AddToCalendar event={calendarEvent} className="mt-3 sm:ml-20" />
+            )}
         </div>
     )
 }

@@ -14,6 +14,8 @@ import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import { useDateLocale } from '../../utils/dateLocale'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
+import AddToCalendar from '../../components/AddToCalendar/AddToCalendar'
+import { screeningCalendarEvent } from '../../utils/screeningCalendarEvent'
 
 const posterClass = "w-64 shrink-0 self-start rounded-md shadow-card"
 const synopsisClass = "text-body text-text-muted"
@@ -121,55 +123,6 @@ function ScreenDetailsPage() {
         navigate('/screenings')
     }
 
-    const formatICSDate = (date: Date) => {
-        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-    }
-
-    const handleIcsDownload = () => {
-        if (!screening) return
-        const startDate = new Date(screening.startsAt)
-        const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000)
-
-        const icsContent = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//MovieClub//EN",
-            "BEGIN:VEVENT",
-            `DTSTART:${formatICSDate(startDate)}`,
-            `DTEND:${formatICSDate(endDate)}`,
-            `SUMMARY:🎬 ${displayTitle}`,
-            `DESCRIPTION:${displaySynopsis || t('screeningDetails.calendar.defaultDescription')}`,
-            `LOCATION:${screening.cinemaName}, ${screening.cinemaAddress}, ${screening.cinemaCity}`,
-            "BEGIN:VALARM",
-            "TRIGGER:-PT1H",
-            "ACTION:DISPLAY",
-            `DESCRIPTION:${t('screeningDetails.calendar.reminder')}`,
-            "END:VALARM",
-            "END:VEVENT",
-            "END:VCALENDAR"
-        ].join('\n')
-        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
-        const link = document.createElement('a')
-        link.href = window.URL.createObjectURL(blob)
-        link.download = `${displayTitle.replace(/\s+/g, '_')}_screening.ics`
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-    }
-
-    const handleGoogleCalendar = () => {
-        if (!screening) return
-        const startDate = new Date(screening.startsAt)
-        const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000)
-        const title = encodeURIComponent(`🎬 ${displayTitle}`)
-        const details = encodeURIComponent(displaySynopsis || t('screeningDetails.calendar.defaultDescription'))
-        const location = encodeURIComponent(`${screening.cinemaName}, ${screening.cinemaAddress}, ${screening.cinemaCity}`)
-        const dates = `${formatICSDate(startDate)}/${formatICSDate(endDate)}`
-
-        const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`
-        window.open(url, '_blank')
-    }
-
     if (isLoading) {
         return <main className="py-12 px-10"><Loader /></main>
     }
@@ -190,6 +143,12 @@ function ScreenDetailsPage() {
     const date = start.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })
     const time = start.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' })
     const friendsList = screening.friendsGoing || []
+
+    const calendarEvent = screeningCalendarEvent(
+        screening,
+        displayTitle,
+        displaySynopsis || t('screeningDetails.calendar.defaultDescription'),
+    )
 
     return (
         <main className="max-w-[1000px] mx-auto py-12 px-10">
@@ -262,20 +221,10 @@ function ScreenDetailsPage() {
                             {screening.cinemaName} - {screening.cinemaAddress}, {screening.cinemaCity}
                         </p>
                         {screening.isGoing && !isPast && (
-                            <div className="flex gap-3 ml-6 mb-2">
-                                <button
-                                    onClick={handleGoogleCalendar}
-                                    className="text-[12px] font-medium text-brand hover:text-brand/80 transition-colors border border-brand/30 rounded px-2 py-1 flex items-center gap-1 bg-brand/5"
-                                >
-                                    {t('screeningDetails.calendar.google')}
-                                </button>
-                                <button
-                                    onClick={handleIcsDownload}
-                                    className="text-[12px] font-medium text-brand hover:text-brand/80 transition-colors border border-brand/30 rounded px-2 py-1 flex items-center gap-1 bg-brand/5"
-                                >
-                                    {t('screeningDetails.calendar.ics')}
-                                </button>
-                            </div>
+                            <AddToCalendar
+                                event={calendarEvent}
+                                className="ml-6 mb-2"
+                            />
                         )}
 
                         <p className="text-sm text-gray-400 mt-1 ml-6">
