@@ -4,12 +4,14 @@ import { ChatController } from './chat.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { ChatGateway } from './chat.gateway';
 import { AuthModule } from '../auth/auth.module';
+import { FriendModule } from '../friend/friend.module';
 
 
 @Module({
   imports: [
     PrismaModule, 
-    AuthModule
+    AuthModule,
+    FriendModule,
   ],
   controllers: [ChatController],
   providers: [ChatGateway, ChatService],

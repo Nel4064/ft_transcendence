@@ -141,11 +141,15 @@ export class ChatService
 			});
 	}
 
+	async assertUserCanAccessGroupChat(userId: string, screeningId: string): Promise<void> {
+		await this.assertUserCanChat(userId); // TODO: ban disabled until implementation decision
+		await this.assertUserIsAttending(userId, screeningId);
+	}
+
 	async sendGroupMessage(senderId: string, dto: SendGroupMessageDto){
 		const { screeningId, content } = dto;
 		const cleanContent = content.trim();
-		await this.assertUserCanChat(senderId); // TODO: ban disabled, was (senderId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED)
-		await this.assertUserIsAttending(senderId, screeningId);
+		await this.assertUserCanAccessGroupChat(senderId, screeningId);
 		return this.prisma.message.create({
 			data:{
 				content: cleanContent,
@@ -158,8 +162,7 @@ export class ChatService
 	}
 
 	async getGroupHistory(userId: string, screeningId: string, limit: number = 50){
-		await this.assertUserCanChat(userId); // TODO: ban disabled, was (userId, 'Your account has been banned.', ChatErrorCode.SENDER_BANNED)
-		await this.assertUserIsAttending(userId, screeningId);
+		await this.assertUserCanAccessGroupChat(userId, screeningId);
 		const safeLimit = this.getSafeLimit(limit);
 		const messages = await this.prisma.message.findMany({
 			where: {

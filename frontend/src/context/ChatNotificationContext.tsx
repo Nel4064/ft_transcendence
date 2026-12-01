@@ -19,6 +19,7 @@ type ActiveChatTarget = {
 type ChatNotificationContextValue = {
     hasUnread: boolean;
     unreadById: Record<string, number>;
+    socket: Socket | null;
     setActiveChatTarget: (target: ActiveChatTarget) => void;
     clearUnreadFor: (id?: string) => void;
     clearAllUnread: () => void;
@@ -29,6 +30,7 @@ const ChatNotificationContext = createContext<ChatNotificationContextValue | nul
 export function ChatNotificationProvider({ children }: { children: ReactNode }) {
     const { user } = useAuth();
     const [unreadById, setUnreadById] = useState<Record<string, number>>({});
+    const [socket, setSocket] = useState<Socket | null>(null);
     const activeTargetRef = useRef<ActiveChatTarget>(null);
     const socketRef = useRef<Socket | null>(null);
 
@@ -62,6 +64,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
         if (!user?.id) {
             socketRef.current?.disconnect();
             socketRef.current = null;
+            setSocket(null);
             setUnreadById({});
             return;
         }
@@ -71,6 +74,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
             auth: { token: token ? `Bearer ${token}` : '' },
         });
         socketRef.current = socket;
+        setSocket(socket);
 
         const handleIncoming = (message: Message) => {
             console.log('[group unread debug]', {
@@ -106,6 +110,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
             socket.off('newGroupMessage', handleIncoming);
             socket.disconnect();
             socketRef.current = null;
+            setSocket((current) => current === socket ? null : current);
         };
     }, [user?.id]);
 
@@ -116,6 +121,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
             value={{
                 hasUnread,
                 unreadById,
+                socket,
                 setActiveChatTarget,
                 clearUnreadFor,
                 clearAllUnread,

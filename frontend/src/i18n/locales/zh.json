@@ -553,6 +553,8 @@
       "loadingGroups": "正在加载群聊...",
       "groupsLoadFailed": "加载活动群聊失败。",
       "noFriends": "你还没有添加好友。",
+      "online": "在线",
+      "offline": "离线",
       "unreadCount_other": "{{count}} 条未读消息"
     }
   }

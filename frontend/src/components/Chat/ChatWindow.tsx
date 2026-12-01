@@ -178,9 +178,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 		return () => { isCancelled = true; };
 	}, [type, conversationId, apiFetch]);
 
-	// listen to the page-scoped websocket connection
+	// Listen to the shared chat socket.
 	useEffect(() => {
 		if (!socket || !conversationId) return;
+		let isActive = true;
 
 		const handleIncomingMessage = (msg: Message) => {
 			const isCurrent = 
@@ -192,11 +193,49 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			}
 		};
 
+		const requestRoomJoin = () => {
+			socket.timeout(10000).emit(
+				'joinEventRoom',
+				{ screeningId: conversationId },
+				(
+					timeoutError: Error | null,
+					response?: { status?: string; code?: number; errorCode?: string },
+				) => {
+					if (!isActive) return;
+					if (timeoutError) {
+						setTransientErrorKey('chat.errors.connectionFailed');
+						return;
+					}
+					if (response?.status !== 'ok') {
+						if (response?.code === 403 || response?.errorCode === ChatErrorCode.SCREENING_NOT_FOUND) {
+							setTransientErrorKey(null);
+							setDisabledKey(getDisabledMessageKey(response.errorCode, type));
+							return;
+						}
+						setTransientErrorKey('chat.errors.connectionFailed');
+						return;
+					}
+					setTransientErrorKey(null);
+				},
+			);
+		};
+
 		socket.on('newMessage', handleIncomingMessage);
 		socket.on('newGroupMessage', handleIncomingMessage);
+
+		const shouldJoinEventRoom = type === 'EVENT' && UUID_REGEX.test(conversationId);
+		if (shouldJoinEventRoom) {
+			socket.on('connect', requestRoomJoin);
+			if (socket.connected) requestRoomJoin();
+		}
+
 		return () => {
+			isActive = false;
 			socket.off('newMessage', handleIncomingMessage);
 			socket.off('newGroupMessage', handleIncomingMessage);
+			if (shouldJoinEventRoom) {
+				socket.off('connect', requestRoomJoin);
+			}
 		};
 	}, [type, conversationId, socket]);
 

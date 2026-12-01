@@ -24,9 +24,19 @@ interface ChatSidebarProps {
     activeFriendId?: string;
     activeScreeningId?: string;
     unreadCounts: Record<string, number>;
+    onlineUserIds: ReadonlySet<string>;
+    presenceReady: boolean;
 }
 
-export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, activeScreeningId, unreadCounts }: ChatSidebarProps) {
+export default function ChatSidebar({
+    activeTab,
+    setActiveTab,
+    activeFriendId,
+    activeScreeningId,
+    unreadCounts,
+    onlineUserIds,
+    presenceReady,
+}: ChatSidebarProps) {
     const { apiFetch } = useAuth();
     const navigate = useNavigate();
     const { t } = useTranslation();
@@ -156,8 +166,10 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                         ) : (
                             <div className="space-y-2">
                                 {friends.map((f) => {
+                                    const name = f.displayName || f.username;
                                     const unreadCount = unreadCounts[f.id] ?? 0;
                                     const hasUnread = unreadCount > 0;
+                                    const isOnline = onlineUserIds.has(f.id);
                                     return (
                                         <button
                                             key={f.id}
@@ -168,14 +180,25 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                                 }
             `}
                                         >
-                                            <Avatar
-                                                src={f?.avatarUrl}
-                                                name={f.displayName || f.username}
-                                                size={56}
-                                            />
+                                            <span className="relative shrink-0">
+                                                <Avatar
+                                                    src={f?.avatarUrl}
+                                                    name={name}
+                                                    size={56}
+                                                />
+                                                {presenceReady && (
+                                                    <span
+                                                        role="img"
+                                                        aria-label={t(isOnline ? 'chat.sidebar.online' : 'chat.sidebar.offline')}
+                                                        className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-surface ${
+                                                            isOnline ? 'bg-success' : 'bg-text-muted'
+                                                        }`}
+                                                    />
+                                                )}
+                                            </span>
                                             <span className="min-w-0 flex-1 inline-flex items-center gap-1.5">
                                                 <span className="truncate font-medium">
-                                                    {f.displayName || f.username}
+                                                    {name}
                                                 </span>
                                                 {hasUnread && (
                                                     <span
