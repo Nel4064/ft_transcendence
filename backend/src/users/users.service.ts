@@ -263,7 +263,7 @@ export class UsersService {
         where: {
           actorId: userId,
           type: {
-            in: [NotificationType.FRIEND_REQUEST, NotificationType.FRIEND_ACCEPTED, NotificationType.FRIEND_RSVP],
+            in: [NotificationType.FRIEND_REQUEST, NotificationType.FRIEND_ACCEPTED, NotificationType.FRIEND_RSVP, NotificationType.FRIEND_RSVP_CANCELLED],
           },
         },
       }),

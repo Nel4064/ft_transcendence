@@ -8,6 +8,7 @@ export type NotificationType =
     | 'CLUB_PICK'
     | 'CLUB_PICK_REMOVED'
     | 'FRIEND_RSVP'
+    | 'FRIEND_RSVP_CANCELLED'
     | 'ROLE_CHANGED'
 //    | 'EVENT_CANCELLED' // if event is cancelled (outside CineClub user's scope)
 

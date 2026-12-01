@@ -428,6 +428,7 @@
       "friendRequest": "<b>{{actor}}</b> vous a envoyé une demande d'ami",
       "friendAccepted": "<b>{{actor}}</b> a accepté votre demande d'ami",
       "friendRsvp": "<b>{{actor}}</b> participe à <b>{{film}}</b> ({{date}})",
+      "friendRsvpCancelled": "<b>{{actor}}</b> ne participe plus à <b>{{film}}</b> ({{date}})",
       "unknown": "Nouvelle notification inconnue"
     }
   },
