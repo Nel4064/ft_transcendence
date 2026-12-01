@@ -12,6 +12,7 @@ import type { Screening } from '../../api/screenings'
 import { getScreening, rsvp, cancelRsvp, removeScreening } from '../../api/screenings'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
+import Trailer from '../../components/Trailer/Trailer'
 import { useDateLocale } from '../../utils/dateLocale'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
 import AddToCalendar from '../../components/AddToCalendar/AddToCalendar'
@@ -203,12 +204,7 @@ function ScreenDetailsPage() {
                         </div>
                     )}
                     {screening.trailerUrl && (
-                        <section className="mt-6">
-                            <Heading level="section" className="mb-4">{t('screeningDetails.trailer')}</Heading>
-                            <div className={boxClass}>
-                                <video src={screening.trailerUrl} controls className="w-full rounded-md" />
-                            </div>
-                        </section>
+                        <Trailer key={screening.trailerUrl} url={screening.trailerUrl} title={t('screeningDetails.trailer')} boxClass={boxClass} />
                     )}
                 </div>
             </section>
