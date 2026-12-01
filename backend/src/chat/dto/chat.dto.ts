@@ -32,3 +32,10 @@ export class SendGroupMessageDto extends baseMessageDto
 	@IsNotEmpty()
 	screeningId: string;
 }
+
+export class JoinEventRoomDto
+{
+	@IsUUID()
+	@IsNotEmpty()
+	screeningId: string;
+}

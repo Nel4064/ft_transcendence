@@ -36,7 +36,7 @@ interface UserStat {
 	rsvps: { attended: number; upcoming: number }
 }
 
-const cellClass = 'py-4 px-6'
+const cellClass = 'py-4 px-6 whitespace-nowrap'
 
 export default function AdminDashboard() {
 	const { t } = useTranslation()
@@ -57,10 +57,9 @@ export default function AdminDashboard() {
 			.finally(() => setIsLoading(false))
 	}, [apiFetch])
 
-	// Shared flow for every action: confirm -> API call -> update the list, or alert on failure
 	async function runAction(action: Action, request: () => Promise<unknown>, update: (list: UserStat[]) => UserStat[]) {
 		const confirmed = await confirm(t(`admin.confirm.${action}`), {
-			danger: true,   // every admin action changes someone's rights: always a red confirm button
+			danger: true,
 			confirmLabel: t(`admin.actions.${action}`),
 		})
 		if (!confirmed) return false
@@ -75,7 +74,6 @@ export default function AdminDashboard() {
 		}
 	}
 
-	// Returns a list updater that merges `changes` into the user with this id
 	const patch = (id: string, changes: Partial<UserStat>) => (list: UserStat[]) =>
 		list.map((u) => (u.id === id ? { ...u, ...changes } : u))
 
@@ -94,13 +92,13 @@ export default function AdminDashboard() {
 	}
 
 	const query = searchQuery.toLowerCase()
-	const filteredUsers = users.filter((u) => {
-		const matchesSearch = u.username.toLowerCase().includes(query) || u.handle.toLowerCase().includes(query)
-		const matchesFilter =
-			filter === 'ALL' || u.role === filter
-		return matchesSearch && matchesFilter
-	})
-    .sort((a, b) => Number(b.role === 'ADMIN') - Number(a.role === 'ADMIN'))
+	const filteredUsers = users
+		.filter((u) => {
+			const matchesSearch = u.username.toLowerCase().includes(query) || u.handle.toLowerCase().includes(query)
+			const matchesFilter = filter === 'ALL' || u.role === filter
+			return matchesSearch && matchesFilter
+		})
+		.sort((a, b) => Number(b.role === 'ADMIN') - Number(a.role === 'ADMIN'))
 
 	const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE))
 	const safePage = Math.min(page, totalPages)
@@ -110,12 +108,12 @@ export default function AdminDashboard() {
 		if (member.role === 'ADMIN') {
 			if (member.id !== user?.id)
 				return <span className="text-small text-text-light italic">{t('admin.actions.cannotEditCoAdmin')}</span>
-			return <Button variant="danger" onClick={() => handleResign(member.id)}>{t('admin.actions.resign')}</Button>
+			return <Button variant="danger" className="shrink-0 whitespace-nowrap" onClick={() => handleResign(member.id)}>{t('admin.actions.resign')}</Button>
 		}
 		return (
 			<>
-				<Button variant="admin" onClick={() => handleMakeAdmin(member.id)}>{t('admin.actions.makeAdmin')}</Button>
-				<Button variant="danger" onClick={() => handleRemove(member.id)}>{t('admin.actions.remove')}</Button>
+				<Button variant="admin" className="shrink-0 whitespace-nowrap" onClick={() => handleMakeAdmin(member.id)}>{t('admin.actions.makeAdmin')}</Button>
+				<Button variant="danger" className="shrink-0 whitespace-nowrap" onClick={() => handleRemove(member.id)}>{t('admin.actions.remove')}</Button>
 			</>
 		)
 	}
@@ -126,7 +124,7 @@ export default function AdminDashboard() {
 		<main className="max-w-6xl mx-auto py-12 px-4">
 			<div className="flex items-center justify-between gap-4 mb-6">
 				<Heading className="tracking-tight">{t('admin.heading')}</Heading>
-				<Link to="/status" className={buttonClass('secondary', 'md', 'inline-flex items-center gap-1.5')}>
+				<Link to="/status" className={buttonClass('secondary', 'md', 'inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap')}>
 					<Icon name="bolt" size={16} />
 					{t('admin.statusButton')}
 				</Link>
@@ -164,11 +162,11 @@ export default function AdminDashboard() {
 							{visibleUsers.map((member) => (
 								<tr key={member.id} className="border-t border-border">
 									<td className={cellClass}>
-										<div className="flex items-center gap-3">
+										<div className="flex items-center gap-3 min-w-0">
 											<AvatarLink userId={member.id} src={member.avatar} name={member.username} size={40} />
-											<div>
-												<p className="font-semibold text-text">{member.username}</p>
-												<p className="text-small text-text-muted">{member.handle}</p>
+											<div className="min-w-0">
+												<p className="font-semibold text-text truncate">{member.username}</p>
+												<p className="text-small text-text-muted truncate">{member.handle}</p>
 											</div>
 										</div>
 									</td>
@@ -187,7 +185,7 @@ export default function AdminDashboard() {
 										</p>
 									</td>
 									<td className={cellClass}>
-										<div className="flex items-center gap-2">{renderActions(member)}</div>
+										<div className="flex flex-nowrap items-center gap-2 shrink-0">{renderActions(member)}</div>
 									</td>
 								</tr>
 							))}

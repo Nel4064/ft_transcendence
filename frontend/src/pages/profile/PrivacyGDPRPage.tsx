@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import { useDialog } from '../../context/DialogContext'
-import { exportMyData } from '../../api/users'
+import { exportMyData, requestAccountDeletion } from '../../api/users'
 import ActionRow from '../../components/ActionRow/ActionRow'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
@@ -10,17 +10,20 @@ import Card from '../../components/Card/Card'
 import Heading from '../../components/Heading/Heading'
 import Message from '../../components/Message/Message'
 
+// One message per card: shown inside the card it belongs to
+type Feedback = { tone: 'success' | 'danger'; text: string } | null
+
 function PrivacyGDPRPage() {
     const { t } = useTranslation()
     const { apiFetch } = useAuth()
     const { confirm } = useDialog()
-    const [success, setSuccess] = useState('')
-    const [error, setError] = useState('')
+    const [exportFeedback, setExportFeedback] = useState<Feedback>(null)
+    const [deleteFeedback, setDeleteFeedback] = useState<Feedback>(null)
+    const [sending, setSending] = useState(false)
 
     // GDPR: fetch the export as JSON, then save it as a file
     async function handleExport() {
-        setError('')
-        setSuccess('')
+        setExportFeedback(null)
         try {
             const data = await exportMyData(apiFetch)
 
@@ -34,54 +37,65 @@ function PrivacyGDPRPage() {
             link.click()
             URL.revokeObjectURL(url)
 
-            setSuccess(t('profile.privacy.exportSuccess', 'Your data was downloaded.'))
+            setExportFeedback({ tone: 'success', text: t('profile.privacy.exportSuccess') })
         } catch (err: any) {
-            setError(err.message || t('profile.privacy.exportFailed', 'Data export failed.'))
+            setExportFeedback({ tone: 'danger', text: err.message || t('profile.privacy.exportFailed') })
         }
     }
 
-    // TODO: call DELETE /api/users/me once the backend endpoint exists, then logout
+    // GDPR deletion, step 1: nothing is deleted here. The backend emails a link;
+    // the account is deleted only when the user confirms from that link (/confirm-deletion).
     async function handleDelete() {
         const confirmed = await confirm(
-            t('profile.privacy.deleteConfirm', 'Delete your account permanently?\n This cannot be undone.'),
-            { danger: true, confirmLabel: t('profile.privacy.deleteButton', 'Delete') },
+            t('profile.privacy.deleteConfirm'),
+            { danger: true, confirmLabel: t('profile.privacy.deleteConfirmButton') },
         )
         if (!confirmed) return
-        setError(t('profile.privacy.deleteUnavailable', 'Account deletion is not available yet.'))
+
+        setDeleteFeedback(null)
+        setSending(true)   // disables the button: a double click would send two emails
+        try {
+            await requestAccountDeletion(apiFetch)
+            setDeleteFeedback({ tone: 'success', text: t('profile.privacy.deleteEmailSent') })
+        } catch {
+            // The only realistic failure is "email could not be sent" (503): one translated message
+            setDeleteFeedback({ tone: 'danger', text: t('profile.privacy.deleteRequestFailed') })
+        } finally {
+            setSending(false)
+        }
     }
 
     return (
         <main>
             <div className="flex flex-col gap-6 max-w-[600px] mx-auto my-[60px]">
                 <BackButton />
-                <Heading level="title">{t('profile.privacy.heading', 'Download or delete my data')}</Heading>
+                <Heading level="title">{t('profile.privacy.heading')}</Heading>
 
                 <p className="text-body text-text-muted">
-                    {t('profile.privacy.intro', 'You can download everything CineClub holds about your account, or permanently delete it, at any time.')}
+                    {t('profile.privacy.intro')}
                 </p>
 
-                {error && <Message tone="danger">{error}</Message>}
-                {success && <Message tone="success">{success}</Message>}
-
-                <Card>
+                <Card className="flex flex-col gap-4">
+                    {exportFeedback && <Message tone={exportFeedback.tone}>{exportFeedback.text}</Message>}
                     <ActionRow
-                        title={t('profile.privacy.exportTitle', 'Export my data')}
-                        description={t('profile.privacy.exportDescription', 'Profile, RSVPs, friends and messages, as a file.')}
+                        title={t('profile.privacy.exportTitle')}
+                        description={t('profile.privacy.exportDescription')}
                     >
                         <Button variant="primary" onClick={handleExport}>
-                            {t('profile.privacy.exportButton', 'Export')}
+                            {t('profile.privacy.exportButton')}
                         </Button>
                     </ActionRow>
                 </Card>
 
-                <Card tone="danger">
+                <Card tone="danger" className="flex flex-col gap-4">
+                    {deleteFeedback && <Message tone={deleteFeedback.tone}>{deleteFeedback.text}</Message>}
                     <ActionRow
                         danger
-                        title={t('profile.privacy.deleteTitle', 'Delete my account')}
-                        description={t('profile.privacy.deleteDescription', 'Permanent. This cannot be undone.')}
+                        title={t('profile.privacy.deleteTitle')}
+                        description={t('profile.privacy.deleteDescription')}
                     >
-                        <Button variant="danger" onClick={handleDelete}>
-                            {t('profile.privacy.deleteButton', 'Delete')}
+                        <Button variant="danger" onClick={handleDelete} disabled={sending}>
+                            {t('profile.privacy.deleteButton')}
                         </Button>
                     </ActionRow>
                 </Card>

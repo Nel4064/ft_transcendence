@@ -1,17 +1,27 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../prisma.service';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+  Optional,
+  forwardRef,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ChatGateway } from '../chat/chat.gateway';
 import { fetchMovieTranslations } from 'src/utils/tmdb';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { hasValidSignature } from './screening-upload.config';
 
-
-
 const FEED = 'https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines';
 const clean = (v?: string | null) => (v && v !== 'null' && v.trim()) || null;
 const VERSION: Record<string, 'VO' | 'VF' | 'VOSTF'> = {
-  VO: 'VO', VERSION_ORIGINAL: 'VO', VF: 'VF', VERSION_LOCAL: 'VF', VERSION_ORIGINAL_LOCAL: 'VOSTF',
+  VO: 'VO',
+  VERSION_ORIGINAL: 'VO',
+  VF: 'VF',
+  VERSION_LOCAL: 'VF',
+  VERSION_ORIGINAL_LOCAL: 'VOSTF',
 };
 
 export type ScreeningAttachment = { url: string; name: string };
@@ -27,11 +37,13 @@ function decodeOriginalName(name: string): string {
 
 @Injectable()
 export class ScreeningsService {
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
-  ) { }
+    @Optional()
+    @Inject(forwardRef(() => ChatGateway))
+    private readonly chatGateway?: ChatGateway,
+  ) {}
 
   findAll() {
     return this.prisma.screening.findMany({ orderBy: { startsAt: 'asc' } });
@@ -42,7 +54,7 @@ export class ScreeningsService {
       where: { userId },
       select: { friendId: true },
     });
-    const friendIds = friendships.map(f => f.friendId);
+    const friendIds = friendships.map((f) => f.friendId);
     const screenings = await this.prisma.screening.findMany({
       include: {
         _count: {
@@ -64,18 +76,18 @@ export class ScreeningsService {
       },
     });
 
-    return screenings.map(screening => {
+    return screenings.map((screening) => {
       const { _count, rsvps, ...rest } = screening;
 
-      const myRsvp = rsvps.find(r => r.userId === userId);
-      const friendsRsvps = rsvps.filter(r => r.userId !== userId);
+      const myRsvp = rsvps.find((r) => r.userId === userId);
+      const friendsRsvps = rsvps.filter((r) => r.userId !== userId);
 
       return {
         ...rest,
         totalGoingCount: _count.rsvps,
         isGoing: !!myRsvp,
         friendsGoingCount: friendsRsvps.length,
-        friendsGoing: friendsRsvps.map(r => r.user),
+        friendsGoing: friendsRsvps.map((r) => r.user),
       };
     });
   }
@@ -89,7 +101,6 @@ export class ScreeningsService {
     const synopsis = clean(r.filmstoryline);
     const originalPoster = r.filmposter?.startsWith('https://') ? r.filmposter : null;
 
-    // 拉取 TMDB 多语言翻译（失败时会自动回退到原片名和原简介，不会阻塞 pick）
     const { titleTranslations, synopsisTranslations } = await fetchMovieTranslations(
       r.filmtitle,
       synopsis ?? '',
@@ -130,12 +141,16 @@ export class ScreeningsService {
       update: data,
     });
 
-    await this.notifications.notifyAllUsers('CLUB_PICK', {
-      screeningId: screening.id,
-      filmTitle: screening.filmTitle,
-      cinemaName: screening.cinemaName,
-      startsAt: screening.startsAt.toISOString(),
-    }, actorId);
+    await this.notifications.notifyAllUsers(
+      'CLUB_PICK',
+      {
+        screeningId: screening.id,
+        filmTitle: screening.filmTitle,
+        cinemaName: screening.cinemaName,
+        startsAt: screening.startsAt.toISOString(),
+      },
+      actorId,
+    );
 
     return screening;
   }
@@ -143,14 +158,18 @@ export class ScreeningsService {
   async unpick(cineid: number, showid: string, actorId: string) {
     const key = { externalCinemaId: cineid || 0, externalShowId: showid };
     const screening = await this.prisma.screening.delete({
-      where: { externalCinemaId_externalShowId: key }
+      where: { externalCinemaId_externalShowId: key },
     });
-    await this.notifications.notifyAllUsers('CLUB_PICK_REMOVED', {
-      screeningId: screening.id,
-      filmTitle: screening.filmTitle,
-      cinemaName: screening.cinemaName,
-      startsAt: screening.startsAt.toISOString(),
-    }, actorId);
+    await this.notifications.notifyAllUsers(
+      'CLUB_PICK_REMOVED',
+      {
+        screeningId: screening.id,
+        filmTitle: screening.filmTitle,
+        cinemaName: screening.cinemaName,
+        startsAt: screening.startsAt.toISOString(),
+      },
+      actorId,
+    );
     await this.deleteFile(screening.posterUrl);
     const attachmentUrls = ((screening.attachments as ScreeningAttachment[] | null) ?? []).map(
       (a) => a.url,
@@ -159,18 +178,19 @@ export class ScreeningsService {
     return screening;
   }
 
-  // Supprime un fichier du disque, seulement s'il a été uploadé chez nous
-  // (les affiches de l'API sont des liens https, il ne faut pas y toucher)
   private async deleteFile(url?: string | string[] | null) {
     if (!url) return;
     const urls = Array.isArray(url) ? url : [url];
     for (const u of urls) {
       if (!u?.startsWith('/uploads/screenings/')) continue;
-      await unlink(join(process.cwd(), u)).catch(() => { });
+      await unlink(join(process.cwd(), u)).catch(() => {});
     }
   }
 
-  async saveFiles(id: string, files: { poster?: Express.Multer.File[]; attachment?: Express.Multer.File[] }) {
+  async saveFiles(
+    id: string,
+    files: { poster?: Express.Multer.File[]; attachment?: Express.Multer.File[] },
+  ) {
     const poster = files?.poster?.[0];
     const attachments = files?.attachment ?? [];
 
@@ -195,9 +215,17 @@ export class ScreeningsService {
       }
     }
 
-    const data: { posterUrl?: string; originalPosterUrl?: string; attachments?: ScreeningAttachment[] } = {};
+    const data: {
+      posterUrl?: string;
+      originalPosterUrl?: string;
+      attachments?: ScreeningAttachment[];
+    } = {};
     if (poster) {
-      if (!screening.originalPosterUrl && screening.posterUrl && !screening.posterUrl.startsWith('/uploads/screenings/')) {
+      if (
+        !screening.originalPosterUrl &&
+        screening.posterUrl &&
+        !screening.posterUrl.startsWith('/uploads/screenings/')
+      ) {
         data.originalPosterUrl = screening.posterUrl;
       }
       await this.deleteFile(screening.posterUrl);
@@ -215,7 +243,9 @@ export class ScreeningsService {
   }
 
   async removeFile(id: string, kind: string, url?: string) {
-    if (kind !== 'poster' && kind !== 'attachment') throw new BadRequestException('Invalid file kind');
+    if (kind !== 'poster' && kind !== 'attachment') {
+      throw new BadRequestException('Invalid file kind');
+    }
 
     const screening = await this.prisma.screening.findUnique({ where: { id } });
     if (!screening) throw new NotFoundException('Screening not found');
@@ -231,7 +261,6 @@ export class ScreeningsService {
       });
     }
 
-    // kind === 'attachment'
     const existing = (screening.attachments as ScreeningAttachment[] | null) ?? [];
     if (!url || !existing.some((item) => item.url === url)) {
       throw new BadRequestException('Attachment not found');
@@ -249,7 +278,7 @@ export class ScreeningsService {
       where: { userId },
       select: { friendId: true },
     });
-    const friendIds = friendships.map(f => f.friendId);
+    const friendIds = friendships.map((f) => f.friendId);
     const screening = await this.prisma.screening.findUnique({
       where: { id: screeningId },
       include: {
@@ -271,40 +300,42 @@ export class ScreeningsService {
 
     if (!screening) return null;
     const { _count, rsvps, ...rest } = screening;
-    const myRsvp = rsvps.find(r => r.userId === userId);
-    const friendsRsvps = rsvps.filter(r => r.userId !== userId);
+    const myRsvp = rsvps.find((r) => r.userId === userId);
+    const friendsRsvps = rsvps.filter((r) => r.userId !== userId);
     return {
       ...rest,
       totalGoingCount: _count.rsvps,
       isGoing: !!myRsvp,
       friendsGoingCount: friendsRsvps.length,
-      friendsGoing: friendsRsvps.map(r => r.user),
+      friendsGoing: friendsRsvps.map((r) => r.user),
     };
   }
 
   async addRsvp(userId: string, screeningId: string) {
     const screening = await this.prisma.screening.findUnique({
       where: { id: screeningId },
-      select: { startsAt: true, filmTitle: true }
+      select: { startsAt: true, filmTitle: true },
     });
     if (!screening) {
       throw new NotFoundException("La séance n'est plus disponible.");
     }
     if (screening.startsAt < new Date()) {
-      throw new BadRequestException("Vous ne pouvez pas RSVP pour une séance passée.");
+      throw new BadRequestException('Vous ne pouvez pas RSVP pour une séance passée.');
     }
 
     const { count } = await this.prisma.rsvp.createMany({
       data: [{ userId, screeningId }],
       skipDuplicates: true,
     });
-    if (count === 0) return { isGoing: true };   // already going: nothing new, nobody to notify
+    if (count === 0) return { isGoing: true };
+
+    await this.chatGateway?.joinGroupRoomForUser(userId, screeningId);
 
     const friendships = await this.prisma.friendship.findMany({
       where: { userId },
       select: { friendId: true },
     });
-    const friendIds = friendships.map(f => f.friendId);
+    const friendIds = friendships.map((f) => f.friendId);
 
     await this.notifications.notifyUsers(
       'FRIEND_RSVP',
@@ -314,7 +345,7 @@ export class ScreeningsService {
         startsAt: screening.startsAt.toISOString(),
       },
       userId,
-      friendIds
+      friendIds,
     );
 
     return { isGoing: true };
@@ -323,7 +354,7 @@ export class ScreeningsService {
   async removeRsvp(userId: string, screeningId: string) {
     const screening = await this.prisma.screening.findUnique({
       where: { id: screeningId },
-      select: { id: true }
+      select: { id: true },
     });
     if (!screening) {
       throw new NotFoundException("La séance n'est plus disponible.");
@@ -331,9 +362,10 @@ export class ScreeningsService {
     await this.prisma.rsvp.deleteMany({
       where: {
         userId,
-        screeningId
-      }
+        screeningId,
+      },
     });
+    await this.chatGateway?.leaveGroupRoomForUser(userId, screeningId);
     return { isGoing: false };
   }
 }

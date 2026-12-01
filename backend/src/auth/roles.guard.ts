@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PrismaService } from '../prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { Role } from '../generated/prisma/client.js';
 import { ROLES_KEY } from './roles.decorator';
 import type { AuthenticatedRequest } from './authenticated-request';

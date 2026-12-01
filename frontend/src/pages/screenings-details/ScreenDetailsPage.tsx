@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link} from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import Button, { buttonClass } from '../../components/button/Button'
 import BackButton from '../../components/BackButton/BackButton'
 import AvatarLink from '../../components/Avatar/AvatarLink'
@@ -12,17 +13,15 @@ import { getScreening, rsvp, cancelRsvp, removeScreening } from '../../api/scree
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import Trailer from '../../components/Trailer/Trailer'
+import { useDateLocale } from '../../utils/dateLocale'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
+import AddToCalendar from '../../components/AddToCalendar/AddToCalendar'
+import ToggleButton from '../../components/ToggleButton/ToggleButton'
+import { screeningCalendarEvent } from '../../utils/screeningCalendarEvent'
 
 const posterClass = "w-64 shrink-0 self-start rounded-md shadow-card"
 const synopsisClass = "text-body text-text-muted"
 const boxClass = "p-4 bg-surface border border-border rounded-lg shadow-card"
-
-const LOCALE_MAP: Record<string, string> = {
-    en: 'en-GB',
-    fr: 'fr-FR',
-    zh: 'zh-CN'
-}
 
 // 118 -> "1h58"
 function formatRuntime(minutes: number) {
@@ -37,11 +36,12 @@ function ScreenDetailsPage() {
     const navigate = useNavigate()
 
     const { user, apiFetch } = useAuth()
+    const { alert } = useDialog()
     const [screening, setScreening] = useState<Screening | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
     const currentLang = i18n.language?.split('-')[0] || 'en'
-    const dateLocale = LOCALE_MAP[currentLang] || 'en-GB'
+    const dateLocale = useDateLocale()
 
     const pickLang = (map?: Record<string, string> | null) =>
         map?.[currentLang] || (currentLang === 'zh' ? map?.zh : undefined)
@@ -109,12 +109,12 @@ function ScreenDetailsPage() {
             const isBadRequest = error?.status === 400 || errText.includes('passée')
 
             if (isNotFound) {
-                alert(t('screeningDetails.errors.notFound'))
+                await alert(t('screeningDetails.errors.notFound'), { tone: 'error' })
                 navigate('/screenings')
             } else if (isBadRequest) {
-                alert(t('screeningDetails.errors.pastSession'))
+                alert(t('screeningDetails.errors.pastSession'), { tone: 'error' })
             } else {
-                alert(t('screeningDetails.errors.saveFailed'))
+                alert(t('screeningDetails.errors.saveFailed'), { tone: 'error' })
             }
         }
     }
@@ -123,55 +123,6 @@ function ScreenDetailsPage() {
         if (!screening || isPast || !screening.externalCinemaId || !screening.externalShowId) return
         await removeScreening(apiFetch, screening.externalCinemaId, screening.externalShowId)
         navigate('/screenings')
-    }
-
-    const formatICSDate = (date: Date) => {
-        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-    }
-
-    const handleIcsDownload = () => {
-        if (!screening) return
-        const startDate = new Date(screening.startsAt)
-        const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000)
-
-        const icsContent = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//MovieClub//EN",
-            "BEGIN:VEVENT",
-            `DTSTART:${formatICSDate(startDate)}`,
-            `DTEND:${formatICSDate(endDate)}`,
-            `SUMMARY:🎬 ${displayTitle}`,
-            `DESCRIPTION:${displaySynopsis || t('screeningDetails.calendar.defaultDescription')}`,
-            `LOCATION:${screening.cinemaName}, ${screening.cinemaAddress}, ${screening.cinemaCity}`,
-            "BEGIN:VALARM",
-            "TRIGGER:-PT1H",
-            "ACTION:DISPLAY",
-            `DESCRIPTION:${t('screeningDetails.calendar.reminder')}`,
-            "END:VALARM",
-            "END:VEVENT",
-            "END:VCALENDAR"
-        ].join('\n')
-        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
-        const link = document.createElement('a')
-        link.href = window.URL.createObjectURL(blob)
-        link.download = `${displayTitle.replace(/\s+/g, '_')}_screening.ics`
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-    }
-
-    const handleGoogleCalendar = () => {
-        if (!screening) return
-        const startDate = new Date(screening.startsAt)
-        const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000)
-        const title = encodeURIComponent(`🎬 ${displayTitle}`)
-        const details = encodeURIComponent(displaySynopsis || t('screeningDetails.calendar.defaultDescription'))
-        const location = encodeURIComponent(`${screening.cinemaName}, ${screening.cinemaAddress}, ${screening.cinemaCity}`)
-        const dates = `${formatICSDate(startDate)}/${formatICSDate(endDate)}`
-
-        const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`
-        window.open(url, '_blank')
     }
 
     if (isLoading) {
@@ -194,6 +145,14 @@ function ScreenDetailsPage() {
     const date = start.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })
     const time = start.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' })
     const friendsList = screening.friendsGoing || []
+    const totalGoing = screening.totalGoingCount || 0
+    const friendsGoingCount = screening.friendsGoingCount ?? friendsList.length
+
+    const calendarEvent = screeningCalendarEvent(
+        screening,
+        displayTitle,
+        displaySynopsis || t('screeningDetails.calendar.defaultDescription'),
+    )
 
     return (
         <main className="max-w-[1000px] mx-auto py-12 px-10">
@@ -261,59 +220,46 @@ function ScreenDetailsPage() {
                             {screening.cinemaName} - {screening.cinemaAddress}, {screening.cinemaCity}
                         </p>
                         {screening.isGoing && !isPast && (
-                            <div className="flex gap-3 ml-6 mb-2">
-                                <button
-                                    onClick={handleGoogleCalendar}
-                                    className="text-[12px] font-medium text-brand hover:text-brand/80 transition-colors border border-brand/30 rounded px-2 py-1 flex items-center gap-1 bg-brand/5"
-                                >
-                                    {t('screeningDetails.calendar.google')}
-                                </button>
-                                <button
-                                    onClick={handleIcsDownload}
-                                    className="text-[12px] font-medium text-brand hover:text-brand/80 transition-colors border border-brand/30 rounded px-2 py-1 flex items-center gap-1 bg-brand/5"
-                                >
-                                    {t('screeningDetails.calendar.ics')}
-                                </button>
-                            </div>
+                            <AddToCalendar
+                                event={calendarEvent}
+                                className="ml-6 mb-2"
+                            />
                         )}
-
-                        <p className="text-sm text-gray-400 mt-1 ml-6">
-                            {t('screeningDetails.goingCount', { count: screening.totalGoingCount || 0 })}
-                        </p>
                     </div>
-                    <button
+                    <ToggleButton
+                        pressed={!!screening.isGoing}
+                        onLabel={t('screeningDetails.actions.going')}
+                        offLabel={t('screeningDetails.actions.rsvp')}
                         onClick={handleRsvpClick}
                         disabled={isPast}
-                        className={`ml-4 px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors shrink-0 
-                            ${isPast ? 'opacity-50 cursor-not-allowed ' : ''} 
-                            ${screening.isGoing
-                                ? 'bg-green-100 text-green-800 border border-transparent'
-                                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                            }`}
-                    >
-                        {screening.isGoing ? t('screeningDetails.actions.going') : t('screeningDetails.actions.rsvp')}
-                    </button>
+                        /* self-start: stays at the top when the calendar buttons make the row taller */
+                        className="ml-4 shrink-0 self-start"
+                    />
                 </li>
 
                 <li className="flex items-center justify-between p-4 bg-surface border border-border rounded-lg text-body text-text-muted ">
                     <div>
+                        {/* single going line for the page: total, plus how many of them are friends */}
                         <p className="text-body text-text font-medium">
-                            {friendsList.length > 0
-                                ? t('screeningDetails.friendsGoing', { count: friendsList.length })
-                                : t('screeningDetails.noFriendsGoing')}
+                            {friendsGoingCount > 0
+                                // count drives the plural ("1 friend" / "2 friends"), total is the overall number
+                                ? t('screeningDetails.goingCountWithFriends', { total: totalGoing, count: friendsGoingCount })
+                                : t('screeningDetails.goingCount', { count: totalGoing })}
                         </p>
-                        <ul className="flex flex-wrap gap-2 mt-3">
-                            {friendsList.map((friend) => (
-                                <li key={friend.id} title={friend.username}>
-                                    <AvatarLink
-                                        userId={friend.id}
-                                        name={friend.displayName || friend.username}
-                                        src={friend.avatarUrl}
-                                        size={40}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
+                        {friendsList.length > 0 && (
+                            <ul className="flex flex-wrap gap-2 mt-3">
+                                {friendsList.map((friend) => (
+                                    <li key={friend.id} title={friend.username}>
+                                        <AvatarLink
+                                            userId={friend.id}
+                                            name={friend.displayName || friend.username}
+                                            src={friend.avatarUrl}
+                                            size={40}
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </li>
 

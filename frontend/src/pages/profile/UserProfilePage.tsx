@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { useDialog } from '../../context/DialogContext';
 import Loader from '../../components/Loader/Loader';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/button/Button';
@@ -16,6 +17,7 @@ export default function UserProfilePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { apiFetch, user } = useAuth();
+  const { confirm, alert } = useDialog();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isFriend, setIsFriend] = useState(false);
@@ -63,7 +65,7 @@ export default function UserProfilePage() {
       return;
     }
 
-    const shouldSendRequest = window.confirm(
+    const shouldSendRequest = await confirm(
       t('userProfile.confirmFriendRequest', {
         name: profile.displayName || profile.username,
       })
@@ -78,9 +80,9 @@ export default function UserProfilePage() {
         body: JSON.stringify({ receiverId: profile.id }),
       });
       setRequestSent(true);
-      alert(t('userProfile.alerts.requestSent'));
+      await alert(t('userProfile.alerts.requestSent'));
     } catch (err: any) {
-      alert(err.message || t('userProfile.errors.sendRequestFailed'));
+      await alert(err.message || t('userProfile.errors.sendRequestFailed'), { tone: 'error' });
     } finally {
       setSendingRequest(false);
     }

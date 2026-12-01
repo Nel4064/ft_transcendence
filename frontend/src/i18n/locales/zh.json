@@ -10,6 +10,17 @@
     "login": "登录",
     "toggleMenu": "切换导航菜单"
   },
+  "confirmDeletion": {
+    "heading": "删除我的账户",
+    "intro": "此操作将永久删除您的 CineClub 账户：个人资料、好友、预约和消息。此操作无法撤销。",
+    "button": "永久删除我的账户",
+    "deleting": "正在删除...",
+    "done": "您的账户已删除。\n确认邮件已发送。再见！",
+    "invalid": "此链接无效或已过期。\n请在隐私设置中重新申请。",
+    "gone": "此账户已被删除。",
+    "failed": "出现错误。\n请重试。",
+    "backHome": "返回首页"
+  },
   "signIn": {
     "twoFactorHeading": "双重身份验证",
     "twoFactorPrompt": "请输入身份验证器应用中的 6 位验证码。",
@@ -130,8 +141,10 @@
       "deleteTitle": "删除我的账户",
       "deleteDescription": "永久删除，此操作无法撤销。",
       "deleteButton": "删除",
-      "deleteConfirm": "确定要永久删除您的账户吗？\n 此操作无法撤销。",
-      "deleteUnavailable": "账户删除功能暂未开放。"
+      "deleteConfirm": "确定要永久删除您的账户吗？\n我们将通过电子邮件向您发送确认链接。此操作无法撤销。",
+      "deleteConfirmButton": "发送链接给我",
+      "deleteEmailSent": "请查收邮件。我们已向您发送确认删除的链接。\n链接 30 分钟内有效。",
+      "deleteRequestFailed": "无法发送确认邮件，请稍后再试。"
     },
     "logoutButton": "退出登录",
     "messages": {
@@ -163,6 +176,8 @@
       "genre": "类型"
     },
     "selectGenrePlaceholder": "请选择电影类型...",
+    "selectDatePlaceholder": "请选择日期...",
+    "noShowings": "没有符合条件的场次。",
     "genres": {
       "Action": "动作",
       "Adventure": "冒险",
@@ -284,8 +299,7 @@
     "trailer": "预告片",
     "dateAtTime": "{{date}} {{time}}",
     "goingCount": "{{count}} 人参加",
-    "friendsGoing": "{{count}} 位好友参加：",
-    "noFriendsGoing": "暂无好友参加",
+    "goingCountWithFriends_other": "{{total}} 人参加，其中 {{count}} 位好友",
     "groupChat": {
       "title": "群聊",
       "description": "与本场次的参与者聊天。",
@@ -553,6 +567,8 @@
       "loadingGroups": "正在加载群聊...",
       "groupsLoadFailed": "加载活动群聊失败。",
       "noFriends": "你还没有添加好友。",
+      "online": "在线",
+      "offline": "离线",
       "unreadCount_other": "{{count}} 条未读消息"
     }
   }

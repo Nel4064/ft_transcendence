@@ -3,20 +3,18 @@ import { useTranslation } from 'react-i18next'
 import RsvpScreeningCard from '../../components/Screenings/RsvpScreeningCard'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import { type Screening, getMyRsvpScreenings, rsvp, cancelRsvp } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { useDateLocale } from '../../utils/dateLocale'
+import { screeningCalendarEvent } from '../../utils/screeningCalendarEvent'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import Pagination from '../../components/Pagination/Pagination'
+import Tabs from '../../components/Tabs/Tabs'
 
 const ITEMS_PER_PAGE = 5
-
-const LOCALE_MAP: Record<string, string> = {
-    en: 'en-GB',
-    fr: 'fr-FR',
-    zh: 'zh-CN'
-}
 
 export default function ScreeningsPage() {
     const { t, i18n } = useTranslation()
@@ -25,9 +23,9 @@ export default function ScreeningsPage() {
     const [activeTab, setActiveTab] = useState<'upcoming' | 'history'>('upcoming')
     const [currentPage, setCurrentPage] = useState(1)
     const { apiFetch } = useAuth()
+    const { alert } = useDialog()
 
-    const currentLang = i18n.language?.toLowerCase().split('-')[0] || 'en'
-    const dateLocale = LOCALE_MAP[currentLang] || 'en-GB'
+    const dateLocale = useDateLocale()
 
     useEffect(() => {
         setIsLoading(true)
@@ -68,12 +66,12 @@ export default function ScreeningsPage() {
             const isNotFound = error?.status === 404 || errText.includes('404') || errText.includes('Not Found') || errText.includes("La séance n'est plus disponible") || errText.includes("introuvable") || errText.includes("annulée");
             const isBadRequest = error?.status === 400 || errText.includes('passée');
             if (isNotFound) {
-                alert(t('myScreenings.errors.notFound'));
+                alert(t('myScreenings.errors.notFound'), { tone: 'error' });
                 setScreenings(prev => prev.filter(s => s.id !== screeningId));
             } else if (isBadRequest) {
-                alert(t('myScreenings.errors.pastSession'));
+                alert(t('myScreenings.errors.pastSession'), { tone: 'error' });
             } else {
-                alert(t('myScreenings.errors.saveFailed'));
+                alert(t('myScreenings.errors.saveFailed'), { tone: 'error' });
             }
         }
     }
@@ -99,29 +97,17 @@ export default function ScreeningsPage() {
                 <Heading className="tracking-tight mb-1">
                     {t('myScreenings.heading')}
                 </Heading>
-                <p className="text-[14px] text-gray-500 mb-6">
+                <p className="text-small text-text-muted mb-6">
                     {t('myScreenings.subtitle')}
                 </p>
-                <div className="flex gap-4 border-b border-gray-200">
-                    <button
-                        onClick={() => handleTabChange('upcoming')}
-                        className={`pb-2 text-sm font-semibold transition-colors ${activeTab === 'upcoming'
-                            ? 'border-b-2 border-brand text-brand'
-                            : 'text-gray-400 hover:text-gray-600'
-                            }`}
-                    >
-                        {t('myScreenings.tabs.upcoming')} ({upcomingScreenings.length})
-                    </button>
-                    <button
-                        onClick={() => handleTabChange('history')}
-                        className={`pb-2 text-sm font-semibold transition-colors ${activeTab === 'history'
-                            ? 'border-b-2 border-brand text-brand'
-                            : 'text-gray-400 hover:text-gray-600'
-                            }`}
-                    >
-                        {t('myScreenings.tabs.history')} ({historyScreenings.length})
-                    </button>
-                </div>
+                <Tabs
+                    value={activeTab}
+                    onChange={handleTabChange}
+                    tabs={[
+                        { id: 'upcoming', label: `${t('myScreenings.tabs.upcoming')} (${upcomingScreenings.length})` },
+                        { id: 'history', label: `${t('myScreenings.tabs.history')} (${historyScreenings.length})` },
+                    ]}
+                />
             </div>
             {isLoading ? (
                 <Loader text={t('myScreenings.loading')} />
@@ -163,6 +149,15 @@ export default function ScreeningsPage() {
                                     initialGoingCount={s.totalGoingCount || 0}
                                     disabled={activeTab === 'history'}
                                     onRsvp={handleRsvp}
+                                    friendsGoingCount={s.friendsGoingCount ?? s.friendsGoing?.length ?? 0}
+                                    calendarEvent={activeTab === 'upcoming' && s.startsAt
+                                        ? screeningCalendarEvent(
+                                            s,
+                                            localizedTitle,
+                                            getLocalizedValue(s.synopsisTranslations, i18n.language, s.synopsis ?? '')
+                                                || t('screeningDetails.calendar.defaultDescription'),
+                                        )
+                                        : undefined}
                                 />
                             );
                         })}

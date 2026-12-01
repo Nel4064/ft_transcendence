@@ -325,7 +325,8 @@ export function AuthProvider({
   useEffect(() => {
     function handleExpired() {
       logout()
-      if (window.location.pathname !== '/signin') {
+      // Stay on sign-in itself, and on the public deletion page opened from the email
+      if (!['/signin', '/confirm-deletion'].includes(window.location.pathname)) {
         window.location.assign('/signin?expired=1')
       }
     }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { useDateLocale } from '../../utils/dateLocale'
 import Heading from "../../components/Heading/Heading"
 import BackButton from "../../components/BackButton/BackButton"
 import Badge, { type Tone } from "../../components/Badge/Badge"
@@ -23,7 +24,8 @@ const stateTone: Record<State, Tone> = {
 }
 
 function StatusPage() {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const dateLocale = useDateLocale()
 	const [health, setHealth] = useState<Health>({ api: 'checking', database: 'checking', checkedAt: null })
 
 	useEffect(() => {
@@ -76,7 +78,7 @@ function StatusPage() {
 			{health.checkedAt && (
 				<p className="mt-4 text-xs text-text-muted">
 					{t('status.lastCheck', {
-						time: health.checkedAt.toLocaleTimeString(i18n.language),
+						time: health.checkedAt.toLocaleTimeString(dateLocale),
 						seconds: REFRESH_MS / 1000,
 					})}
 				</p>

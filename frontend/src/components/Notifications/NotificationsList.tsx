@@ -7,7 +7,7 @@ import { describeNotification } from '../../utils/describeNotification'
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
 import Loader from '../Loader/Loader'
 import EmptyState from '../EmptyState/EmptyState'
-import i18n from '../../i18n'
+import { useDateLocale } from '../../utils/dateLocale'
 import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket'
 
 const listClass = "flex flex-col gap-2.5"
@@ -15,6 +15,7 @@ const errorClass = "text-body text-danger"
 
 function NotificationsList() {
 	const { t } = useTranslation()
+	const dateLocale = useDateLocale()
 	const { apiFetch } = useAuth()
 	const [notifications, setNotifications] = useState<NotificationItem[]>([])
 	const [loading, setLoading] = useState(true)
@@ -75,8 +76,8 @@ function NotificationsList() {
 			{notifications.map((n) => (
 				<NotificationsCard
 					key={n.id}
-					message={describeNotification(n)}
-					time={formatRelativeTime(n.createdAt, i18n.language)}
+					message={describeNotification(n, dateLocale)}
+					time={formatRelativeTime(n.createdAt, dateLocale)}
 					actor={n.actor}
 					unread={n.readAt === null}
 				/>
