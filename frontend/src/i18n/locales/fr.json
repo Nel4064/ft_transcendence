@@ -33,6 +33,17 @@
       "registrationFailed": "Échec de l'inscription"
     }
   },
+  "confirmDeletion": {
+    "heading": "Supprimer mon compte",
+    "intro": "Cette action supprime définitivement votre compte CineClub : profil, amis, réservations et messages. Elle est irréversible.",
+    "button": "Supprimer définitivement mon compte",
+    "deleting": "Suppression...",
+    "done": "Votre compte a été supprimé.\nUn email de confirmation vous a été envoyé. Au revoir !",
+    "invalid": "Ce lien est invalide ou a expiré.\nDemandez-en un nouveau depuis vos paramètres de confidentialité.",
+    "gone": "Ce compte a déjà été supprimé.",
+    "failed": "Une erreur s'est produite.\nVeuillez réessayer.",
+    "backHome": "Retour à l'accueil"
+  },
   "signIn": {
     "twoFactorHeading": "Authentification à deux facteurs",
     "twoFactorPrompt": "Saisissez le code à 6 chiffres de votre application d'authentification.",
@@ -130,8 +141,10 @@
       "deleteTitle": "Supprimer mon compte",
       "deleteDescription": "Définitif. Cette action est irréversible.",
       "deleteButton": "Supprimer",
-      "deleteConfirm": "Supprimer définitivement votre compte ?\n Cette action est irréversible.",
-      "deleteUnavailable": "La suppression du compte n'est pas encore disponible."
+      "deleteConfirm": "Supprimer définitivement votre compte ?\nNous allons vous envoyer un lien de confirmation par email. Cette action est irréversible.",
+      "deleteConfirmButton": "M'envoyer le lien",
+      "deleteEmailSent": "Consultez votre boîte mail. Nous vous avons envoyé un lien pour confirmer la suppression.\nIl expire dans 30 minutes.",
+      "deleteRequestFailed": "Impossible d'envoyer l'email de confirmation. Veuillez réessayer plus tard."
     },
     "logoutButton": "Déconnexion",
     "messages": {
@@ -163,6 +176,8 @@
       "genre": "Genre"
     },
     "selectGenrePlaceholder": "Choisir un genre...",
+    "selectDatePlaceholder": "Choisir un jour...",
+    "noShowings": "Aucune séance ne correspond à votre recherche.",
     "genres": {
       "Action": "Action",
       "Adventure": "Aventure",

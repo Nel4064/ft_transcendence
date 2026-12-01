@@ -23,10 +23,10 @@ export const resignAdmin = (apiFetch: ApiFetch, id: string) =>
     method: 'POST',
   });
 
-export const banMember = (apiFetch: ApiFetch, id: string) =>
-  apiFetch(`/admin/${id}/ban`, {
-    method: 'POST',
-  });
+// export const banMember = (apiFetch: ApiFetch, id: string) =>
+//   apiFetch(`/admin/${id}/ban`, {
+//     method: 'POST',
+//   });
 
 export const unbanMember = (apiFetch: ApiFetch, id: string) =>
   apiFetch(`/admin/${id}/unban`, {
