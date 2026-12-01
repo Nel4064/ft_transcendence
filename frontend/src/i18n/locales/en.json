@@ -568,6 +568,8 @@
       "loadingGroups": "Loading groups...",
       "groupsLoadFailed": "Failed to load event groups.",
       "noFriends": "You have no friends yet.",
+      "online": "Online",
+      "offline": "Offline",
       "unreadCount_one": "{{count}} unread message",
       "unreadCount_other": "{{count}} unread messages"
     }

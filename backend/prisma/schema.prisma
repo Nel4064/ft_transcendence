@@ -91,6 +91,8 @@ model User {
   sentMessages      Message[]      @relation("SentMessages")
   receivedMessages  Message[]      @relation("ReceivedMessages")
 
+  chatReadStates ChatReadState[]
+
   rsvps         Rsvp[]
   @@map("users") // Maps the model to a lowercase "users" table in the database
 }
@@ -231,4 +233,19 @@ model Message {
   @@index([senderId, receiverId])
   @@index([screeningId])
   @@map("messages")
+}
+
+model ChatReadState {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  targetType ChatType
+  targetId   String   // DIRECT 时存对方 userId；EVENT 时存 screeningId
+
+  lastReadAt DateTime @default(now())
+
+  @@unique([userId, targetType, targetId])
+  @@index([userId, targetType])
+  @@map("chat_read_states")
 }

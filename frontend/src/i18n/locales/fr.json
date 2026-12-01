@@ -568,6 +568,8 @@
       "loadingGroups": "Chargement des groupes...",
       "groupsLoadFailed": "Échec du chargement des groupes.",
       "noFriends": "Vous n'avez pas encore d'amis.",
+      "online": "En ligne",
+      "offline": "Hors ligne",
       "unreadCount_one": "{{count}} message non lu",
       "unreadCount_other": "{{count}} messages non lus"
     }

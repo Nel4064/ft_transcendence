@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Logo from '../Logo/Logo';
 import { useAuth } from '../../context/AuthContext';
+import { useChatNotification } from '../../context/ChatNotificationContext';
 import Avatar from '../Avatar/Avatar';
 import { buttonClass } from '../button/Button';
 import { getPendingRequests } from '../../api/friends';
@@ -16,6 +17,7 @@ const linkClassAdmin = "whitespace-nowrap text-nav font-bold text-text-admin-mut
 function Navbar() {
     const { t } = useTranslation();
     const { user, apiFetch } = useAuth();
+    const { hasUnread: hasUnreadChat } = useChatNotification();
     const [pendingCount, setPendingCount] = useState(0);
     const [unreadCount, setUnreadCount] = useState(0);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -79,7 +81,7 @@ function Navbar() {
     }, [user?.id]);
 
     const closeMenu = () => setIsMobileMenuOpen(false);
-    const hasAnyAlert = pendingCount > 0 || unreadCount > 0;
+    const hasAnyAlert = pendingCount > 0 || unreadCount > 0 || hasUnreadChat;
 
     return (
         <nav className="relative bg-surface border-b border-border shadow-card">
@@ -111,8 +113,9 @@ function Navbar() {
                             {t('navbar.friends')}
                             <Alert show={pendingCount > 0} />
                         </NavLink>
-                        <NavLink to="/chat" className={linkClass}>
+                        <NavLink to="/chat" className={`${linkClass} relative`}>
                             {t('navbar.chat')}
+                            <Alert show={hasUnreadChat} />
                         </NavLink>
                         <NavLink to="/notifications" className={`${linkClass} relative`}>
                             {t('navbar.notifications')}
@@ -183,8 +186,11 @@ function Navbar() {
                             </span>
                         )}
                     </NavLink>
-                    <NavLink to="/chat" onClick={closeMenu} className={`${linkClass} py-1`}>
-                        {t('navbar.chat')}
+                    <NavLink to="/chat" onClick={closeMenu} className={`${linkClass} py-1 flex items-center justify-between`}>
+                        <span>{t('navbar.chat')}</span>
+                        {hasUnreadChat && (
+                            <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+                        )}
                     </NavLink>
                     <NavLink to="/notifications" onClick={closeMenu} className={`${linkClass} py-1 flex items-center justify-between`}>
                         <span>{t('navbar.notifications')}</span>
