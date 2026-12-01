@@ -24,6 +24,7 @@ type FeedRow = {
 type MoviesListProps = {
 	searchTerm?: string
 	filter?: string
+	sort?: string
 	perPage?: number
 }
 
@@ -48,7 +49,7 @@ function normalizeGenres(raw: unknown): string[] {
 	return []
 }
 
-function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListProps) {
+function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: MoviesListProps) {
 	const { t, i18n } = useTranslation()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [rows, setRows] = useState<FeedRow[]>([])
@@ -115,6 +116,9 @@ function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListPr
 		seen.add(key)
 		return true
 	})
+
+	if (sort === 'az') uniqueMovies.sort((a, b) => a.filmtitle.localeCompare(b.filmtitle))
+	if (sort === 'za') uniqueMovies.sort((a, b) => b.filmtitle.localeCompare(a.filmtitle))
 
 	// All unique titles (used to fetch missing movie metadata when filtering by genre)
 	const allUniqueTitles = Array.from(new Set(rows.map((r) => r.filmtitle)))

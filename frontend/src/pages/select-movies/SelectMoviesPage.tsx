@@ -55,6 +55,7 @@ function SelectMoviesPage() {
 
 	const [searchTerm, setSearchTerm] = useState(appliedTerm)
 	const [filter, setFilter] = useState(appliedFilter)
+	const [sort, setSort] = useState('')
 
 	// Only the days the feed actually covers (MoviesList loads DAYS_AHEAD days)
 	const dayOptions = nextDays(DAYS_AHEAD)
@@ -145,7 +146,16 @@ function SelectMoviesPage() {
 					<option value="title">{t('selectMovies.filters.title')}</option>
 					<option value="cinema">{t('selectMovies.filters.cinema')}</option>
 					<option value="date">{t('selectMovies.filters.date')}</option>
-					<option value="genre">{t('selectMovies.filters.genre')}</option>
+					{/* <option value="genre">{t('selectMovies.filters.genre')}</option>  */}
+				</Select>
+				
+				<Select size="xl" 
+						value={sort} 
+						onChange={(e) => setSort(e.target.value)} 
+						className="w-full sm:w-auto cursor-pointer">
+					<option value="default">{t('Default')}</option>
+					<option value="az">A to Z</option>
+					<option value="za">Z to A</option>
 				</Select>
 
 				<Button variant="admin" size="lg" onClick={handleSearch}>
@@ -154,7 +164,7 @@ function SelectMoviesPage() {
 			</section>
 
 			<section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-				<MoviesList searchTerm={appliedTerm} filter={appliedFilter} perPage={12} />
+				<MoviesList searchTerm={appliedTerm} filter={appliedFilter} sort={sort} perPage={12} />
 			</section>
 		</main>
 	)
