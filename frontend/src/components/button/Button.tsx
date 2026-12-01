@@ -9,7 +9,7 @@ const base =
 
 const sizes: Record<Size, string> = {
   // the font size lives here (not in base) so a size can change it without clashing classes
-  sm: "py-1.5 px-3 text-small",    // compact secondary actions (Add to calendar)
+  sm: "py-0.5 px-1.5 text-xsmall leading-tight",    // compact secondary actions (Add to calendar)
   md: "py-2 px-4 text-control",    // Navbar, Profile (par défaut)
   lg: "py-2.5 px-4 text-control",  // formulaires : même hauteur que les inputs
   xl: "py-4 px-8 text-control",    // grand bouton (Search)

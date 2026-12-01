@@ -42,6 +42,8 @@
 	--text-body--line-height: 1.5;
 	--text-small: var(--ds-text-small);
 	--text-small--line-height: 1.43;
+	--text-xsmall: var(--ds-text-xsmall);
+	--text-xsmall--line-height: 1.33;
 	--text-control: var(--ds-text-control);
 	--text-control--line-height: 1.5;
 	--text-nav: var(--ds-text-nav);
