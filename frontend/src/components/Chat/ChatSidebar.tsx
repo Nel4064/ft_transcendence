@@ -15,7 +15,7 @@ type Friend = {
     username: string;
     displayName: string;
     avatarUrl?: string | null;
-}
+};
 
 export type ChatTab = 'groups' | 'friends';
 
@@ -27,6 +27,10 @@ interface ChatSidebarProps {
     unreadCounts: Record<string, number>;
     onlineUserIds: ReadonlySet<string>;
     presenceReady: boolean;
+}
+
+function formatBadgeCount(count: number): string {
+    return count > 99 ? '99+' : String(count);
 }
 
 export default function ChatSidebar({
@@ -131,24 +135,25 @@ export default function ChatSidebar({
                                             type="button"
                                             onClick={() => navigate(`/chat/group/${group.id}`)}
                                             className={`w-full flex items-center gap-3 rounded-lg p-3 text-left transition-colors 
-                ${activeScreeningId === group.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'
-                                                }
-            `}
+                                                ${activeScreeningId === group.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'}
+                                            `}
                                         >
                                             <ScreeningThumb
                                                 src={group.posterUrl}
                                                 title={group.filmTitle}
                                                 height={84}
                                             />
-                                            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                                            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                                                 <span className="truncate font-medium">
                                                     {group.filmTitle}
                                                 </span>
                                                 {hasUnread && (
                                                     <span
                                                         aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
-                                                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"
-                                                    />
+                                                        className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white tabular-nums"
+                                                    >
+                                                        {formatBadgeCount(unreadCount)}
+                                                    </span>
                                                 )}
                                             </div>
                                         </button>
@@ -177,9 +182,8 @@ export default function ChatSidebar({
                                             type="button"
                                             onClick={() => navigate(`/chat/${f.id}`)}
                                             className={`w-full flex items-center gap-3 rounded-lg p-3 text-left transition-colors 
-                ${activeFriendId === f.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'
-                                                }
-            `}
+                                                ${activeFriendId === f.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'}
+                                            `}
                                         >
                                             <span className="relative shrink-0">
                                                 <Avatar
@@ -189,15 +193,17 @@ export default function ChatSidebar({
                                                 />
                                                 {presenceReady && <OnlineStatusDot isOnline={isOnline} />}
                                             </span>
-                                            <span className="min-w-0 flex-1 inline-flex items-center gap-1.5">
+                                            <span className="min-w-0 flex-1 flex items-center justify-between gap-2">
                                                 <span className="truncate font-medium">
                                                     {name}
                                                 </span>
                                                 {hasUnread && (
                                                     <span
                                                         aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
-                                                        className="h-2 w-2 shrink-0 rounded-full bg-red-500"
-                                                    />
+                                                        className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white tabular-nums"
+                                                    >
+                                                        {formatBadgeCount(unreadCount)}
+                                                    </span>
                                                 )}
                                             </span>
                                         </button>

@@ -147,7 +147,7 @@ export class ChatService {
 		await this.assertUserIsAttending(userId, screeningId);
 	}
 
-	async sendGroupMessage(senderId: string, dto: SendGroupMessageDto){
+	async sendGroupMessage(senderId: string, dto: SendGroupMessageDto) {
 		const { screeningId, content } = dto;
 		const cleanContent = content.trim();
 		await this.assertUserCanAccessGroupChat(senderId, screeningId);
@@ -162,7 +162,7 @@ export class ChatService {
 		});
 	}
 
-	async getGroupHistory(userId: string, screeningId: string, limit: number = 50){
+	async getGroupHistory(userId: string, screeningId: string, limit: number = 50) {
 		await this.assertUserCanAccessGroupChat(userId, screeningId);
 		const safeLimit = this.getSafeLimit(limit);
 		const messages = await this.prisma.message.findMany({
@@ -312,7 +312,6 @@ export class ChatService {
 		});
 	}
 
-	// src/chat/chat.service.ts
 	async getGroupMembers(userId: string, screeningId: string) {
 		await this.assertUserCanChat(userId);
 		// 复用现有校验：确认 screening 存在且当前用户已参加（或为发起人）
@@ -339,4 +338,3 @@ export class ChatService {
 		return rsvps.map((r) => r.user);
 	}
 }
-
