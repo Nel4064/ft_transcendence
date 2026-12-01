@@ -20,7 +20,9 @@ type ActiveChatTarget = {
 
 type ChatNotificationContextValue = {
     hasUnread: boolean;
+    totalUnread: number;
     unreadById: Record<string, number>;
+    socket: Socket | null;
     setActiveChatTarget: (target: ActiveChatTarget) => void;
     clearUnreadFor: (id?: string, type?: ChatTargetType) => void;
     clearAllUnread: () => void;
@@ -31,6 +33,7 @@ const ChatNotificationContext = createContext<ChatNotificationContextValue | nul
 export function ChatNotificationProvider({ children }: { children: ReactNode }) {
     const { user, apiFetch } = useAuth();
     const [unreadById, setUnreadById] = useState<Record<string, number>>({});
+    const [socket, setSocket] = useState<Socket | null>(null);
     const activeTargetRef = useRef<ActiveChatTarget>(null);
     const socketRef = useRef<Socket | null>(null);
 
@@ -87,6 +90,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
         if (!user?.id) {
             socketRef.current?.disconnect();
             socketRef.current = null;
+            setSocket(null);
             setUnreadById({});
             return;
         }
@@ -125,10 +129,11 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
 
         // 2. 建立 /chat WebSocket 连接监听实时新消息
         const token = localStorage.getItem('token') || localStorage.getItem('jwt_token');
-        const socket = io('/chat', {
+        const nextSocket = io('/chat', {
             auth: { token: token ? `Bearer ${token}` : '' },
         });
-        socketRef.current = socket;
+        socketRef.current = nextSocket;
+        setSocket(nextSocket);
 
         const handleIncoming = (message: Message) => {
             if (message.senderId === user.id) return;
@@ -151,25 +156,32 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
             }));
         };
 
-        socket.on('newMessage', handleIncoming);
-        socket.on('newGroupMessage', handleIncoming);
+        nextSocket.on('newMessage', handleIncoming);
+        nextSocket.on('newGroupMessage', handleIncoming);
 
         return () => {
             cancelled = true;
-            socket.off('newMessage', handleIncoming);
-            socket.off('newGroupMessage', handleIncoming);
-            socket.disconnect();
+            nextSocket.off('newMessage', handleIncoming);
+            nextSocket.off('newGroupMessage', handleIncoming);
+            nextSocket.disconnect();
             socketRef.current = null;
+            setSocket((current) => (current === nextSocket ? null : current));
         };
     }, [apiFetch, markReadOnServer, user?.id]);
 
-    const hasUnread = Object.values(unreadById).some((count) => count > 0);
+    const totalUnread = Object.values(unreadById).reduce(
+        (sum, count) => sum + (count > 0 ? count : 0),
+        0,
+    );
+    const hasUnread = totalUnread > 0;
 
     return (
         <ChatNotificationContext.Provider
             value={{
                 hasUnread,
+                totalUnread,
                 unreadById,
+                socket,
                 setActiveChatTarget,
                 clearUnreadFor,
                 clearAllUnread,

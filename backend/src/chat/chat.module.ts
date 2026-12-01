@@ -4,12 +4,14 @@ import { ChatController } from './chat.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { ChatGateway } from './chat.gateway';
 import { AuthModule } from '../auth/auth.module';
-import { ScreeningsModule } from 'src/screenings/screenings.module';
+import { FriendModule } from '../friend/friend.module';
+import { ScreeningsModule } from '../screenings/screenings.module';
 
 @Module({
   imports: [
     PrismaModule,
     AuthModule,
+    FriendModule,
     forwardRef(() => ScreeningsModule),
   ],
   controllers: [ChatController],

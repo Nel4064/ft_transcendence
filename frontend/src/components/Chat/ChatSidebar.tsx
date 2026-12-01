@@ -8,13 +8,14 @@ import Avatar from '../Avatar/Avatar';
 import Button from '../button/Button';
 import ScreeningThumb from '../ScreeningThumb/ScreeningThumb';
 import Alert from '../Alert/Alert';
+import OnlineStatusDot from './OnlineStatusDot';
 
 type Friend = {
     id: string;
     username: string;
     displayName: string;
     avatarUrl?: string | null;
-}
+};
 
 export type ChatTab = 'groups' | 'friends';
 
@@ -24,9 +25,23 @@ interface ChatSidebarProps {
     activeFriendId?: string;
     activeScreeningId?: string;
     unreadCounts: Record<string, number>;
+    onlineUserIds: ReadonlySet<string>;
+    presenceReady: boolean;
 }
 
-export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, activeScreeningId, unreadCounts }: ChatSidebarProps) {
+function formatBadgeCount(count: number): string {
+    return count > 99 ? '99+' : String(count);
+}
+
+export default function ChatSidebar({
+    activeTab,
+    setActiveTab,
+    activeFriendId,
+    activeScreeningId,
+    unreadCounts,
+    onlineUserIds,
+    presenceReady,
+}: ChatSidebarProps) {
     const { apiFetch } = useAuth();
     const navigate = useNavigate();
     const { t } = useTranslation();
@@ -120,24 +135,25 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                                             type="button"
                                             onClick={() => navigate(`/chat/group/${group.id}`)}
                                             className={`w-full flex items-center gap-3 rounded-lg p-3 text-left transition-colors 
-                ${activeScreeningId === group.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'
-                                                }
-            `}
+                                                ${activeScreeningId === group.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'}
+                                            `}
                                         >
                                             <ScreeningThumb
                                                 src={group.posterUrl}
                                                 title={group.filmTitle}
                                                 height={84}
                                             />
-                                            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                                            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                                                 <span className="truncate font-medium">
                                                     {group.filmTitle}
                                                 </span>
                                                 {hasUnread && (
                                                     <span
                                                         aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
-                                                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"
-                                                    />
+                                                        className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white tabular-nums"
+                                                    >
+                                                        {formatBadgeCount(unreadCount)}
+                                                    </span>
                                                 )}
                                             </div>
                                         </button>
@@ -156,32 +172,38 @@ export default function ChatSidebar({ activeTab, setActiveTab, activeFriendId, a
                         ) : (
                             <div className="space-y-2">
                                 {friends.map((f) => {
+                                    const name = f.displayName || f.username;
                                     const unreadCount = unreadCounts[f.id] ?? 0;
                                     const hasUnread = unreadCount > 0;
+                                    const isOnline = onlineUserIds.has(f.id);
                                     return (
                                         <button
                                             key={f.id}
                                             type="button"
                                             onClick={() => navigate(`/chat/${f.id}`)}
                                             className={`w-full flex items-center gap-3 rounded-lg p-3 text-left transition-colors 
-                ${activeFriendId === f.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'
-                                                }
-            `}
+                                                ${activeFriendId === f.id ? 'bg-bg text-text' : 'text-text-muted hover:bg-bg hover:text-text'}
+                                            `}
                                         >
-                                            <Avatar
-                                                src={f?.avatarUrl}
-                                                name={f.displayName || f.username}
-                                                size={56}
-                                            />
-                                            <span className="min-w-0 flex-1 inline-flex items-center gap-1.5">
+                                            <span className="relative shrink-0">
+                                                <Avatar
+                                                    src={f?.avatarUrl}
+                                                    name={name}
+                                                    size={56}
+                                                />
+                                                {presenceReady && <OnlineStatusDot isOnline={isOnline} />}
+                                            </span>
+                                            <span className="min-w-0 flex-1 flex items-center justify-between gap-2">
                                                 <span className="truncate font-medium">
-                                                    {f.displayName || f.username}
+                                                    {name}
                                                 </span>
                                                 {hasUnread && (
                                                     <span
                                                         aria-label={t('chat.sidebar.unreadCount', { count: unreadCount })}
-                                                        className="h-2 w-2 shrink-0 rounded-full bg-red-500"
-                                                    />
+                                                        className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white tabular-nums"
+                                                    >
+                                                        {formatBadgeCount(unreadCount)}
+                                                    </span>
                                                 )}
                                             </span>
                                         </button>

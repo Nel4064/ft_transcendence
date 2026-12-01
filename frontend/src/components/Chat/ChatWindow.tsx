@@ -13,6 +13,7 @@ import type { Socket } from 'socket.io-client'
 import AvatarLink from '../Avatar/AvatarLink'
 import FeedbackMessage from '../Message/Message'
 import MessageBubble from './MessageBubble'
+import OnlineStatusDot from './OnlineStatusDot'
 import ScreeningThumbLink from '../ScreeningThumb/ScreeningThumbLink'
 import { isSameDate, getMessageDateLabel } from '../../utils/formatMessageTime'
 import { getDateLocale } from '../../utils/formatRelativeTime'
@@ -75,9 +76,17 @@ interface ChatWindowProps {
 	type: MessageType;
 	conversationId?: string;
 	socket: Socket | null;
+	onlineUserIds: ReadonlySet<string>;
+	presenceReady: boolean;
 }
 
-export default function ChatWindow({ type, conversationId, socket }: ChatWindowProps) {
+export default function ChatWindow({
+	type,
+	conversationId,
+	socket,
+	onlineUserIds,
+	presenceReady,
+}: ChatWindowProps) {
 	const { user, apiFetch } = useAuth();
 	const { t, i18n } = useTranslation();
 	const navigate = useNavigate();
@@ -231,6 +240,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	// listen to the page-scoped websocket connection
 	useEffect(() => {
 		if (!socket || !conversationId) return;
+		let isActive = true;
 
 		const handleIncomingMessage = (msg: Message) => {
 			const isCurrent =
@@ -242,11 +252,49 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			}
 		};
 
+		const requestRoomJoin = () => {
+			socket.timeout(10000).emit(
+				'joinEventRoom',
+				{ screeningId: conversationId },
+				(
+					timeoutError: Error | null,
+					response?: { status?: string; code?: number; errorCode?: string },
+				) => {
+					if (!isActive) return;
+					if (timeoutError) {
+						setTransientErrorKey('chat.errors.connectionFailed');
+						return;
+					}
+					if (response?.status !== 'ok') {
+						if (response?.code === 403 || response?.errorCode === ChatErrorCode.SCREENING_NOT_FOUND) {
+							setTransientErrorKey(null);
+							setDisabledKey(getDisabledMessageKey(response.errorCode, type));
+							return;
+						}
+						setTransientErrorKey('chat.errors.connectionFailed');
+						return;
+					}
+					setTransientErrorKey(null);
+				},
+			);
+		};
+
 		socket.on('newMessage', handleIncomingMessage);
 		socket.on('newGroupMessage', handleIncomingMessage);
+
+		const shouldJoinEventRoom = type === 'EVENT' && UUID_REGEX.test(conversationId);
+		if (shouldJoinEventRoom) {
+			socket.on('connect', requestRoomJoin);
+			if (socket.connected) requestRoomJoin();
+		}
+
 		return () => {
+			isActive = false;
 			socket.off('newMessage', handleIncomingMessage);
 			socket.off('newGroupMessage', handleIncomingMessage);
+			if (shouldJoinEventRoom) {
+				socket.off('connect', requestRoomJoin);
+			}
 		};
 	}, [type, conversationId, socket]);
 
@@ -421,6 +469,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 								{groupMembers.map((member) => {
 									const isSelf = member.id === user?.id;
 									const isFriend = friendIds.has(member.id);
+									const isOnline = isSelf || onlineUserIds.has(member.id);
 									const displayLabel = member.displayName || member.username;
 
 									return (
@@ -429,12 +478,15 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 											className="flex items-center justify-between gap-3 py-2"
 										>
 											<div className="flex min-w-0 items-center gap-2.5">
-												<AvatarLink
-													userId={member.id}
-													src={member.avatarUrl}
-													name={displayLabel}
-													size={32}
-												/>
+												<span className="relative inline-flex shrink-0">
+													<AvatarLink
+														userId={member.id}
+														src={member.avatarUrl}
+														name={displayLabel}
+														size={32}
+													/>
+													{presenceReady && <OnlineStatusDot isOnline={isOnline} size="sm" />}
+												</span>
 												<div className="min-w-0">
 													<p className="truncate text-sm font-medium text-text">
 														{displayLabel}
