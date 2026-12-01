@@ -26,8 +26,12 @@ services:
     build:
       target: prod
     healthcheck:
-      # nginx on port 80 now, not Vite on 5173
+      # nginx on port 80 (the dev overlay checks Vite on 5173)
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80 > /dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
 
   proxy:
