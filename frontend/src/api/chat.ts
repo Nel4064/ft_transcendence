@@ -16,3 +16,13 @@ export const getDirectHistory = (apiFetch: ApiFetch, friendId: string, limit = 5
 
 export const getGroupHistory = (apiFetch: ApiFetch, screeningId: string, limit = 50) =>
 	apiFetch(`/chat/group/${screeningId}?limit=${limit}`);
+
+export type GroupMember = {
+	id: string;
+	username: string;
+	displayName: string;
+	avatarUrl: string | null;
+};
+
+export const getGroupMembers = (apiFetch: ApiFetch, screeningId: string): Promise<GroupMember[]> =>
+	apiFetch(`/chat/group/${screeningId}/members`);

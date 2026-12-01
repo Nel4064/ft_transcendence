@@ -41,7 +41,7 @@ export default function ChatPage() {
 
         setActiveChatTarget(currentId ? { type: currentType, id: currentId } : null);
         if (currentId) {
-            clearUnreadFor(currentId);
+            clearUnreadFor(currentId, currentType);
         }
     }, [activeTab, friendId, screeningId, setActiveChatTarget, clearUnreadFor]);
 

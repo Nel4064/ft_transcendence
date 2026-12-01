@@ -1,7 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
-import { getDirectHistory, getGroupHistory, ChatErrorCode } from '../../api/chat'
+import {
+	getDirectHistory,
+	getGroupHistory,
+	getGroupMembers,
+	ChatErrorCode,
+	type GroupMember,
+} from '../../api/chat'
 import type { Socket } from 'socket.io-client'
 import AvatarLink from '../Avatar/AvatarLink'
 import FeedbackMessage from '../Message/Message'
@@ -66,13 +73,14 @@ export function getDisabledMessageKey(errorCode: string | undefined, type: Messa
 
 interface ChatWindowProps {
 	type: MessageType;
-    conversationId?: string;
+	conversationId?: string;
 	socket: Socket | null;
 }
 
 export default function ChatWindow({ type, conversationId, socket }: ChatWindowProps) {
 	const { user, apiFetch } = useAuth();
 	const { t, i18n } = useTranslation();
+	const navigate = useNavigate();
 	const dateLocale = getDateLocale(i18n.language);
 	const bottomRef = useRef<HTMLDivElement | null>(null);
 	const conversationKey = `${type}:${conversationId}`;
@@ -88,11 +96,18 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 	const [friendUser, setFriendUser] = useState<FriendUser | null>(null);
 	const [screeningInfo, setScreeningInfo] = useState<Screening | null>(null);
 	const [disabledKey, setDisabledKey] = useState<string | null>(null);
+
+	// Event group members state
+	const [groupMembers, setGroupMembers] = useState<GroupMember[]>([]);
+	const [isMembersOpen, setIsMembersOpen] = useState(false);
+	const [isLoadingMembers, setIsLoadingMembers] = useState(false);
+	const [friendIds, setFriendIds] = useState<Set<string>>(new Set());
+
 	// get history + friend info
 	useEffect(() => {
 		const currentKey = `${type}:${conversationId}`;
 		activeConversationRef.current = currentKey;
-	
+
 		setDisabledKey(null);
 		setInput('');
 		setIsSending(false);
@@ -100,8 +115,10 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 		setMessages([]);
 		setFriendUser(null);
 		setScreeningInfo(null);
-	
-		if (!conversationId){
+		setGroupMembers([]);
+		setIsMembersOpen(false);
+
+		if (!conversationId) {
 			setLoading(false);
 			return;
 		}
@@ -116,23 +133,16 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 		setErrorKey(null);
 
 		const fetchData = async () => {
-			// ---- test status 500 ----
-			// const [historyResult, profileResult] = await Promise.allSettled([
-    		// 	Promise.reject(
-        	// 		Object.assign(new Error('Test error'), { status: 500 })
-    		// 	),
-    		// 	apiFetch(`/users/${friendId}`),
-			// ]);
-			const fetchHistoryResult = 
+			const fetchHistoryResult =
 				type === 'DIRECT'
 					? getDirectHistory(apiFetch, conversationId)
 					: getGroupHistory(apiFetch, conversationId);
-			
+
 			const fetchConversationInfo =
-				type == 'DIRECT'
+				type === 'DIRECT'
 					? apiFetch(`/users/${conversationId}`)
 					: getScreening(apiFetch, conversationId);
-		
+
 			const [historyResult, conversationInfo] = await Promise.allSettled([
 				fetchHistoryResult,
 				fetchConversationInfo,
@@ -150,8 +160,8 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 				setLoading(false);
 				return;
 			}
-			
-			if (type === 'DIRECT'){
+
+			if (type === 'DIRECT') {
 				setFriendUser(conversationInfo.value);
 			} else {
 				setScreeningInfo(conversationInfo.value);
@@ -178,18 +188,58 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 		return () => { isCancelled = true; };
 	}, [type, conversationId, apiFetch]);
 
-	// Listen to the shared chat socket.
+	// fetch event group members + current user's friend IDs for DM button
+	useEffect(() => {
+		if (type !== 'EVENT' || !conversationId || !UUID_REGEX.test(conversationId)) {
+			setGroupMembers([]);
+			setIsMembersOpen(false);
+			return;
+		}
+
+		let isCancelled = false;
+		setIsLoadingMembers(true);
+
+		Promise.allSettled([
+			getGroupMembers(apiFetch, conversationId),
+			apiFetch('/friends'),
+		]).then(([membersRes, friendsRes]) => {
+			if (isCancelled) return;
+
+			if (membersRes.status === 'fulfilled') {
+				setGroupMembers(Array.isArray(membersRes.value) ? membersRes.value : []);
+			} else {
+				setGroupMembers([]);
+			}
+
+			if (friendsRes.status === 'fulfilled' && Array.isArray(friendsRes.value)) {
+				const ids = new Set<string>(
+					friendsRes.value
+						.map((f: any) => f?.id ?? f?.friend?.id ?? f?.friendId)
+						.filter((id: unknown): id is string => typeof id === 'string'),
+				);
+				setFriendIds(ids);
+			}
+
+			setIsLoadingMembers(false);
+		});
+
+		return () => {
+			isCancelled = true;
+		};
+	}, [type, conversationId, apiFetch]);
+
+	// listen to the page-scoped websocket connection
 	useEffect(() => {
 		if (!socket || !conversationId) return;
 		let isActive = true;
 
 		const handleIncomingMessage = (msg: Message) => {
-			const isCurrent = 
-				type === 'DIRECT' 
-				? msg.senderId === conversationId || msg.receiverId === conversationId
-				: msg.screeningId === conversationId;
+			const isCurrent =
+				type === 'DIRECT'
+					? msg.senderId === conversationId || msg.receiverId === conversationId
+					: msg.screeningId === conversationId;
 			if (isCurrent) {
-				setMessages((current) => mergeMessages(current,  [msg]));
+				setMessages((current) => mergeMessages(current, [msg]));
 			}
 		};
 
@@ -286,6 +336,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			},
 		);
 	}
+
 	// if select no conversation
 	if (!conversationId) {
 		return (
@@ -294,78 +345,177 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			</div>
 		);
 	}
- 
+
+	const membersCount = screeningInfo?.totalGoingCount ?? groupMembers.length;
+
 	return (
-		<div className="flex-1 flex flex-col h-full">
+		<div className="flex h-full flex-1 flex-col">
 
 			{/* HEADER */}
-			<div className="flex items-center gap-4 px-6 py-4 border-b border-border bg-surface">
+			<div className="relative border-b border-border bg-surface">
+				<div className="flex items-center justify-between gap-4 px-6 py-4">
+					{type === 'DIRECT' ? (
+						// friend DM: avatar & friend name
+						<div className="flex items-center gap-3">
+							{friendUser && (
+								<AvatarLink
+									userId={friendUser.id}
+									src={friendUser.avatarUrl}
+									name={friendUser.displayName || friendUser.username}
+									size={56}
+								/>
+							)}
+							<div className="flex flex-col">
+								<h2 className="text-base font-bold leading-snug text-text">
+									{friendUser
+										? friendUser.displayName || friendUser.username
+										: errorKey ? t('chat.unavailable') : t('chat.loading')}
+								</h2>
+								{friendUser?.username && (
+									<p className="text-xs text-text-muted">@{friendUser.username}</p>
+								)}
+							</div>
+						</div>
+					) : (
+						// Event group chat header
+						<>
+							<div className="flex min-w-0 items-center gap-3">
+								{screeningInfo && (
+									<ScreeningThumbLink
+										screeningId={screeningInfo.id}
+										src={screeningInfo.posterUrl}
+										title={screeningInfo.filmTitle}
+										height={84}
+									/>
+								)}
+								<div className="flex min-w-0 flex-col">
+									<h2 className="truncate text-base font-bold leading-snug text-text">
+										{screeningInfo?.filmTitle || (errorKey ? t('chat.eventUnavailable') : t('chat.loading'))}
+									</h2>
+									{screeningInfo && (
+										<>
+											<p className="truncate text-xs text-text-muted">
+												{new Date(screeningInfo.startsAt).toLocaleString(dateLocale, {
+													weekday: 'short',
+													day: 'numeric',
+													month: 'short',
+													hour: '2-digit',
+													minute: '2-digit',
+												})}
+											</p>
+											<p className="truncate text-xs text-text-muted">
+												{screeningInfo.cinemaName || t('chat.defaultCinema')}
+											</p>
+										</>
+									)}
+								</div>
+							</div>
 
-				{type === 'DIRECT' ? (
-					//friend DM: avatar & friend name
-					<div className="flex items-center gap-3">
-						{friendUser && (
-							<AvatarLink
-								userId={friendUser.id}
-								src={friendUser.avatarUrl}
-								name={friendUser.displayName || friendUser.username}
-								size={56}
-							/>
-						)}
-						<div className="flex flex-col">
-							<h2 className="font-bold text-text text-base leading-snug">
-								{friendUser
-									? friendUser.displayName || friendUser.username
-									: errorKey ? t('chat.unavailable') : t('chat.loading')}
-							</h2>
-							{friendUser?.username && (
-								<p className="text-xs text-text-muted">@{friendUser.username}</p>
-							)}
-						</div>
-					</div>
-				):(
-					// Event group chat header
-					<div className="flex min-w-0 items-center gap-3">
-						{screeningInfo && (
-							<ScreeningThumbLink
-								screeningId={screeningInfo.id}
-								src={screeningInfo.posterUrl}
-								title={screeningInfo.filmTitle}
-								height={84}
-							/>
-						)}
-						<div className="flex min-w-0 flex-col">
-							<h2 className="truncate text-base font-bold leading-snug text-text">
-								{screeningInfo?.filmTitle || (errorKey ? t('chat.eventUnavailable') : t('chat.loading'))}
-							</h2>
-							{screeningInfo && (
-								<>
-									<p className="truncate text-xs text-text-muted">
-										{new Date(screeningInfo.startsAt).toLocaleString(dateLocale, {
-											weekday: 'short',
-											day: 'numeric',
-											month: 'short',
-											hour: '2-digit',
-											minute: '2-digit',
+							{/* Avatar stack + Members (N) button */}
+							{!errorKey && (
+								<button
+									type="button"
+									onClick={() => setIsMembersOpen((prev) => !prev)}
+									aria-expanded={isMembersOpen}
+									className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-bg px-3 py-1.5 text-xs font-medium text-text transition-colors hover:border-brand/40 hover:bg-surface"
+								>
+									<div className="flex -space-x-2 overflow-hidden">
+										{groupMembers.slice(0, 4).map((member) => {
+											const displayLabel = member.displayName || member.username;
+											return member.avatarUrl ? (
+												<img
+													key={member.id}
+													src={member.avatarUrl}
+													alt={displayLabel}
+													className="h-6 w-6 rounded-full object-cover ring-2 ring-surface"
+												/>
+											) : (
+												<span
+													key={member.id}
+													className="flex h-6 w-6 items-center justify-center rounded-full bg-brand/15 text-[10px] font-bold text-brand ring-2 ring-surface"
+												>
+													{displayLabel.slice(0, 1).toUpperCase()}
+												</span>
+											);
 										})}
-									</p>
-									<p className="truncate text-xs text-text-muted">
-										{screeningInfo.cinemaName || t('chat.defaultCinema')}
-										{screeningInfo.totalGoingCount !== undefined &&
-											` • ${t('screeningDetails.goingCount', { count: screeningInfo.totalGoingCount })}`}
-									</p>
-								</>
+									</div>
+									<span className="whitespace-nowrap">
+										{isLoadingMembers ? '...' : `Members (${membersCount})`}
+									</span>
+								</button>
 							)}
-						</div>
+						</>
+					)}
+				</div>
+
+				{/* Expandable compact group members panel */}
+				{type === 'EVENT' && isMembersOpen && !errorKey && (
+					<div className="max-h-60 overflow-y-auto border-t border-border bg-bg/80 px-6 py-3">
+						{groupMembers.length === 0 ? (
+							<p className="py-2 text-xs text-text-muted">
+								{isLoadingMembers ? t('chat.loading') : 'No members yet.'}
+							</p>
+						) : (
+							<ul className="divide-y divide-border/60">
+								{groupMembers.map((member) => {
+									const isSelf = member.id === user?.id;
+									const isFriend = friendIds.has(member.id);
+									const displayLabel = member.displayName || member.username;
+
+									return (
+										<li
+											key={member.id}
+											className="flex items-center justify-between gap-3 py-2"
+										>
+											<div className="flex min-w-0 items-center gap-2.5">
+												<AvatarLink
+													userId={member.id}
+													src={member.avatarUrl}
+													name={displayLabel}
+													size={32}
+												/>
+												<div className="min-w-0">
+													<p className="truncate text-sm font-medium text-text">
+														{displayLabel}
+														{isSelf && (
+															<span className="ml-1.5 text-xs font-normal text-text-muted">
+																({t('chat.you', { defaultValue: 'You' })})
+															</span>
+														)}
+													</p>
+													<p className="truncate text-xs text-text-muted">
+														@{member.username}
+													</p>
+												</div>
+											</div>
+
+											{!isSelf && isFriend && (
+												<button
+													type="button"
+													onClick={() => {
+														setIsMembersOpen(false);
+														navigate(`/chat/${member.id}`);
+													}}
+													className="shrink-0 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text transition-colors hover:border-brand/40 hover:text-brand"
+												>
+													{t('chat.dm', { defaultValue: 'DM' })}
+												</button>
+											)}
+										</li>
+									);
+								})}
+							</ul>
+						)}
 					</div>
 				)}
-		</div>
+			</div>
+
 			{/* MESSAGE LIST */}
 			<div className="flex-1 overflow-y-auto p-6">
 
 				{/* loading */}
 				{loading && (
-					<p className="text-center text-text-muted text-sm py-8">{t('chat.loading')}</p>
+					<p className="py-8 text-center text-sm text-text-muted">{t('chat.loading')}</p>
 				)}
 
 				{/* error */}
@@ -377,7 +527,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 
 				{/* empty */}
 				{!loading && !errorKey && messages.length === 0 && (
-					<p className="text-center text-text-muted text-sm py-8">
+					<p className="py-8 text-center text-sm text-text-muted">
 						{!disabledKey ? t('chat.emptyWithFriend') : t('chat.emptyNoHistory')}
 					</p>
 				)}
@@ -389,7 +539,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 					const nextMessage = messages[index + 1];
 					const showDateSeparator = !previousMessage
 						|| !isSameDate(
-							new Date(previousMessage.createdAt), 
+							new Date(previousMessage.createdAt),
 							new Date(msg.createdAt));
 					const isGrouped = shouldGroupMessage(previousMessage, msg);
 					const groupsWithNext = nextMessage !== undefined && shouldGroupMessage(msg, nextMessage);
@@ -404,7 +554,7 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 									<div className="h-px flex-1 bg-border" />
 								</div>
 							)}
- 							<MessageBubble 
+							<MessageBubble
 								msg={msg}
 								isMe={isMe}
 								isGrouped={isGrouped}
@@ -421,44 +571,44 @@ export default function ChatWindow({ type, conversationId, socket }: ChatWindowP
 			{!errorKey && (
 				<>
 					{(transientErrorKey || disabledKey) && (
-						<div className="mx-4 mt-3 mb-3">
+						<div className="mx-4 mb-3 mt-3">
 							<FeedbackMessage tone="danger">{t((transientErrorKey || disabledKey)!)}</FeedbackMessage>
 						</div>
 					)}
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						handleSend();
-					}}
-					className="p-4 border-t border-border bg-surface flex items-center gap-3"
-				>
-					<div className="relative flex-1">
-						<input
-							type="text"
-							value={input}
-							maxLength={500}
-							onChange={(e) => {
-								setInput(e.target.value);
-								if (transientErrorKey) setTransientErrorKey(null);
-							}}
-							placeholder={type === 'DIRECT' ? t('chat.inputPlaceholder') : t('chat.groupInputPlaceholder')}
-							className="w-full py-2.5 px-6 bg-bg border border-border rounded-full text-sm focus:outline-none focus:border-brand transition-colors"
-						/>
-						{input.length > 400 && (
-							<span className="absolute right-3 bottom-3.5 text-xs text-text-muted">
-								{500 - input.length}
-							</span>
-						)}
-					</div>
-					{/* send button */}
-					<button
-						type="submit"
-						disabled={!input.trim() || isSending || !!disabledKey}
-						className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full text-sm font-bold transition-colors"
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							handleSend();
+						}}
+						className="flex items-center gap-3 border-t border-border bg-surface p-4"
 					>
-						{t('chat.sendButton')}
-					</button>
-				</form>
+						<div className="relative flex-1">
+							<input
+								type="text"
+								value={input}
+								maxLength={500}
+								onChange={(e) => {
+									setInput(e.target.value);
+									if (transientErrorKey) setTransientErrorKey(null);
+								}}
+								placeholder={type === 'DIRECT' ? t('chat.inputPlaceholder') : t('chat.groupInputPlaceholder')}
+								className="w-full rounded-full border border-border bg-bg px-6 py-2.5 text-sm transition-colors focus:border-brand focus:outline-none"
+							/>
+							{input.length > 400 && (
+								<span className="absolute bottom-3.5 right-3 text-xs text-text-muted">
+									{500 - input.length}
+								</span>
+							)}
+						</div>
+						{/* send button */}
+						<button
+							type="submit"
+							disabled={!input.trim() || isSending || !!disabledKey}
+							className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+						>
+							{t('chat.sendButton')}
+						</button>
+					</form>
 				</>
 			)}
 		</div>
