@@ -4,6 +4,7 @@ import { useTranslation, Trans } from 'react-i18next'
 import { apiFetch, useAuth } from '../../context/AuthContext'
 import Button, { buttonClass } from '../../components/button/Button'
 import Input from '../../components/Input/Input'
+import Message from '../../components/Message/Message'
 import Heading from '../../components/Heading/Heading'
 import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, USERNAME_PATTERN } from '../../utils/limits'
 
@@ -135,7 +136,7 @@ function SignUpPage() {
 							</span>
 						</label>
 
-						{error && <p className="py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center">{error}</p>}
+						{error && <Message tone="danger">{error}</Message>}
 
 						<Button type="submit" size="lg">{t('signUp.buttons.signUp')}</Button>
 						<a

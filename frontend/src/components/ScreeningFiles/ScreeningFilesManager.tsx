@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button, { buttonClass } from '../button/Button'
+import Message from '../Message/Message'
 import { useAuth } from '../../context/AuthContext'
 import { useDialog } from '../../context/DialogContext'
 import type { Screening } from '../../api/screenings'
@@ -276,11 +277,7 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 				</div>
 			)}
 
-			{error && (
-				<p className="py-2 px-3 rounded-md bg-danger/10 text-danger text-small font-bold text-center">
-					{error}
-				</p>
-			)}
+			{error && <Message tone="danger">{error}</Message>}
 
 			<Button
 				variant="admin"

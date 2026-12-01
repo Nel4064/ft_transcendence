@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import Button from '../../components/button/Button'
 import Input from '../../components/Input/Input'
+import Message from '../../components/Message/Message'
 import Heading from '../../components/Heading/Heading'
 import Logo from '../../components/Logo/Logo'
 
@@ -227,14 +228,7 @@ function SignInPage() {
               </>
             )}
 
-            {error && (
-              <p
-                role="alert"
-                className="py-2 px-3 rounded-md bg-danger/10 text-danger text-body font-bold text-center"
-              >
-                {error}
-              </p>
-            )}
+            {error && <Message tone="danger">{error}</Message>}
 
             <Button type="submit" size="lg" disabled={submitting}>
               {submitting
