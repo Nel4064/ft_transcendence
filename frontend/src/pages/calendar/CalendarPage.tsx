@@ -6,14 +6,9 @@ import { useAuth } from '../../context/AuthContext'
 import type { Screening } from '../../api/screenings'
 import { getMyRsvpScreenings } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { useDateLocale } from '../../utils/dateLocale'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
-
-const LOCALE_MAP: Record<string, string> = {
-    en: 'en-GB',
-    fr: 'fr-FR',
-    zh: 'zh-CN'
-}
 
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
@@ -25,8 +20,7 @@ export default function CalendarPage() {
     const { apiFetch } = useAuth()
     const [currentDate, setCurrentDate] = useState(new Date())
 
-    const currentLang = i18n.language?.toLowerCase().split('-')[0] || 'en'
-    const dateLocale = LOCALE_MAP[currentLang] || 'en-GB'
+    const dateLocale = useDateLocale()
 
     useEffect(() => {
         setIsLoading(true)
