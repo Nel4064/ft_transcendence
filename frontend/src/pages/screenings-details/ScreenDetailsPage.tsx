@@ -15,6 +15,7 @@ import Heading from '../../components/Heading/Heading'
 import { useDateLocale } from '../../utils/dateLocale'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
 import AddToCalendar from '../../components/AddToCalendar/AddToCalendar'
+import ToggleButton from '../../components/ToggleButton/ToggleButton'
 import { screeningCalendarEvent } from '../../utils/screeningCalendarEvent'
 
 const posterClass = "w-64 shrink-0 self-start rounded-md shadow-card"
@@ -229,18 +230,15 @@ function ScreenDetailsPage() {
                             />
                         )}
                     </div>
-                    <button
+                    <ToggleButton
+                        pressed={!!screening.isGoing}
+                        onLabel={t('screeningDetails.actions.going')}
+                        offLabel={t('screeningDetails.actions.rsvp')}
                         onClick={handleRsvpClick}
                         disabled={isPast}
-                        className={`ml-4 px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors shrink-0
-                            ${isPast ? 'opacity-50 cursor-not-allowed ' : ''}
-                            ${screening.isGoing
-                                ? 'bg-green-100 text-green-800 border border-transparent'
-                                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                            }`}
-                    >
-                        {screening.isGoing ? t('screeningDetails.actions.going') : t('screeningDetails.actions.rsvp')}
-                    </button>
+                        /* self-start: stays at the top when the calendar buttons make the row taller */
+                        className="ml-4 shrink-0 self-start"
+                    />
                 </li>
 
                 <li className="flex items-center justify-between p-4 bg-surface border border-border rounded-lg text-body text-text-muted ">

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import Icon from '../Icon/Icon'
 import AddToCalendar from '../AddToCalendar/AddToCalendar'
+import ToggleButton from '../ToggleButton/ToggleButton'
 import type { CalendarEvent } from '../../utils/calendarEvent'
 
 interface RsvpCardProps {
@@ -89,20 +90,15 @@ export default function RsvpScreeningCard({
                             ? t('screeningDetails.goingCountWithFriends', { total: goingCount, count: friendsGoingCount })
                             : t('screeningDetails.goingCount', { count: goingCount })}
                     </p>
-                    <button
+                    <ToggleButton
+                        pressed={isGoing}
+                        onLabel={t('screeningDetails.actions.going')}
+                        offLabel={t('screeningDetails.actions.rsvp')}
+                        busyLabel="..."
                         onClick={handleClick}
-                        disabled={isProcessing || disabled}
-                        className={`px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors
-                            ${disabled ? 'opacity-50 cursor-not-allowed' : ''} 
-                            ${isGoing
-                                ? 'bg-green-100 text-green-800 border border-transparent'
-                                : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                            }`}
-                    >
-                        {isProcessing
-                            ? '...'
-                            : (isGoing ? t('screeningDetails.actions.going') : t('screeningDetails.actions.rsvp'))}
-                    </button>
+                        disabled={disabled}
+                        busy={isProcessing}
+                    />
                 </div>
             </div>
             {/* outside the <Link>: a link inside a link is invalid HTML. sm:ml-20 lines it up with the text (poster w-16 + gap-4) */}
