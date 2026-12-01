@@ -5,6 +5,7 @@ import Loader from '../Loader/Loader';
 import FriendsCard from './FriendsCard';
 import Tabs from '../Tabs/Tabs';
 import CountBadge from '../CountBadge/CountBadge';
+import Message from '../Message/Message';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -50,7 +51,8 @@ export default function FriendsManager() {
     const [searchKeyword, setSearchKeyword] = useState('');
     const [searchResults, setSearchResults] = useState<User[]>([]);
 
-    const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+    const [message, setMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null);
+    const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const [loading, setLoading] = useState(true);
     const [friendsError, setFriendsError] = useState<string | null>(null);
@@ -88,8 +90,10 @@ export default function FriendsManager() {
     }, [apiFetch]);
 
     const showNotification = (text: string, type: 'success' | 'error') => {
-        setMessage({ text, type });
-        setTimeout(() => setMessage(null), 3000);
+        // a new message cancels the previous timer, so it isn't hidden too early
+        if (messageTimer.current) clearTimeout(messageTimer.current);
+        setMessage({ text, tone: type === 'success' ? 'success' : 'danger' });
+        messageTimer.current = setTimeout(() => setMessage(null), 3000);
     };
 
     const latestHandlersRef = useRef({
@@ -197,8 +201,8 @@ export default function FriendsManager() {
     return (
         <div className="text-text">
             {message && (
-                <div className={`mb-4 p-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-success' : 'bg-danger'}`}>
-                    {message.text}
+                <div className="mb-4">
+                    <Message tone={message.tone}>{message.text}</Message>
                 </div>
             )}
 
