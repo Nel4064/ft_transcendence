@@ -3,6 +3,8 @@ import Input from '../Input/Input';
 import EmptyState from '../EmptyState/EmptyState';
 import Loader from '../Loader/Loader';
 import FriendsCard from './FriendsCard';
+import Tabs from '../Tabs/Tabs';
+import CountBadge from '../CountBadge/CountBadge';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -200,35 +202,16 @@ export default function FriendsManager() {
                 </div>
             )}
 
-            {/* Navigation Tabs */}
-            <div className="flex border-b border-border mb-6">
-                <button
-                    onClick={() => setActiveTab('friends')}
-                    className={`pb-3 px-4 font-medium transition-colors border-b-2 ${activeTab === 'friends' ? 'border-brand text-brand' : 'border-transparent text-text-muted hover:text-text'
-                        }`}
-                >
-                    {t('friends.tabs.myFriends')} ({friends.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab('requests')}
-                    className={`pb-3 px-4 font-medium transition-colors border-b-2 relative ${activeTab === 'requests' ? 'border-brand text-brand' : 'border-transparent text-text-muted hover:text-text'
-                        }`}
-                >
-                    {t('friends.tabs.requests')}
-                    {pendingRequests.length > 0 && (
-                        <span className="ml-2 bg-danger text-xs px-2 py-0.5 rounded-full">
-                            {pendingRequests.length}
-                        </span>
-                    )}
-                </button>
-                <button
-                    onClick={() => setActiveTab('search')}
-                    className={`pb-3 px-4 font-medium transition-colors border-b-2 ${activeTab === 'search' ? 'border-brand text-brand' : 'border-transparent text-text-muted hover:text-text'
-                        }`}
-                >
-                    {t('friends.tabs.addFriends')}
-                </button>
-            </div>
+            <Tabs
+                className="mb-6"
+                value={activeTab}
+                onChange={setActiveTab}
+                tabs={[
+                    { id: 'friends', label: `${t('friends.tabs.myFriends')} (${friends.length})` },
+                    { id: 'requests', label: t('friends.tabs.requests'), badge: <CountBadge count={pendingRequests.length} /> },
+                    { id: 'search', label: t('friends.tabs.addFriends') },
+                ]}
+            />
 
             {/* Tab 1: Friends List */}
             {activeTab === 'friends' && (

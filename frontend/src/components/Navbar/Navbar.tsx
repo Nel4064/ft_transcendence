@@ -9,6 +9,7 @@ import { buttonClass } from '../button/Button';
 import { getPendingRequests } from '../../api/friends';
 import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket';
 import Alert from '../Alert/Alert';
+import CountBadge from '../CountBadge/CountBadge';
 import { getNotifications } from '../../api/notifications';
 
 const linkClass = "whitespace-nowrap text-nav font-bold text-text-muted hover:text-text [&.active]:text-text transition-colors duration-300";
@@ -180,11 +181,7 @@ function Navbar() {
                     </NavLink>
                     <NavLink to="/friends" onClick={closeMenu} className={`${linkClass} py-1 flex items-center justify-between`}>
                         <span>{t('navbar.friends')}</span>
-                        {pendingCount > 0 && (
-                            <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-500 text-white">
-                                {pendingCount}
-                            </span>
-                        )}
+                        <CountBadge count={pendingCount} />
                     </NavLink>
                     <NavLink to="/chat" onClick={closeMenu} className={`${linkClass} py-1 flex items-center justify-between`}>
                         <span>{t('navbar.chat')}</span>
@@ -194,11 +191,7 @@ function Navbar() {
                     </NavLink>
                     <NavLink to="/notifications" onClick={closeMenu} className={`${linkClass} py-1 flex items-center justify-between`}>
                         <span>{t('navbar.notifications')}</span>
-                        {unreadCount > 0 && (
-                            <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-500 text-white">
-                                {unreadCount}
-                            </span>
-                        )}
+                        <CountBadge count={unreadCount} />
                     </NavLink>
                 </div>
             )}

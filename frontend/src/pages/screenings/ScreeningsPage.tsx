@@ -10,6 +10,7 @@ import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import Pagination from '../../components/Pagination/Pagination'
+import Tabs from '../../components/Tabs/Tabs'
 
 const ITEMS_PER_PAGE = 5
 
@@ -93,29 +94,17 @@ export default function ScreeningsPage() {
                 <Heading className="tracking-tight mb-1">
                     {t('myScreenings.heading')}
                 </Heading>
-                <p className="text-[14px] text-gray-500 mb-6">
+                <p className="text-small text-text-muted mb-6">
                     {t('myScreenings.subtitle')}
                 </p>
-                <div className="flex gap-4 border-b border-gray-200">
-                    <button
-                        onClick={() => handleTabChange('upcoming')}
-                        className={`pb-2 text-sm font-semibold transition-colors ${activeTab === 'upcoming'
-                            ? 'border-b-2 border-brand text-brand'
-                            : 'text-gray-400 hover:text-gray-600'
-                            }`}
-                    >
-                        {t('myScreenings.tabs.upcoming')} ({upcomingScreenings.length})
-                    </button>
-                    <button
-                        onClick={() => handleTabChange('history')}
-                        className={`pb-2 text-sm font-semibold transition-colors ${activeTab === 'history'
-                            ? 'border-b-2 border-brand text-brand'
-                            : 'text-gray-400 hover:text-gray-600'
-                            }`}
-                    >
-                        {t('myScreenings.tabs.history')} ({historyScreenings.length})
-                    </button>
-                </div>
+                <Tabs
+                    value={activeTab}
+                    onChange={handleTabChange}
+                    tabs={[
+                        { id: 'upcoming', label: `${t('myScreenings.tabs.upcoming')} (${upcomingScreenings.length})` },
+                        { id: 'history', label: `${t('myScreenings.tabs.history')} (${historyScreenings.length})` },
+                    ]}
+                />
             </div>
             {isLoading ? (
                 <Loader text={t('myScreenings.loading')} />
