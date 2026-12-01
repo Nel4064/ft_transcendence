@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button, { buttonClass } from '../button/Button'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import type { Screening } from '../../api/screenings'
 import { uploadScreeningFiles, deleteScreeningFile } from '../../api/screenings'
 
@@ -19,6 +20,7 @@ type Props = {
 function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Props) {
 	const { t } = useTranslation()
 	const { apiFetch, user } = useAuth()
+	const { confirm } = useDialog()
 	if (user?.role !== 'ADMIN') return null
 
 	const isPast = typeof isPastProp === 'boolean'
@@ -129,7 +131,11 @@ function ScreeningFilesManager({ screening, isPast: isPastProp, onUpdated }: Pro
 		const confirmMessage = kind === 'poster'
 			? t('screeningDetails.files.confirmRestorePoster')
 			: t('screeningDetails.files.confirmDeleteFile')
-		if (!confirm(confirmMessage)) return
+		const confirmed = await confirm(confirmMessage, {
+			danger: true,
+			confirmLabel: kind === 'poster' ? undefined : t('screeningDetails.files.delete'),
+		})
+		if (!confirmed) return
 		try {
 			onUpdated(await deleteScreeningFile(apiFetch, screening.id, kind, url))
 		} catch (err: any) {

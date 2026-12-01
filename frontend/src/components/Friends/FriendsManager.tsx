@@ -10,6 +10,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useDialog } from '../../context/DialogContext';
 import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket';
 import {
     getFriends,
@@ -39,6 +40,7 @@ interface FriendRequest {
 export default function FriendsManager() {
     const { t } = useTranslation();
     const { apiFetch, user } = useAuth();
+    const { confirm } = useDialog();
     const navigate = useNavigate();
 
     const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'search'>(() => {
@@ -188,7 +190,11 @@ export default function FriendsManager() {
     };
 
     const handleRemoveFriend = async (friendId: string, friendName: string) => {
-        if (!confirm(t('friends.confirmRemove', { name: friendName }))) return;
+        const confirmed = await confirm(
+            t('friends.confirmRemove', { name: friendName }),
+            { danger: true, confirmLabel: t('friends.actions.remove') },
+        );
+        if (!confirmed) return;
         try {
             await removeFriend(apiFetch, friendId);
             showNotification(t('friends.notifications.friendRemoved'), 'success');

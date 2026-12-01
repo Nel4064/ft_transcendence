@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import RsvpScreeningCard from '../../components/Screenings/RsvpScreeningCard'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import { type Screening, getMyRsvpScreenings, rsvp, cancelRsvp } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
@@ -21,6 +22,7 @@ export default function ScreeningsPage() {
     const [activeTab, setActiveTab] = useState<'upcoming' | 'history'>('upcoming')
     const [currentPage, setCurrentPage] = useState(1)
     const { apiFetch } = useAuth()
+    const { alert } = useDialog()
 
     const dateLocale = useDateLocale()
 
@@ -63,12 +65,12 @@ export default function ScreeningsPage() {
             const isNotFound = error?.status === 404 || errText.includes('404') || errText.includes('Not Found') || errText.includes("La séance n'est plus disponible") || errText.includes("introuvable") || errText.includes("annulée");
             const isBadRequest = error?.status === 400 || errText.includes('passée');
             if (isNotFound) {
-                alert(t('myScreenings.errors.notFound'));
+                alert(t('myScreenings.errors.notFound'), { tone: 'error' });
                 setScreenings(prev => prev.filter(s => s.id !== screeningId));
             } else if (isBadRequest) {
-                alert(t('myScreenings.errors.pastSession'));
+                alert(t('myScreenings.errors.pastSession'), { tone: 'error' });
             } else {
-                alert(t('myScreenings.errors.saveFailed'));
+                alert(t('myScreenings.errors.saveFailed'), { tone: 'error' });
             }
         }
     }

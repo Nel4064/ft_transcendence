@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link} from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import Button, { buttonClass } from '../../components/button/Button'
 import BackButton from '../../components/BackButton/BackButton'
 import AvatarLink from '../../components/Avatar/AvatarLink'
@@ -31,6 +32,7 @@ function ScreenDetailsPage() {
     const navigate = useNavigate()
 
     const { user, apiFetch } = useAuth()
+    const { alert } = useDialog()
     const [screening, setScreening] = useState<Screening | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
@@ -103,12 +105,12 @@ function ScreenDetailsPage() {
             const isBadRequest = error?.status === 400 || errText.includes('passée')
 
             if (isNotFound) {
-                alert(t('screeningDetails.errors.notFound'))
+                await alert(t('screeningDetails.errors.notFound'), { tone: 'error' })
                 navigate('/screenings')
             } else if (isBadRequest) {
-                alert(t('screeningDetails.errors.pastSession'))
+                alert(t('screeningDetails.errors.pastSession'), { tone: 'error' })
             } else {
-                alert(t('screeningDetails.errors.saveFailed'))
+                alert(t('screeningDetails.errors.saveFailed'), { tone: 'error' })
             }
         }
     }
