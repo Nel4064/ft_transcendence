@@ -136,10 +136,17 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     }
 
     try {
-      const friends = await this.friendService.getFriends(userId);
-      const onlineUserIds = friends
-        .filter((friend) => (this.activeSocketsByUser.get(friend.id)?.size ?? 0) > 0)
-        .map((friend) => friend.id);
+      const [friends, groupMemberIds] = await Promise.all([
+        this.friendService.getFriends(userId),
+        this.chatService.getUserGroupMemberIds(userId),
+      ]);
+      const relevantIds = new Set([
+        ...friends.map((friend) => friend.id),
+        ...groupMemberIds,
+      ]);
+      const onlineUserIds = Array.from(relevantIds).filter(
+        (id) => (this.activeSocketsByUser.get(id)?.size ?? 0) > 0,
+      );
       return { status: 'ok', onlineUserIds };
     } catch (error) {
       this.logger.error(
@@ -152,13 +159,19 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
   private async broadcastPresenceUpdate(userId: string, isOnline: boolean): Promise<void> {
     try {
-      const friends = await this.friendService.getFriends(userId);
+      const [friends, groupRooms] = await Promise.all([
+        this.friendService.getFriends(userId),
+        this.chatService.getUserGroupRoomIds(userId),
+      ]);
       const isCurrentlyOnline = (this.activeSocketsByUser.get(userId)?.size ?? 0) > 0;
       if (isCurrentlyOnline !== isOnline) return;
 
-      const friendRooms = friends.map((friend) => `user_${friend.id}`);
-      if (friendRooms.length > 0) {
-        this.wss.to(friendRooms).emit('presence:update', { userId, isOnline });
+      const targetRooms = [
+        ...friends.map((friend) => `user_${friend.id}`),
+        ...groupRooms,
+      ];
+      if (targetRooms.length > 0) {
+        this.wss.to(targetRooms).emit('presence:update', { userId, isOnline });
       }
     } catch (error) {
       this.logger.error(

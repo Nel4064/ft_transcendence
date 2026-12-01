@@ -8,6 +8,7 @@ import Avatar from '../Avatar/Avatar';
 import Button from '../button/Button';
 import ScreeningThumb from '../ScreeningThumb/ScreeningThumb';
 import Alert from '../Alert/Alert';
+import OnlineStatusDot from './OnlineStatusDot';
 
 type Friend = {
     id: string;
@@ -186,15 +187,7 @@ export default function ChatSidebar({
                                                     name={name}
                                                     size={56}
                                                 />
-                                                {presenceReady && (
-                                                    <span
-                                                        role="img"
-                                                        aria-label={t(isOnline ? 'chat.sidebar.online' : 'chat.sidebar.offline')}
-                                                        className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-surface ${
-                                                            isOnline ? 'bg-success' : 'bg-text-muted'
-                                                        }`}
-                                                    />
-                                                )}
+                                                {presenceReady && <OnlineStatusDot isOnline={isOnline} />}
                                             </span>
                                             <span className="min-w-0 flex-1 inline-flex items-center gap-1.5">
                                                 <span className="truncate font-medium">

@@ -125,6 +125,8 @@ export default function ChatPage() {
                         type={activeTab === 'friends' ? 'DIRECT' : 'EVENT'}
                         conversationId={activeTab === 'friends' ? friendId : screeningId}
                         socket={chatSocket}
+                        onlineUserIds={onlineUserIds}
+                        presenceReady={presenceReady}
                     />
                 </section>
             </div>

@@ -187,6 +187,15 @@ export class ChatService {
 		return rsvps.map(r => `event_${r.screeningId}`);
 	}
 
+	async getUserGroupMemberIds(userId: string): Promise<string[]> {
+		const members = await this.prisma.rsvp.findMany({
+			where: { screening: { rsvps: { some: { userId } } } },
+			select: { userId: true },
+			distinct: ['userId'],
+		});
+		return members.map((m) => m.userId);
+	}
+
 	async getUnreadById(userId: string): Promise<Record<string, number>> {
 		await this.assertUserCanChat(userId);
 
