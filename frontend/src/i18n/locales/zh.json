@@ -163,6 +163,8 @@
       "genre": "类型"
     },
     "selectGenrePlaceholder": "请选择电影类型...",
+    "selectDatePlaceholder": "请选择日期...",
+    "noShowings": "没有符合条件的场次。",
     "genres": {
       "Action": "动作",
       "Adventure": "冒险",

@@ -5,18 +5,13 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { useAuth } from '../../context/AuthContext'
 import { type Screening, getMyRsvpScreenings, rsvp, cancelRsvp } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { useDateLocale } from '../../utils/dateLocale'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import Pagination from '../../components/Pagination/Pagination'
 
 const ITEMS_PER_PAGE = 5
-
-const LOCALE_MAP: Record<string, string> = {
-    en: 'en-GB',
-    fr: 'fr-FR',
-    zh: 'zh-CN'
-}
 
 export default function ScreeningsPage() {
     const { t, i18n } = useTranslation()
@@ -26,8 +21,7 @@ export default function ScreeningsPage() {
     const [currentPage, setCurrentPage] = useState(1)
     const { apiFetch } = useAuth()
 
-    const currentLang = i18n.language?.toLowerCase().split('-')[0] || 'en'
-    const dateLocale = LOCALE_MAP[currentLang] || 'en-GB'
+    const dateLocale = useDateLocale()
 
     useEffect(() => {
         setIsLoading(true)

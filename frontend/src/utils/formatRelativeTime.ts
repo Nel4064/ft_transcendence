@@ -1,22 +1,13 @@
-const LOCALE_MAP: Record<string, string> = {
-	en: 'en-GB',
-	fr: 'fr-FR',
-	zh: 'zh-CN'
-}
+// Kept so Chat files (out of scope) still compile with their current import
+export { toDateLocale as getDateLocale } from './dateLocale'
 
-// i18next language ("fr", "zh-CN", ...) -> locale for Intl / toLocale*String ("fr-FR", ...)
-export function getDateLocale(language = 'en'): string {
-	return LOCALE_MAP[language.toLowerCase().slice(0, 2)] || 'en-GB'
-}
-
-export function formatRelativeTime(dateInput: string | Date, locale = 'en'): string {
-	const safeLocale = getDateLocale(locale)
-
+// locale = an Intl locale ("fr-FR"), e.g. from useDateLocale()
+export function formatRelativeTime(dateInput: string | Date, locale: string): string {
 	const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
 	const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000)
 	const absSeconds = Math.abs(diffSeconds)
 
-	const rtf = new Intl.RelativeTimeFormat(safeLocale, { numeric: 'auto' })
+	const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
 
 	if (absSeconds < 60) {
 		return rtf.format(diffSeconds, 'second')

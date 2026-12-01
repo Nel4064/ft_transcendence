@@ -11,17 +11,12 @@ import type { Screening } from '../../api/screenings'
 import { getScreening, rsvp, cancelRsvp, removeScreening } from '../../api/screenings'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
+import { useDateLocale } from '../../utils/dateLocale'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
 
 const posterClass = "w-64 shrink-0 self-start rounded-md shadow-card"
 const synopsisClass = "text-body text-text-muted"
 const boxClass = "p-4 bg-surface border border-border rounded-lg shadow-card"
-
-const LOCALE_MAP: Record<string, string> = {
-    en: 'en-GB',
-    fr: 'fr-FR',
-    zh: 'zh-CN'
-}
 
 // 118 -> "1h58"
 function formatRuntime(minutes: number) {
@@ -40,7 +35,7 @@ function ScreenDetailsPage() {
     const [isLoading, setIsLoading] = useState(true)
 
     const currentLang = i18n.language?.split('-')[0] || 'en'
-    const dateLocale = LOCALE_MAP[currentLang] || 'en-GB'
+    const dateLocale = useDateLocale()
 
     const pickLang = (map?: Record<string, string> | null) =>
         map?.[currentLang] || (currentLang === 'zh' ? map?.zh : undefined)
