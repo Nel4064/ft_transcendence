@@ -2,6 +2,7 @@
 FROM docker.io/library/nginx:1.30-alpine3.24 AS dev
 
 COPY nginx.dev.conf /etc/nginx/nginx.conf
+EXPOSE 443
 
 # production
 FROM docker.io/library/nginx:1.30-alpine3.24 AS prod
