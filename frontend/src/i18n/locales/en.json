@@ -302,8 +302,8 @@
     "trailer": "Trailer",
     "dateAtTime": "{{date}} at {{time}}",
     "goingCount": "{{count}} going",
-    "friendsGoing": "{{count}} friends going:",
-    "noFriendsGoing": "No friends going yet",
+    "goingCountWithFriends_one": "{{total}} going, incl. {{count}} friend",
+    "goingCountWithFriends_other": "{{total}} going, incl. {{count}} friends",
     "groupChat": {
       "title": "Group chat",
       "description": "Chat with attendees of this screening.",
