@@ -25,6 +25,7 @@ import CalendarPage from './pages/calendar/CalendarPage'
 import ChatPage from './pages/chat/ChatPage'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import StatusPage from './pages/status/StatusPage'
+import ConfirmDeletionPage from './pages/profile/ConfirmDeletionPage'
 
 
 function App() {
@@ -43,6 +44,8 @@ function App() {
 				<Route path="/privacypolicy" element={<PrivacyPolicyPage />} />
 				<Route path="/termsofservice" element={<TermsOfServicePage />} />
 				<Route path="/status" element={<StatusPage />} />
+				{/* public: opened from the deletion email, maybe logged out */}
+				<Route path="/confirm-deletion" element={<ConfirmDeletionPage />} />
 
 				<Route element={<ProtectedRoute />}>
 					<Route path="/profile" element={<ProfilePage />} />
