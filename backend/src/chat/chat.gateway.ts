@@ -1,13 +1,13 @@
-import { 
-  SubscribeMessage, 
-  WebSocketGateway, 
-  WebSocketServer, 
-  OnGatewayInit, 
-  OnGatewayConnection, 
+import {
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+  OnGatewayInit,
+  OnGatewayConnection,
   OnGatewayDisconnect,
   ConnectedSocket,
-  MessageBody, 
-  WsException 
+  MessageBody,
+  WsException
 } from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { ForbiddenException, Logger, UnauthorizedException, UsePipes, ValidationPipe, HttpException } from '@nestjs/common';
@@ -16,21 +16,20 @@ import { ChatService } from './chat.service';
 import { JoinEventRoomDto, SendMessageDto, SendGroupMessageDto } from './dto/chat.dto';
 import { FriendService } from '../friend/friend.service';
 
-@WebSocketGateway({ namespace: '/chat' , cors: { origin: true, credentials: true} })
-export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
-{
+@WebSocketGateway({ namespace: '/chat', cors: { origin: true, credentials: true } })
+export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
 
   @WebSocketServer() wss: Server;
   constructor(
     private readonly jwtService: JwtService,
     private readonly chatService: ChatService,
     private readonly friendService: FriendService,
-  ){}
+  ) {}
 
   private logger: Logger = new Logger('ChatGateway');
   private readonly activeSocketsByUser = new Map<string, Set<string>>();
 
-  afterInit(server: any){
+  afterInit(server: any) {
     this.logger.log('Initialized!');
   }
 
@@ -42,7 +41,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
   private async authenticateAndJoinUserRoom(client: Socket): Promise<void> {
     let userId: string;
-    try{
+    try {
       const token = client.handshake.auth?.token || client.handshake.headers?.authorization;
       if (typeof token !== 'string')
         throw new Error('Missing token');
@@ -52,10 +51,10 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
         throw new Error('Missing user id');
       userId = payload.sub;
     }
-    catch{
+    catch {
       this.logger.warn(`Connection rejected`);
       client.disconnect(true);
-      return ;
+      return;
     }
 
     try {
@@ -85,7 +84,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     if (!userId || client.data.connectionClosed) return;
 
     this.logger.log(`User ${userId} connected`);
-    
+
     const groupRooms = await this.chatService.getUserGroupRoomIds(userId);
     if (client.data.connectionClosed) return;
 
@@ -107,7 +106,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     }
   }
 
-  async handleDisconnect(client: Socket){
+  async handleDisconnect(client: Socket) {
     client.data.connectionClosed = true;
     const userId = client.data.userId;
     if (!userId)
@@ -186,7 +185,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      exceptionFactory: (errors)=> new WsException(errors),
+      exceptionFactory: (errors) => new WsException(errors),
     }),
   )
   @SubscribeMessage('joinEventRoom')
@@ -221,27 +220,26 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      exceptionFactory: (errors)=> new WsException(errors),
+      exceptionFactory: (errors) => new WsException(errors),
     }),
   )
-
   @SubscribeMessage('sendMessage')
   async handleNewMessage(
-    @ConnectedSocket() client: Socket, 
+    @ConnectedSocket() client: Socket,
     @MessageBody() dto: SendMessageDto,
-  ){
+  ) {
     await client.data.ready;
     const senderId = client.data.userId;
     if (!senderId)
       throw new WsException('Unauthorized');
-    try{
+    try {
       const message = await this.chatService.sendMessage(senderId, dto);
       this.wss.to(`user_${dto.receiverId}`).emit('newMessage', message);
       this.wss.to(`user_${senderId}`).emit('newMessage', message);
       return { status: 'ok', data: message };
     }
-    catch(error){
-      const errorMessage = error instanceof Error ? error.message: 'Failed to send message';
+    catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to send message';
       const statusCode = error instanceof HttpException ? error.getStatus() : 500;
       const errorResponse = error instanceof HttpException ? error.getResponse() : null;
       const errorCode = typeof errorResponse === 'object' && errorResponse !== null && 'errorCode' in errorResponse
@@ -254,37 +252,54 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
   }
 
   @UsePipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        exceptionFactory: (errors)=> new WsException(errors),
-      }),
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      exceptionFactory: (errors) => new WsException(errors),
+    }),
   )
   @SubscribeMessage('sendGroupMessage')
   async handleGroupNewMessage(
-      @ConnectedSocket() client: Socket,
-      @MessageBody() dto: SendGroupMessageDto
-  ){
-      await client.data.ready;
-      const senderId = client.data.userId;
-      if (!senderId)
-          throw new WsException('Unauthorized');
-      try{
-          const groupMessage = await this.chatService.sendGroupMessage(senderId, dto)
-          await client.join(`event_${dto.screeningId}`)
-          this.wss.to(`event_${dto.screeningId}`).emit('newGroupMessage', groupMessage)
-          return { status: 'ok', data: groupMessage };
-      } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : 'Failed to send message';
-          const statusCode = error instanceof HttpException ? error.getStatus() : 500;
-          const errorResponse = error instanceof HttpException ? error.getResponse() : null;
-          const errorCode = typeof errorResponse === 'object' && errorResponse !== null && 'errorCode' in errorResponse
-            ? (errorResponse as any).errorCode
-            : undefined;
+    @ConnectedSocket() client: Socket,
+    @MessageBody() dto: SendGroupMessageDto
+  ) {
+    await client.data.ready;
+    const senderId = client.data.userId;
+    if (!senderId)
+      throw new WsException('Unauthorized');
+    try {
+      const groupMessage = await this.chatService.sendGroupMessage(senderId, dto)
+      await client.join(`event_${dto.screeningId}`)
+      this.wss.to(`event_${dto.screeningId}`).emit('newGroupMessage', groupMessage)
+      return { status: 'ok', data: groupMessage };
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to send message';
+      const statusCode = error instanceof HttpException ? error.getStatus() : 500;
+      const errorResponse = error instanceof HttpException ? error.getResponse() : null;
+      const errorCode = typeof errorResponse === 'object' && errorResponse !== null && 'errorCode' in errorResponse
+        ? (errorResponse as any).errorCode
+        : undefined;
 
-          client.emit('chatError', { message: errorMessage, errorCode });
-          return { status: 'error', code: statusCode, errorCode, message: errorMessage };
-      }
+      client.emit('chatError', { message: errorMessage, errorCode });
+      return { status: 'error', code: statusCode, errorCode, message: errorMessage };
+    }
+  }
+
+  async joinGroupRoomForUser(userId: string, screeningId: string): Promise<void> {
+    if (!this.wss || !userId || !screeningId) return;
+    const room = `event_${screeningId}`;
+    this.wss.in(`user_${userId}`).socketsJoin(room);
+    const socketsInRoom = await this.wss.in(room).fetchSockets();
+    this.logger.log(
+      `User ${userId} synced join ${room} (current room socket count: ${socketsInRoom.length})`,
+    );
+  }
+
+  async leaveGroupRoomForUser(userId: string, screeningId: string): Promise<void> {
+    if (!this.wss || !userId || !screeningId) return;
+    const room = `event_${screeningId}`;
+    this.wss.in(`user_${userId}`).socketsLeave(room);
+    this.logger.log(`User ${userId} synced leave ${room}`);
   }
 }

@@ -11,11 +11,13 @@ import PrivacyPolicyPage from './pages/privacy-policy/PrivacyPolicyPage'
 import TermsOfServicePage from './pages/terms-of-service/TermsOfServicePage'
 import FriendsPage from './pages/friends/FriendsPage'
 import { AuthProvider } from './context/AuthContext'
+import { ChatNotificationProvider } from './context/ChatNotificationContext'
 import { DialogProvider } from './context/DialogContext'
 import ProfilePage from './pages/profile/ProfilePage'
 import EditProfilePage from './pages/profile/EditProfilePage'
 import SecurityPage from './pages/profile/SecurityPage'
 import PrivacyGDPRPage from './pages/profile/PrivacyGDPRPage'
+import ConfirmDeletionPage from './pages/profile/ConfirmDeletionPage'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import MovieDetailsPage from './pages/movie-details/MovieDetailsPage'
 import ScreenDetailsPage from './pages/screenings-details/ScreenDetailsPage'
@@ -25,8 +27,6 @@ import CalendarPage from './pages/calendar/CalendarPage'
 import ChatPage from './pages/chat/ChatPage'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import StatusPage from './pages/status/StatusPage'
-import { ChatNotificationProvider } from './context/ChatNotificationContext'
-
 
 function App() {
 	return (
@@ -45,6 +45,8 @@ function App() {
 									<Route path="/privacypolicy" element={<PrivacyPolicyPage />} />
 									<Route path="/termsofservice" element={<TermsOfServicePage />} />
 									<Route path="/status" element={<StatusPage />} />
+									{/* public: opened from the deletion email, maybe logged out */}
+									<Route path="/confirm-deletion" element={<ConfirmDeletionPage />} />
 
 									<Route element={<ProtectedRoute />}>
 										<Route path="/profile" element={<ProfilePage />} />
