@@ -16,6 +16,7 @@ interface RsvpCardProps {
     onRsvp: (id: string) => Promise<void>;
     disabled?: boolean;
     calendarEvent?: CalendarEvent;   // shown as "Add to calendar" buttons while the user is going
+    friendsGoingCount?: number;
 }
 
 export default function RsvpScreeningCard({
@@ -28,7 +29,8 @@ export default function RsvpScreeningCard({
     initialGoingCount,
     onRsvp,
     disabled,
-    calendarEvent
+    calendarEvent,
+    friendsGoingCount = 0
 }: RsvpCardProps) {
     const { t } = useTranslation();
     const [isGoing, setIsGoing] = useState(initialIsGoing);
@@ -59,6 +61,9 @@ export default function RsvpScreeningCard({
         }
     };
 
+    // only while going and the screening is still bookable (disabled = history tab)
+    const visibleCalendarEvent = isGoing && !disabled ? calendarEvent : undefined
+
     return (
         <div className="p-4 bg-surface border border-border rounded-lg shadow-card">
             <div className="flex items-center justify-between">
@@ -78,8 +83,11 @@ export default function RsvpScreeningCard({
                 </Link>
 
                 <div className="flex flex-col items-end shrink-0 pl-4 border-l border-border">
-                    <p className="text-sm text-gray-400 mb-2">
-                        {t('screeningDetails.goingCount', { count: goingCount })}
+                    <p className="text-small text-text-muted mb-2">
+                        {friendsGoingCount > 0
+                            // count drives the plural ("1 friend" / "2 friends"), total is the overall number
+                            ? t('screeningDetails.goingCountWithFriends', { total: goingCount, count: friendsGoingCount })
+                            : t('screeningDetails.goingCount', { count: goingCount })}
                     </p>
                     <button
                         onClick={handleClick}
@@ -98,8 +106,8 @@ export default function RsvpScreeningCard({
                 </div>
             </div>
             {/* outside the <Link>: a link inside a link is invalid HTML. sm:ml-20 lines it up with the text (poster w-16 + gap-4) */}
-            {isGoing && !disabled && calendarEvent && (
-                <AddToCalendar event={calendarEvent} className="mt-3 sm:ml-20" />
+            {visibleCalendarEvent && (
+                <AddToCalendar event={visibleCalendarEvent} className="mt-3 sm:ml-20" />
             )}
         </div>
     )

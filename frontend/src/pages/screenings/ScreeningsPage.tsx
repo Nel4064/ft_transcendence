@@ -149,6 +149,7 @@ export default function ScreeningsPage() {
                                     initialGoingCount={s.totalGoingCount || 0}
                                     disabled={activeTab === 'history'}
                                     onRsvp={handleRsvp}
+                                    friendsGoingCount={s.friendsGoingCount ?? s.friendsGoing?.length ?? 0}
                                     calendarEvent={activeTab === 'upcoming' && s.startsAt
                                         ? screeningCalendarEvent(
                                             s,

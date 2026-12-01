@@ -302,8 +302,8 @@
     "trailer": "Bande-annonce",
     "dateAtTime": "{{date}} à {{time}}",
     "goingCount": "{{count}} participants",
-    "friendsGoing": "{{count}} amis participent :",
-    "noFriendsGoing": "Aucun ami ne participe pour le moment",
+    "goingCountWithFriends_one": "{{total}} participants, dont {{count}} ami",
+    "goingCountWithFriends_other": "{{total}} participants, dont {{count}} amis",
     "groupChat": {
       "title": "Discussion de groupe",
       "description": "Discutez avec les participants de cette séance.",

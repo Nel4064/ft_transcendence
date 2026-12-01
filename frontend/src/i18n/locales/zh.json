@@ -299,8 +299,7 @@
     "trailer": "预告片",
     "dateAtTime": "{{date}} {{time}}",
     "goingCount": "{{count}} 人参加",
-    "friendsGoing": "{{count}} 位好友参加：",
-    "noFriendsGoing": "暂无好友参加",
+    "goingCountWithFriends_other": "{{total}} 人参加，其中 {{count}} 位好友",
     "groupChat": {
       "title": "群聊",
       "description": "与本场次的参与者聊天。",

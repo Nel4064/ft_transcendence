@@ -143,6 +143,8 @@ function ScreenDetailsPage() {
     const date = start.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })
     const time = start.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' })
     const friendsList = screening.friendsGoing || []
+    const totalGoing = screening.totalGoingCount || 0
+    const friendsGoingCount = screening.friendsGoingCount ?? friendsList.length
 
     const calendarEvent = screeningCalendarEvent(
         screening,
@@ -226,16 +228,12 @@ function ScreenDetailsPage() {
                                 className="ml-6 mb-2"
                             />
                         )}
-
-                        <p className="text-sm text-gray-400 mt-1 ml-6">
-                            {t('screeningDetails.goingCount', { count: screening.totalGoingCount || 0 })}
-                        </p>
                     </div>
                     <button
                         onClick={handleRsvpClick}
                         disabled={isPast}
-                        className={`ml-4 px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors shrink-0 
-                            ${isPast ? 'opacity-50 cursor-not-allowed ' : ''} 
+                        className={`ml-4 px-6 py-2 text-[14px] font-semibold rounded-xl transition-colors shrink-0
+                            ${isPast ? 'opacity-50 cursor-not-allowed ' : ''}
                             ${screening.isGoing
                                 ? 'bg-green-100 text-green-800 border border-transparent'
                                 : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -247,23 +245,27 @@ function ScreenDetailsPage() {
 
                 <li className="flex items-center justify-between p-4 bg-surface border border-border rounded-lg text-body text-text-muted ">
                     <div>
+                        {/* single going line for the page: total, plus how many of them are friends */}
                         <p className="text-body text-text font-medium">
-                            {friendsList.length > 0
-                                ? t('screeningDetails.friendsGoing', { count: friendsList.length })
-                                : t('screeningDetails.noFriendsGoing')}
+                            {friendsGoingCount > 0
+                                // count drives the plural ("1 friend" / "2 friends"), total is the overall number
+                                ? t('screeningDetails.goingCountWithFriends', { total: totalGoing, count: friendsGoingCount })
+                                : t('screeningDetails.goingCount', { count: totalGoing })}
                         </p>
-                        <ul className="flex flex-wrap gap-2 mt-3">
-                            {friendsList.map((friend) => (
-                                <li key={friend.id} title={friend.username}>
-                                    <AvatarLink
-                                        userId={friend.id}
-                                        name={friend.displayName || friend.username}
-                                        src={friend.avatarUrl}
-                                        size={40}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
+                        {friendsList.length > 0 && (
+                            <ul className="flex flex-wrap gap-2 mt-3">
+                                {friendsList.map((friend) => (
+                                    <li key={friend.id} title={friend.username}>
+                                        <AvatarLink
+                                            userId={friend.id}
+                                            name={friend.displayName || friend.username}
+                                            src={friend.avatarUrl}
+                                            size={40}
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </li>
 
