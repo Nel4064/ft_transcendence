@@ -57,4 +57,14 @@ export class ChatController {
 		await this.chatService.markConversationRead(userId, body.type, body.targetId);
 		return { ok: true };
 	}
+
+	// src/chat/chat.controller.ts
+	@Get('group/:screeningId/members')
+	async getGroupMembers(
+		@Request() req: any,
+		@Param('screeningId', ParseUUIDPipe) screeningId: string,
+	) {
+		const userId = req.user?.userId ?? req.user?.id ?? req.user?.sub;
+		return this.chatService.getGroupMembers(userId, screeningId);
+	}
 }

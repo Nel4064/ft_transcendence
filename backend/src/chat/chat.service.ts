@@ -299,5 +299,32 @@ export class ChatService {
 			},
 		});
 	}
+
+	// src/chat/chat.service.ts
+	async getGroupMembers(userId: string, screeningId: string) {
+		await this.assertUserCanChat(userId);
+		// 复用现有校验：确认 screening 存在且当前用户已参加（或为发起人）
+		await this.assertUserIsAttending(userId, screeningId);
+
+		const rsvps = await this.prisma.rsvp.findMany({
+			where: {
+				screeningId,
+				// 如果你们的 Rsvp 模型有 status 字段（例如 status: 'GOING'），可在此加上过滤
+			},
+			select: {
+				user: {
+					select: {
+						id: true,
+						username: true,
+						displayName: true,
+						avatarUrl: true,
+					},
+				},
+			},
+			orderBy: { createdAt: 'asc' },
+		});
+
+		return rsvps.map((r) => r.user);
+	}
 }
 
