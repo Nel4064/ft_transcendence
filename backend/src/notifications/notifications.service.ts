@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsGateway } from './notifications.gateway';
 
 type NotificationKind = 'CLUB_PICK' | 'CLUB_PICK_REMOVED' | 'FRIEND_REQUEST' | 'FRIEND_ACCEPTED' | 'FRIEND_RSVP';

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import MoviesList from '../../components/movies/MoviesList'
+import { DAYS_AHEAD } from '../../components/movies/feed'
 import Button from '../../components/button/Button'
 import Input from '../../components/Input/Input'
 import Heading from '../../components/Heading/Heading'
 import Select from '../../components/Select/Select'
 import { useSearchParams } from 'react-router-dom'
+import { nextDays, toDayKey, useDateLocale } from '../../utils/dateLocale'
 
 const boxClass = "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full max-w-[1000px] mx-auto mb-10 sm:mb-16 lg:mb-24 p-4 sm:p-6 lg:p-8 bg-surface border border-border rounded-lg shadow-card"
 
@@ -30,16 +32,32 @@ const GENRE_OPTIONS = [
 	'Western',
 ] as const
 
+function capitalize(text: string, locale: string) {
+	return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
+}
+
+// index 0 -> "Today · Tue 1 Dec", 1 -> "Tomorrow · Wed 2 Dec", then "Thu 3 Dec"
+function dayLabel(day: Date, index: number, locale: string) {
+	const date = day.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })
+	if (index > 1) return capitalize(date, locale)
+	const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(index, 'day')
+	return `${capitalize(relative, locale)} · ${date}`
+}
+
 function SelectMoviesPage() {
 	const { t } = useTranslation()
+	const dateLocale = useDateLocale()
 	const [searchParams, setSearchParams] = useSearchParams()
 
-	// 从 URL 读取已生效的搜索词和筛选类型（返回页面时自动恢复）
+	// Read the applied search term and filter from the URL (restored when coming back to the page)
 	const appliedTerm = searchParams.get('q') ?? ''
 	const appliedFilter = searchParams.get('filter') ?? 'title'
 
 	const [searchTerm, setSearchTerm] = useState(appliedTerm)
 	const [filter, setFilter] = useState(appliedFilter)
+
+	// Only the days the feed actually covers (MoviesList loads DAYS_AHEAD days)
+	const dayOptions = nextDays(DAYS_AHEAD)
 
 	function handleFilterChange(nextFilter: string) {
 		setFilter(nextFilter)
@@ -59,7 +77,7 @@ function SelectMoviesPage() {
 			} else {
 				next.delete('filter')
 			}
-			next.delete('page') // 重新搜索时重置回第 1 页
+			next.delete('page') // a new search goes back to page 1
 			return next
 		})
 	}
@@ -71,7 +89,7 @@ function SelectMoviesPage() {
 			</Heading>
 
 			<section className={boxClass}>
-				{filter === 'genre' ? (
+				{filter === 'genre' && (
 					<Select
 						id="search"
 						size="xl"
@@ -86,11 +104,30 @@ function SelectMoviesPage() {
 							</option>
 						))}
 					</Select>
-				) : (
+				)}
+
+				{filter === 'date' && (
+					<Select
+						id="search"
+						size="xl"
+						value={searchTerm}
+						onChange={(e) => setSearchTerm(e.target.value)}
+						className="w-full sm:flex-1 cursor-pointer"
+					>
+						<option value="">{t('selectMovies.selectDatePlaceholder')}</option>
+						{dayOptions.map((day, index) => (
+							<option key={toDayKey(day)} value={toDayKey(day)}>
+								{dayLabel(day, index, dateLocale)}
+							</option>
+						))}
+					</Select>
+				)}
+
+				{filter !== 'genre' && filter !== 'date' && (
 					<Input
 						id="search"
 						size="xl"
-						type={filter === 'date' ? 'date' : 'text'}
+						type="text"
 						value={searchTerm}
 						placeholder={t('selectMovies.searchPlaceholder')}
 						onChange={(e) => setSearchTerm(e.target.value)}

@@ -176,6 +176,8 @@
       "genre": "Genre"
     },
     "selectGenrePlaceholder": "Choisir un genre...",
+    "selectDatePlaceholder": "Choisir un jour...",
+    "noShowings": "Aucune séance ne correspond à votre recherche.",
     "genres": {
       "Action": "Action",
       "Adventure": "Aventure",
