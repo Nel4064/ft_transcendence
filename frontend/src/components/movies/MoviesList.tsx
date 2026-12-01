@@ -7,9 +7,9 @@ import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { apiFetch } from '../../context/AuthContext'
 import Pagination from '../Pagination/Pagination'
-
-const FEED_URL = 'https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines'
-const DAYS_AHEAD = 7
+import EmptyState from '../EmptyState/EmptyState'
+import { FEED_URL, DAYS_AHEAD } from './feed'
+import { toDayKey } from '../../utils/dateLocale'
 
 type FeedRow = {
 	showid: string
@@ -48,17 +48,11 @@ function normalizeGenres(raw: unknown): string[] {
 	return []
 }
 
-function toLocalDay(iso: string) {
-	const d = new Date(iso)
-	const mm = String(d.getMonth() + 1).padStart(2, '0')
-	const dd = String(d.getDate()).padStart(2, '0')
-	return `${d.getFullYear()}-${mm}-${dd}`
-}
-
 function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListProps) {
-	const { i18n } = useTranslation()
+	const { t, i18n } = useTranslation()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [rows, setRows] = useState<FeedRow[]>([])
+	const [loaded, setLoaded] = useState(false)
 	const [translations, setTranslations] = useState<Record<string, Record<string, string>>>({})
 	const [genresMap, setGenresMap] = useState<Record<string, string[]>>({})
 
@@ -91,6 +85,7 @@ function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListPr
 			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
 			.then((data) => setRows((data.results ?? []).filter((r: FeedRow) => r.filmtitle && r.showstart)))
 			.catch((err) => console.error('Failed to load feed:', err))
+			.finally(() => setLoaded(true))
 	}, [])
 
 	const term = searchTerm.trim().toLowerCase()
@@ -105,7 +100,7 @@ function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListPr
 			)
 		}
 		if (filter === 'cinema') return (r.cinenom ?? '').toLowerCase().includes(term)
-		if (filter === 'date') return toLocalDay(r.showstart) === term
+		if (filter === 'date') return toDayKey(r.showstart) === term
 		if (filter === 'genre') {
 			const movieGenres = genresMap[r.filmtitle] ?? genreCache.get(r.filmtitle) ?? []
 			return movieGenres.includes(term)
@@ -178,6 +173,11 @@ function MoviesList({ searchTerm = '', filter = 'title', perPage }: MoviesListPr
 
 	return (
 		<>
+			{loaded && visible.length === 0 && (
+				<div className="col-span-full">
+					<EmptyState message={t('selectMovies.noShowings')} />
+				</div>
+			)}
 			{visible.map((r) => {
 				const map = translations[r.filmtitle] ?? titleCache.get(r.filmtitle)
 				const displayTitle = getLocalizedValue(map, i18n.language, r.filmtitle)

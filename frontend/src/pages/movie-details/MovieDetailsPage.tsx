@@ -4,20 +4,14 @@ import { useTranslation } from 'react-i18next'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { useDateLocale } from '../../utils/dateLocale'
+import { FEED_URL } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
 import Icon from '../../components/Icon/Icon'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
-
-const FEED_URL = 'https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines'
-
-const LOCALE_MAP: Record<string, string> = {
-	en: 'en-GB',
-	fr: 'fr-FR',
-	zh: 'zh-CN'
-}
 
 type Screening = {
 	showid: string
@@ -52,8 +46,7 @@ function MovieDetailsPage() {
 	const [created, setCreated] = useState<Set<string>>(new Set())
 	const [translations, setTranslations] = useState<MovieTranslations | null>(null)
 
-	const currentLang = i18n.language?.toLowerCase().split('-')[0] || 'en'
-	const dateLocale = LOCALE_MAP[currentLang] || 'en-GB'
+	const dateLocale = useDateLocale()
 
 	function handleBack() {
 		if (window.history.state?.idx > 0) {
