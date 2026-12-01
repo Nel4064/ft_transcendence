@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 
 @Injectable()
-export class PrismaService extends PrismaClient {
+export class PrismaService extends PrismaClient implements OnModuleInit {
   constructor() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
@@ -12,7 +12,11 @@ export class PrismaService extends PrismaClient {
 
     super({
       adapter: new PrismaPg({ connectionString }),
-      log: ['query', 'info', 'warn', 'error'],
+      log: ['warn', 'error'],
     });
+  }
+
+  async onModuleInit() {
+    await this.$connect();
   }
 }
