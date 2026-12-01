@@ -9,6 +9,8 @@
 	--color-admin: var(--ds-admin);
 	--color-admin-hover: var(--ds-admin-hover);
 	--color-success: var(--ds-success);
+	--color-success-light: var(--ds-success-light);
+	--color-success-dark: var(--ds-success-dark);
 	--color-text-admin-muted: var(--ds-text-admin-muted);
 
 	--color-text: var(--ds-text);

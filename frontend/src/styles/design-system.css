@@ -8,6 +8,8 @@
 	--ds-admin: #369153;
 	--ds-admin-hover: #217a2e;
 	--ds-success: #369153;
+	--ds-success-light: #dcfce7;   /* fond d'un état actif « réussi » (bouton Going ✓) */
+	--ds-success-dark: #166534;    /* texte sur --ds-success-light */
 
 
 	--ds-text: #111;
