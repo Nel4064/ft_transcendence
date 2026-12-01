@@ -3,10 +3,10 @@ import type { NotificationItem } from '../api/notifications'
 import { formatDateTime } from './formatDateTime'
 
 // Turns the type + payload sent by the backend into the sentence shown on the card
-export function describeNotification(n: NotificationItem) {
+export function describeNotification(n: NotificationItem, locale: string) {
 	const actorName = n.actor?.displayName ?? 'CineClub'
 	const { filmTitle, startsAt } = n.payload
-	const date = startsAt ? formatDateTime(startsAt) : ''
+	const date = startsAt ? formatDateTime(startsAt, locale) : ''
 
 	switch (n.type) {
 		case 'CLUB_PICK':

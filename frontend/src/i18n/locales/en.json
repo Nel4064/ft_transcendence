@@ -163,6 +163,8 @@
       "genre": "Genre"
     },
     "selectGenrePlaceholder": "Select a genre...",
+    "selectDatePlaceholder": "Select a day...",
+    "noShowings": "No showings match your search.",
     "genres": {
       "Action": "Action",
       "Adventure": "Adventure",
