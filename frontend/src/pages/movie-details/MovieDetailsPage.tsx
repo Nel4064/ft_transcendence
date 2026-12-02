@@ -7,11 +7,13 @@ import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
 import { FEED_URL } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
+import { useDialog } from '../../context/DialogContext'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
 import Icon from '../../components/Icon/Icon'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
+import Trailer from '../../components/Trailer/Trailer'
 
 type Screening = {
 	showid: string
@@ -41,6 +43,7 @@ const boxClass = "p-4 bg-surface border border-border rounded-lg shadow-card"
 function MovieDetailsPage() {
 	const { t, i18n } = useTranslation()
 	const navigate = useNavigate()
+	const { alert } = useDialog()
 	const { title = '' } = useParams()
 	const [screenings, setScreenings] = useState<Screening[]>([])
 	const [created, setCreated] = useState<Set<string>>(new Set())
@@ -79,7 +82,7 @@ function MovieDetailsPage() {
 				setCreated((prev) => new Set(prev).add(key))
 			}
 		} catch (err) {
-			alert(t('movieDetails.errors.updateFailed', { message: (err as Error).message }))
+			alert(t('movieDetails.errors.updateFailed', { message: (err as Error).message }), { tone: 'error' })
 		}
 	}
 
@@ -185,12 +188,7 @@ function MovieDetailsPage() {
 
 					<p className={synopsisClass}>{displaySynopsis ?? t('movieDetails.noSynopsis')}</p>
 					{trailer && (
-						<section className="mt-6">
-							<Heading level="section" className="mb-4">{t('movieDetails.trailer')}</Heading>
-							<div className={boxClass}>
-								<video src={trailer} controls className="w-full rounded-md" />
-							</div>
-						</section>
+						<Trailer key={trailer} url={trailer} title={t('movieDetails.trailer')} boxClass={boxClass} />
 					)}
 				</div>
 			</section>

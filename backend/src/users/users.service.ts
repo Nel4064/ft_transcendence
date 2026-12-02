@@ -156,18 +156,6 @@ export class UsersService {
       select: { avatarUrl: true },
     });
 
-    if (currentUser?.avatarUrl) {
-      const oldFilePath = path.join(process.cwd(), currentUser.avatarUrl);
-      if (fs.existsSync(oldFilePath)) {
-        try {
-          fs.unlinkSync(oldFilePath);
-        } catch (err) {
-          console.error('Failed to delete old avatar file:', err);
-        }
-      }
-    }
-
-    // Update the new avatar URL in the database
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: { avatarUrl: newAvatarUrl },
@@ -185,6 +173,11 @@ export class UsersService {
         updatedAt: true,
       },
     });
+
+    if (currentUser?.avatarUrl && currentUser.avatarUrl !== newAvatarUrl) {
+      this.deleteUploadedFile(currentUser.avatarUrl);
+    }
+
     return { message: 'Avatar updated successfully', user: updated };
   }
 
@@ -263,7 +256,7 @@ export class UsersService {
         where: {
           actorId: userId,
           type: {
-            in: [NotificationType.FRIEND_REQUEST, NotificationType.FRIEND_ACCEPTED, NotificationType.FRIEND_RSVP],
+            in: [NotificationType.FRIEND_REQUEST, NotificationType.FRIEND_ACCEPTED, NotificationType.FRIEND_RSVP, NotificationType.FRIEND_RSVP_CANCELLED],
           },
         },
       }),

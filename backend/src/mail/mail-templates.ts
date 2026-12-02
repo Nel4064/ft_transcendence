@@ -97,3 +97,33 @@ export function accountDeletedMail(language: Language, name: string, date: strin
   };
   return mails[language];
 }
+
+export function memberRemovedMail(language: Language, name: string, date: string): MailContent {
+  const mails: Record<Language, MailContent> = {
+    EN: {
+      subject: 'Your CineClub account was removed',
+      text:
+        `Hello ${name},\n\n` +
+        `Your CineClub account was removed by the club's administrators on ${date} (UTC).\n\n` +
+        `All data linked to your account has been deleted. We no longer hold any data about you.\n\n` +
+        `— CineClub`,
+    },
+    FR: {
+      subject: 'Votre compte CineClub a été supprimé',
+      text:
+        `Bonjour ${name},\n\n` +
+        `Votre compte CineClub a été supprimé par les administrateurs du club le ${date} (UTC).\n\n` +
+        `Toutes les données liées à votre compte ont été effacées. Nous ne détenons plus aucune donnée vous concernant.\n\n` +
+        `— CineClub`,
+    },
+    ZH: {
+      subject: '您的 CineClub 账户已被移除',
+      text:
+        `${name}，您好：\n\n` +
+        `您的 CineClub 账户已于 ${date}（UTC）被俱乐部管理员移除。\n\n` +
+        `与您账户相关的所有数据均已删除。我们不再保存任何与您有关的数据。\n\n` +
+        `— CineClub`,
+    },
+  };
+  return mails[language];
+}

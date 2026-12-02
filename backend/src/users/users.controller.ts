@@ -19,18 +19,14 @@ import {
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UpdateProfileDto, ChangePasswordDto } from '../auth/dto/auth.dto';
 import { MulterErrorFilter } from './multer-error.filter';
-import { Roles } from '../auth/roles.decorator';
-import { RolesGuard } from '../auth/roles.guard';
-import { Role } from '@generated/prisma/client';
 import { MailService } from '../mail/mail.service';
 import { exportMail, deletionRequestMail, accountDeletedMail } from '../mail/mail-templates';
 import { ConfirmDeletionDto } from './dto/users.dto';
+import { avatarUploadOptions, hasValidAvatarSignature, removeUploadedFileSafely } from './avatar-upload.config';
 
 @Controller('users')
 export class UsersController {
@@ -138,39 +134,26 @@ export class UsersController {
     return { message: 'Account deleted' };
   }
 
+
   @UseGuards(JwtAuthGuard)
   @Post('me/avatar')
   @UseFilters(new MulterErrorFilter())
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, cb) => {
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, uniqueSuffix + extname(file.originalname));
-        },
-      }),
-      fileFilter: (req, file, cb) => {
-        const allowedExtensions = /\.(jpg|jpeg|png|webp)$/i;
-        if (!file.originalname.match(allowedExtensions)) {
-          return cb(
-            new BadRequestException('Only jpg, jpeg, png, and webp image formats are allowed!'),
-            false,
-          );
-        }
-        cb(null, true);
-      },
-      limits: {
-        fileSize: 2 * 1024 * 1024,
-      },
-    }),
-  )
-
-  async uploadAvatar(@Req() req: AuthenticatedRequest, @UploadedFile() file: Express.Multer.File) {
+  @UseInterceptors(FileInterceptor('file', avatarUploadOptions))
+  async uploadAvatar(
+    @Req() req: AuthenticatedRequest,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
     if (!file) {
-      throw new Error('No file uploaded');
+      throw new BadRequestException('No file uploaded');
     }
-    const avatarUrl = `/uploads/${file.filename}`;
+
+    const isValid = await hasValidAvatarSignature(file);
+    if (!isValid) {
+      await removeUploadedFileSafely(file.path);
+      throw new BadRequestException('Invalid image file content');
+    }
+
+    const avatarUrl = `/uploads/avatars/${file.filename}`;
     return this.usersService.updateAvatar(req.user.userId, avatarUrl);
   }
 

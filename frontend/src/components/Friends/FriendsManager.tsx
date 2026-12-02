@@ -3,10 +3,14 @@ import Input from '../Input/Input';
 import EmptyState from '../EmptyState/EmptyState';
 import Loader from '../Loader/Loader';
 import FriendsCard from './FriendsCard';
+import Tabs from '../Tabs/Tabs';
+import CountBadge from '../CountBadge/CountBadge';
+import Message from '../Message/Message';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useDialog } from '../../context/DialogContext';
 import { acquireNotificationsSocket, releaseNotificationsSocket } from '../../utils/notificationsSocket';
 import {
     getFriends,
@@ -36,6 +40,7 @@ interface FriendRequest {
 export default function FriendsManager() {
     const { t } = useTranslation();
     const { apiFetch, user } = useAuth();
+    const { confirm } = useDialog();
     const navigate = useNavigate();
 
     const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'search'>(() => {
@@ -48,7 +53,8 @@ export default function FriendsManager() {
     const [searchKeyword, setSearchKeyword] = useState('');
     const [searchResults, setSearchResults] = useState<User[]>([]);
 
-    const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+    const [message, setMessage] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null);
+    const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const [loading, setLoading] = useState(true);
     const [friendsError, setFriendsError] = useState<string | null>(null);
@@ -86,8 +92,10 @@ export default function FriendsManager() {
     }, [apiFetch]);
 
     const showNotification = (text: string, type: 'success' | 'error') => {
-        setMessage({ text, type });
-        setTimeout(() => setMessage(null), 3000);
+        // a new message cancels the previous timer, so it isn't hidden too early
+        if (messageTimer.current) clearTimeout(messageTimer.current);
+        setMessage({ text, tone: type === 'success' ? 'success' : 'danger' });
+        messageTimer.current = setTimeout(() => setMessage(null), 3000);
     };
 
     const latestHandlersRef = useRef({
@@ -182,7 +190,11 @@ export default function FriendsManager() {
     };
 
     const handleRemoveFriend = async (friendId: string, friendName: string) => {
-        if (!confirm(t('friends.confirmRemove', { name: friendName }))) return;
+        const confirmed = await confirm(
+            t('friends.confirmRemove', { name: friendName }),
+            { danger: true, confirmLabel: t('friends.actions.remove') },
+        );
+        if (!confirmed) return;
         try {
             await removeFriend(apiFetch, friendId);
             showNotification(t('friends.notifications.friendRemoved'), 'success');
@@ -195,40 +207,21 @@ export default function FriendsManager() {
     return (
         <div className="text-text">
             {message && (
-                <div className={`mb-4 p-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-success' : 'bg-danger'}`}>
-                    {message.text}
+                <div className="mb-4">
+                    <Message tone={message.tone}>{message.text}</Message>
                 </div>
             )}
 
-            {/* Navigation Tabs */}
-            <div className="flex border-b border-border mb-6">
-                <button
-                    onClick={() => setActiveTab('friends')}
-                    className={`pb-3 px-4 font-medium transition-colors border-b-2 ${activeTab === 'friends' ? 'border-brand text-brand' : 'border-transparent text-text-muted hover:text-text'
-                        }`}
-                >
-                    {t('friends.tabs.myFriends')} ({friends.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab('requests')}
-                    className={`pb-3 px-4 font-medium transition-colors border-b-2 relative ${activeTab === 'requests' ? 'border-brand text-brand' : 'border-transparent text-text-muted hover:text-text'
-                        }`}
-                >
-                    {t('friends.tabs.requests')}
-                    {pendingRequests.length > 0 && (
-                        <span className="ml-2 bg-danger text-xs px-2 py-0.5 rounded-full">
-                            {pendingRequests.length}
-                        </span>
-                    )}
-                </button>
-                <button
-                    onClick={() => setActiveTab('search')}
-                    className={`pb-3 px-4 font-medium transition-colors border-b-2 ${activeTab === 'search' ? 'border-brand text-brand' : 'border-transparent text-text-muted hover:text-text'
-                        }`}
-                >
-                    {t('friends.tabs.addFriends')}
-                </button>
-            </div>
+            <Tabs
+                className="mb-6"
+                value={activeTab}
+                onChange={setActiveTab}
+                tabs={[
+                    { id: 'friends', label: `${t('friends.tabs.myFriends')} (${friends.length})` },
+                    { id: 'requests', label: t('friends.tabs.requests'), badge: <CountBadge count={pendingRequests.length} /> },
+                    { id: 'search', label: t('friends.tabs.addFriends') },
+                ]}
+            />
 
             {/* Tab 1: Friends List */}
             {activeTab === 'friends' && (
@@ -288,6 +281,7 @@ export default function FriendsManager() {
                         <Input
                             size="md"
                             type="text"
+                            autoComplete="off"
                             value={searchKeyword}
                             onChange={(e) => {
                                 const val = e.target.value;

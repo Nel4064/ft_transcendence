@@ -302,8 +302,8 @@
     "trailer": "Trailer",
     "dateAtTime": "{{date}} at {{time}}",
     "goingCount": "{{count}} going",
-    "friendsGoing": "{{count}} friends going:",
-    "noFriendsGoing": "No friends going yet",
+    "goingCountWithFriends_one": "{{total}} going, incl. {{count}} friend",
+    "goingCountWithFriends_other": "{{total}} going, incl. {{count}} friends",
     "groupChat": {
       "title": "Group chat",
       "description": "Chat with attendees of this screening.",
@@ -405,7 +405,7 @@
     "empty": "No users found matching your criteria.",
     "confirm": {
       "makeAdmin": "Are you sure you want to promote this user to Admin?",
-      "remove": "Are you sure you want to permanently remove this user from the club?",
+      "remove": "Are you sure you want to permanently remove this user? Their account and all their data will be deleted.",
       "ban": "Are you sure you want to ban this user?",
       "unban": "Are you sure you want to unban this user?",
       "resign": "Are you sure you want to remove your own Admin rights? You will lose access to this dashboard."
@@ -428,6 +428,7 @@
       "friendRequest": "<b>{{actor}}</b> sent you a friend request",
       "friendAccepted": "<b>{{actor}}</b> accepted your friend request",
       "friendRsvp": "<b>{{actor}}</b> is going to <b>{{film}}</b> ({{date}})",
+      "friendRsvpCancelled": "<b>{{actor}}</b> is no longer going to <b>{{film}}</b> ({{date}})",
       "unknown": "New unknown notification"
     }
   },
