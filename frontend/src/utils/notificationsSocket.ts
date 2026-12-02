@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client';
+import { getToken } from '../context/AuthContext';
 
 // One /notifications socket shared by Navbar, FriendsManager and NotificationsList.
 // Components call acquire on mount and release on unmount; the socket closes when nobody uses it.
@@ -7,7 +8,7 @@ let refCount = 0;
 
 // Same keys as apiFetch in AuthContext
 function getAuthToken(): string | null {
-  return localStorage.getItem('token') || localStorage.getItem('jwt_token');
+  return getToken();
 }
 
 export function acquireNotificationsSocket(): Socket {
