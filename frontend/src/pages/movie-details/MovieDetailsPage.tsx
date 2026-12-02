@@ -5,7 +5,7 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
-import { FEED_URL } from '../../components/movies/feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
 import { getScreenings, pickScreening, removeScreening, translateMovie } from '../../api/screenings'
 import { useDialog } from '../../context/DialogContext'
@@ -91,15 +91,19 @@ function MovieDetailsPage() {
 
 	useEffect(() => {
 		const now = new Date()
-		const end = new Date(now.getTime() + 7 * 24 * 3600 * 1000)
-		const url = `${FEED_URL}?size=500&sort=showstart&cinecp_starts=75` +
+		const end = new Date(now.getTime() + DAYS_AHEAD * 24 * 3600 * 1000)
+		const url = `${FEED_URL}?size=${FEED_SIZE}&sort=showstart&cinecp_starts=${FEED_POSTCODE}` +
 			`&showstart_gte=${now.toISOString()}&showstart_lte=${end.toISOString()}`
 
 		fetch(url)
-			.then((r) => r.json())
+			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
 			.then((data) => setScreenings((data.results ?? []).filter(
 				(s: Screening) => normalizeTitle(s.filmtitle ?? '') === normalizeTitle(title)
 			)))
+			.catch((err) => {
+				console.error('Failed to load feed:', err)
+				setScreenings([])
+			})
 	}, [title])
 
 	// 拿到电影信息后，向后端请求 TMDB 多语言翻译

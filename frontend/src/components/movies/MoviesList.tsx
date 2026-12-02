@@ -9,7 +9,7 @@ import { apiFetch } from '../../context/AuthContext'
 import { translateMovie } from '../../api/screenings'
 import Pagination from '../Pagination/Pagination'
 import EmptyState from '../EmptyState/EmptyState'
-import { FEED_URL, DAYS_AHEAD } from './feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE } from './feed'
 import { toDayKey } from '../../utils/dateLocale'
 
 type FeedRow = {
@@ -76,12 +76,12 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 		const now = new Date()
 		const end = new Date(now.getTime() + DAYS_AHEAD * 24 * 3600 * 1000)
 		const url =
-			`${FEED_URL}?size=500` +
+			`${FEED_URL}?size=${FEED_SIZE}` +
 			`&select=showid,cineid,filmtitle,showstart,cinenom,cineville,filmposter` +
 			`&sort=showstart` +
 			`&showstart_gte=${encodeURIComponent(now.toISOString())}` +
 			`&showstart_lte=${encodeURIComponent(end.toISOString())}` +
-			`&cinecp_starts=75`
+			`&cinecp_starts=${FEED_POSTCODE}`
 
 		fetch(url)
 			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
