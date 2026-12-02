@@ -119,7 +119,7 @@ function MovieDetailsPage() {
 		if (!first?.filmtitle) return
 
 		const rawSynopsis = first.filmstoryline && first.filmstoryline !== 'null' ? first.filmstoryline : ''
-		translateMovie(apiFetch, first.filmtitle, rawSynopsis)
+		translateMovie(apiFetch, normalizeTitle(first.filmtitle), rawSynopsis)
 			.then((data: MovieTranslations) => setTranslations(data))
 			.catch(() => setTranslations(null))
 	}, [screenings])
