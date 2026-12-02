@@ -33,11 +33,11 @@ backup() {
 echo "backup: every ${BACKUP_INTERVAL}s, keeping ${BACKUP_KEEP} days of automatic dumps"
 
 while true; do
-	recent="$(find "$BACKUP_DIR" -name 'auto_*.dump' -mmin -"$((BACKUP_INTERVAL / 60))" 2>/dev/null | head -n 1)"
+	recent="$(find "$BACKUP_DIR" -maxdepth 1 -name 'auto_*.dump' -mmin -"$((BACKUP_INTERVAL / 60))" 2>/dev/null | head -n 1)"
 	if [ -n "$recent" ]; then
 		echo "backup: skipped, recent automatic dump: $recent"
 	elif backup; then
-		find "$BACKUP_DIR" -name 'auto_*.dump' -mtime +"$BACKUP_KEEP" -delete
+		recent="$(find "$BACKUP_DIR" -maxdepth 1 -name 'auto_*.dump' -mmin -"$((BACKUP_INTERVAL / 60))" 2>/dev/null | head -n 1)"
 	fi
 
 	sleep "$BACKUP_INTERVAL" &

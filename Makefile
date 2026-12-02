@@ -165,6 +165,7 @@ prod-logs:
 # make prod-admin NAME=<username>: give the admin role to an account already registered on the site
 prod-admin:
 	@test -n "$(NAME)" || { echo "usage: make prod-admin NAME=<username>"; exit 1; }
+	@echo "$(NAME)" | grep -qE '^[A-Za-z0-9_.-]+$$' || { echo "invalid username: letters, digits, _ . - only"; exit 1; }
 	@podman exec production-db psql -U $(PROD_DB_SUPERUSER) -d $(PROD_DB_NAME) \
 		-c "UPDATE users SET role = 'ADMIN' WHERE username = '$(NAME)';"
 
