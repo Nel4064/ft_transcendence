@@ -1,24 +1,33 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
+    Logger,
     Param,
     Patch,
     Post,
-    // Delete, // GDPR-TODO: only used by the disabled remove route
     Req,
     UseGuards,
 } from '@nestjs/common';
 
+import type { AuthenticatedRequest } from '../auth/authenticated-request';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { Role } from '@generated/prisma/client';
 import { AdminService } from './admin.service';
+import { MailService } from '../mail/mail.service';
+import { memberRemovedMail } from '../mail/mail-templates';
 
 @Controller('admin')
 export class AdminController {
-    constructor(private readonly adminService: AdminService) { }
+    private readonly logger = new Logger(AdminController.name);
+
+    constructor(
+        private readonly adminService: AdminService,
+        private readonly mailService: MailService,
+    ) { }
 
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN) // 只有 Admin 才能访问
@@ -38,18 +47,33 @@ export class AdminController {
         return this.adminService.updateUserRole(req.user.id, targetUserId, role);
     }
 
-    // GDPR-TODO: disabled until the GDPR implementation (ban / remove member)
-    /*
     @Delete(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async removeMember(
         @Param('id') targetUserId: string,
-        @Req() req: any,
+        @Req() req: AuthenticatedRequest,
     ) {
-        return this.adminService.removeMember(req.user.id, targetUserId);
+        const adminId = req.user.userId;
+        const removed = await this.adminService.removeMember(adminId, targetUserId);
+        // Audit trail: ids only, never the address
+        this.logger.log(`Account ${targetUserId} removed by admin ${adminId}`);
+
+        // The account is gone whatever happens next: a mail failure is logged, never returned
+        try {
+            const { subject, text } = memberRemovedMail(removed.language, removed.displayName, removed.deletedAt);
+            const sent = await this.mailService.send(removed.email, subject, text);
+            if (!sent) {
+                this.logger.warn(`Removal email skipped for user ${targetUserId} (SMTP not configured)`);
+            }
+        } catch (err) {
+            const { code, responseCode } = err as { code?: string; responseCode?: number };
+            this.logger.error(`Removal email to user ${targetUserId} failed (code=${code ?? 'unknown'}, smtp=${responseCode ?? '-'})`);
+        }
+
+        // Never return `removed`: it holds the user's email
+        return { message: 'Member removed', id: targetUserId };
     }
-    */
 
     @Post(':id/resign')
     @UseGuards(JwtAuthGuard, RolesGuard)
@@ -62,7 +86,7 @@ export class AdminController {
         return this.adminService.resignAdmin(currentAdminId, targetUserId);
     }
 
-    // GDPR-TODO: disabled until the GDPR implementation (ban / remove member)
+    // TODO: disabled until implementation decision
     /*
     @Post(':id/ban')
     @UseGuards(JwtAuthGuard, RolesGuard)

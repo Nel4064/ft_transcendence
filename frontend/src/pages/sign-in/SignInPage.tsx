@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent, type ChangeEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../context/AuthContext'
+import { saveToken, useAuth } from '../../context/AuthContext'
 import Button from '../../components/button/Button'
 import Input from '../../components/Input/Input'
 import Message from '../../components/Message/Message'
@@ -51,8 +51,7 @@ function SignInPage() {
     })
 
     if (token) {
-      localStorage.setItem('token', token)
-      localStorage.setItem('jwt_token', token)
+      saveToken(token)
       navigate('/', { replace: true })
       return
     }

@@ -40,7 +40,8 @@ enum NotificationType {
   CLUB_PICK          // organizer who picks      → members
   CLUB_PICK_REMOVED  // organizer who unpicks    → members, those who RSVPed
   FRIEND_RSVP        // friend who RSVPs         → their friends
-  ROLE_CHANGED       // admin who changes role   → user whose role changed
+  FRIEND_RSVP_CANCELLED // friend who cancels RSVP → their friends
+//  ROLE_CHANGED       // admin who changes role   → user whose role changed
 //  EVENT_CANCELLED    // if event is cancelled (outside CineClub user's scope)    → everyone who RSVPed
 }
 

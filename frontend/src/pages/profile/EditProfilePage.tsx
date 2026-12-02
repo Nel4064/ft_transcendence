@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../context/AuthContext'
+import { getToken, useAuth } from '../../context/AuthContext'
 import Avatar from '../../components/Avatar/Avatar'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
@@ -87,7 +87,7 @@ function EditProfilePage() {
       const formData = new FormData()
       formData.append('file', file)
 
-      const token = localStorage.getItem('token') || localStorage.getItem('jwt_token')
+      const token = getToken()
       const res = await fetch('/api/users/me/avatar', {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},

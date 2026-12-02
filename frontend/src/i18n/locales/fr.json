@@ -405,7 +405,7 @@
     "empty": "Aucun utilisateur ne correspond à vos critères.",
     "confirm": {
       "makeAdmin": "Voulez-vous vraiment promouvoir cet utilisateur en tant qu'Admin ?",
-      "remove": "Voulez-vous vraiment supprimer définitivement cet utilisateur du club ?",
+      "remove": "Voulez-vous vraiment supprimer définitivement cet utilisateur ? Son compte et toutes ses données seront effacés.",
       "ban": "Voulez-vous vraiment bannir cet utilisateur ?",
       "unban": "Voulez-vous vraiment débannir cet utilisateur ?",
       "resign": "Voulez-vous vraiment retirer vos droits d'Admin ? Vous perdrez l'accès à ce tableau de bord."
@@ -428,6 +428,7 @@
       "friendRequest": "<b>{{actor}}</b> vous a envoyé une demande d'ami",
       "friendAccepted": "<b>{{actor}}</b> a accepté votre demande d'ami",
       "friendRsvp": "<b>{{actor}}</b> participe à <b>{{film}}</b> ({{date}})",
+      "friendRsvpCancelled": "<b>{{actor}}</b> ne participe plus à <b>{{film}}</b> ({{date}})",
       "unknown": "Nouvelle notification inconnue"
     }
   },
