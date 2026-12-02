@@ -34,6 +34,7 @@
 	--text-display: var(--ds-text-display);
 	--text-display--line-height: 1;
 	--text-logo: var(--ds-text-logo);
+	--text-logo-sm: var(--ds-text-logo-sm);
 	--text-title: var(--ds-text-title);
 	--text-title--line-height: 1.11;
 	--text-section: var(--ds-text-section);

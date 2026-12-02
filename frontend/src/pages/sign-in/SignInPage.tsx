@@ -170,7 +170,7 @@ function SignInPage() {
   return (
     <main>
       <form
-        className="flex flex-col gap-2 max-w-[320px] mx-auto my-[320px]"
+        className="flex flex-col gap-2 max-w-[320px] mx-auto my-10 sm:my-[320px]"
         onSubmit={requires2FA ? handleVerify2FA : handleSubmit}
       >
         <Heading className="text-center">

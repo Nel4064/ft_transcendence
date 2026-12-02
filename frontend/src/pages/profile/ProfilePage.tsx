@@ -23,7 +23,7 @@ function ProfilePage() {
 	if (!user) return null
 
 	return (
-		<main>
+		<main className="px-4">
 			<div className="flex flex-col gap-6 max-w-[600px] mx-auto my-[60px]">
 				<ProfileSummary profile={user}>
 					<div className="flex flex-col gap-3">

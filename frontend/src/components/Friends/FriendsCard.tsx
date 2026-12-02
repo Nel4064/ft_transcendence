@@ -7,8 +7,7 @@ type FriendsCardProps = {
 	children?: ReactNode
 }
 
-const cardClass = "flex items-center justify-between p-3 bg-bg border border-border rounded-md"
-
+const cardClass = "flex flex-col gap-3 p-3 bg-bg border border-border rounded-md sm:flex-row sm:items-center sm:justify-between"
 function FriendsCard({ user, subtitle, children }: FriendsCardProps) {
 	const name = user.displayName || user.username
 
