@@ -1,6 +1,8 @@
-*This project has been created as part of the 42 curriculum by mgrossi, neandrie, weiyang, rozhang, lhao*
+*This project has been created as part of the 42 curriculum by mgrossi, neandrie, weiyang, rozhang, lhao.*
 
 # 🎬 CineClub
+
+## Description
 
 CineClub is a real-time web platform for a local cinema club. It brings real screening listings from [datacinesindes.fr](https://datacinesindes.fr/) into one place, where organisers curate the club's schedule and members coordinate what to see together.
 
@@ -8,6 +10,7 @@ Members can browse screenings, RSVP, see which friends are attending, chat, mana
 
 ## Table of Contents
 
+- [Description](#description)
 - [Team Information](#team-information)
 - [Project Management](#project-management)
 - [Features](#features)
@@ -17,7 +20,7 @@ Members can browse screenings, RSVP, see which friends are attending, chat, mana
 - [Database Schema](#database-schema)
 - [Instructions](#instructions)
 - [Resources and AI Usage](#resources-and-ai-usage)
-- [Lessons Learned](#lessons-learned)
+- [Some Lessons Learned](#some-lessons-learned)
 
 ## Team Information
 
@@ -26,7 +29,7 @@ Members can browse screenings, RSVP, see which friends are attending, chat, mana
 | neandrie (Nelly) | Co-Product Owner; Project Manager / Scrum Master; Developer | Defined the user story map and took product decisions; coordinated planning and delivery; set up the GitHub CI environment (PR checks with GitHub Actions, issue templates); worked on activity notifications, GDPR feature, and some frontend refactoring tasks. |
 | mgrossi (Mateo) | Co-Product Owner; Developer | Defined the user story map and took product decisions; built the frontend foundations (visual identity, styling and reusable UI components) and developed the Screenings, Movies and Sign-in pages. |
 | weiyang (Weijiang) | Technical Lead / Architect; Developer | Guided architecture and technical decisions; played a key role in pull request reviews; worked on authentication, permissions, friends and RSVP backend, upload integration, and internationalisation. |
-| lhao (Linna) | Developer | Implemented the WebSocket layer (Socket.io) and the real-time direct and event-based chat, full stack (backend and frontend). |
+| lhao (Linna) | Developer | Implemented the WebSocket layer (`Socket.io`) and the real-time direct and event-based chat, full stack (backend and frontend). |
 | rozhang (Yan) | Developer | Led DevOps work, including production composition, status/health checks, backups and recovery; also worked on the friends frontend. |
 
 ## Project Management
@@ -44,6 +47,7 @@ The team integrated work through feature branches and pull requests, with collab
 | Screening discovery and curation | Browses real cinema listings, presents screening details, and lets organisers mark or unmark club picks. | Mateo (frontend); Weijiang (backend) |
 | Screening search | Lets organisers search and refine the source feed with filters, sorting, and pagination. | Mateo |
 | RSVP and attendance | Lets members mark whether they are going and see which friends plan to attend. | Mateo (frontend); Weijiang (backend) |
+| Calendar export | Exports selected screenings as standard `.ics` files for any calendar app. | Weijiang |
 | Accounts and authentication | Provides registration and login, JWT sessions, 42 OAuth, profile editing, and TOTP two-factor authentication. | Mateo (frontend); Weijiang (backend) |
 | Roles and administration | Supports organiser/admin permissions and member-account management. | Mateo (frontend); Nelly (backend) |
 | Profiles and avatar uploads | Stores profile details and supports uploading a profile image. | Mateo (frontend); Weijiang (backend) |
@@ -53,32 +57,35 @@ The team integrated work through feature branches and pull requests, with collab
 | Internationalisation | Provides English, French, and Chinese UI/content support. Film titles and synopses use TMDB translations when available and fall back to the original feed text. | Weijiang |
 | Cross-browser support | Provides compatibility testing in addition to the required Chrome baseline. | Yan |
 | GDPR data controls | Lets users request or delete personal data and supports confirmation emails where configured. | Nelly |
+| Privacy Policy and Terms of Service | Provides both legal pages, reachable from the footer. | Mateo |
 | Operations and recovery | Provides production configuration, service status/health checks, automated backups, and recovery procedures. | Yan |
 
 ## Modules and Points
 
-The team selected and reports completion of the following modules. Major modules are worth 2 points and Minor modules are worth 1 point. **Total: 20 points** (the required minimum is 14).
+The team selected and reports completion of the following modules. Major modules are worth 2 points and Minor modules are worth 1 point. **Total: 21 points** (the required minimum is 14).
 
-| Category | Selected module | Type / points | Implementation | Contributors indicated in the planner and meeting notes |
+| Category | Selected module | Type / points | Implementation | Contributors |
 |---|---|---:|---|---|
 | Web | Frameworks for both frontend and backend | Major — 2 | React frontend and NestJS backend, both in TypeScript. | Yan, Weijiang, Mateo |
-| Web | Real-time features (WebSockets) | Major — 2 | Socket.io supports real-time chat, presence, and event updates. | Linna |
+| Web | Real-time features (WebSockets) | Major — 2 | `Socket.io` supports real-time chat, presence, and event updates. | Linna |
 | Web | User interaction: chat, profiles, and friends | Major — 2 | Profiles, friend requests/lists, and direct or event-based chat. | Linna, Yan, Weijiang |
 | Web | ORM | Minor — 1 | Prisma 7 provides typed access to the PostgreSQL data model. | Weijiang, Nelly |
 | Web | Complete notification system | Minor — 1 | Activity and social notifications, including read/unread handling. | Nelly, Weijiang |
 | Web | Custom-made design system (10+ components) | Minor — 1 | Reusable visual language and reusable components. | Mateo |
 | Web | Advanced search | Minor — 1 | Organiser feed search with filters, sorting, and pagination. | Mateo |
-| Web | File upload and management | Minor — 1 | Profile-image upload with frontend and backend integration. | Mateo, Weijiang |
+| Web | File upload and management | Minor — 1 | Avatars, screening posters and attachments (PNG, JPEG, WebP, PDF): type and 5 MB size checks on both sides, file-signature check on the server, random file names, poster preview, upload progress bar, and deletion. | Mateo, Weijiang |
 | Accessibility & i18n | Multiple languages (3+) | Minor — 1 | English, French, and Chinese support, with translated movie metadata and fallback behaviour. | Weijiang |
-| Accessibility & i18n | Additional browser support (2+) | Minor — 1 | Cross-browser compatibility beyond the Chrome baseline. | Yan |
+| Accessibility & i18n | Additional browser support (2+) | Minor — 1 | Cross-browser compatibility beyond the Chrome baseline. ⚠️ **To be edited: list the browsers and versions tested, and document browser-specific limitations.** | Yan |
 | User Management | Standard user management and authentication | Major — 2 | Account registration, login, profile management, avatar support, and online status. | Weijiang |
 | User Management | OAuth 2.0 | Minor — 1 | Remote authentication through 42 OAuth. | Weijiang |
 | User Management | Advanced permissions (roles and CRUD) | Major — 2 | Role-aware account management for organisers/admins and members. | Weijiang |
 | User Management | Complete 2FA | Minor — 1 | Two-factor authentication: users scan a QR code with an authenticator app, then enter its 6-digit time-based code at login. | Weijiang |
 | Data & Analytics | GDPR compliance | Minor — 1 | Personal-data export and deletion flows with confirmation messaging. | Nelly |
-|  | **Total** |  | **20 points** |  |
+| DevOps | Health check, status page, backups and disaster recovery | Minor — 1 | `/api/health` endpoint and container healthchecks, a status page, automated database dumps with retention, and a documented restore procedure. | Yan |
+|  | **Total** |  | **21 points** |  |
 
-The `.ics` calendar export is a product feature but is **not** counted as a selected custom module in the scope planner.
+Modules were chosen both to serve the product and, pragmatically, to secure enough points. Each module answers a concrete or likely need of a cinema club: accounts, roles, friends, chat and notifications come straight from the user story map; the others cover searching a large screening feed, sharing posters and documents, supporting an international team and a potential international audience, respecting personal-data rights, and keeping the deployment monitored and recoverable.
+
 
 ## Technical Stack
 
@@ -87,17 +94,17 @@ The `.ics` calendar export is a product feature but is **not** counted as a sele
 | Frontend | TypeScript 6, React 19, React Router 7, Tailwind CSS 4, Vite 8 |
 | Backend | TypeScript 6, Node.js 24, NestJS 12 |
 | Database and ORM | PostgreSQL 18, Prisma 7 |
-| Real-time | Socket.io 4 |
+| Real-time | `Socket.io` 4 |
 | Authentication | JWT, 42 OAuth, TOTP via otplib, bcrypt |
 | Mail | Nodemailer; Mailtrap sandbox for email testing |
 | Reverse proxy | nginx 1.30, TLS termination (TLS 1.2/1.3, HTTPS only); self-signed certificate for local use |
 | Deployment | Podman, podman-compose, Make; separate development and production Compose files |
 
-PostgreSQL fits the application's relational data—users, screenings, attendance, friendships, messages, and notifications—and supports clear keys and constraints. Prisma generates TypeScript types from a single schema file, so the code and the database tables stay in sync and a wrong column name is caught at compile time. NestJS splits the backend into one module per feature (auth, friends, screenings, chat...). Each module groups its controllers (HTTP requests), services (business logic) and gateways (WebSocket events), and exposes only the services other modules are allowed to use. React and Tailwind support a responsive single-page interface, while Socket.io carries interactive updates without polling. nginx provides one HTTPS entry point for the browser, and Podman Compose makes the development and production environments reproducible.
+PostgreSQL fits the application's relational data—users, screenings, attendance, friendships, messages, and notifications—and supports clear keys and constraints. Prisma generates TypeScript types from a single schema file, so the code and the database tables stay in sync and a wrong column name is caught at compile time. NestJS splits the backend into one module per feature (auth, friends, screenings, chat...). Each module groups its controllers (HTTP requests), services (business logic) and gateways (WebSocket events), and exposes only the services other modules are allowed to use. React and Tailwind support a responsive single-page interface, while `Socket.io` carries interactive updates without polling. nginx provides one HTTPS entry point for the browser, and Podman Compose makes the development and production environments reproducible.
 
 ## Architecture
 
-Containerized monorepo following a 3-tier architecture behind an nginx reverse proxy.
+Containerised monorepo following a 3-tier architecture behind an nginx reverse proxy.
 
 ##### Repository layout
 
@@ -123,7 +130,7 @@ browser (React) ──► nginx ──► NestJS ──► PostgreSQL
 
 ##### Components
 
-- **Backend**: modular NestJS application organized by functional domain (auth, users, friends, screenings, chat, notifications, admin, mail), with layered separation between controllers, services, and data access (Prisma ORM).
+- **Backend**: modular NestJS application organised by functional domain (auth, users, friends, screenings, chat, notifications, admin, mail), with layered separation between controllers, services, and data access (Prisma ORM).
 - **Frontend**: React single-page application with a dedicated API access layer that mirrors the backend modules.
 - **External services**:
   - [datacinesindes.fr](https://datacinesindes.fr): live showtimes. The frontend reads the feed for browsing; the backend re-fetches a showtime when an admin picks it, so stored screenings come from the source, not from the client.
@@ -152,17 +159,12 @@ The image below is the schema snapshot from the team's Database page. It shows t
 
 ![CineClub database schema](docs/database-schema.png)
 
-| Table | Key fields and types | Relationships |
-|---|---|---|
-| `users` | `id` UUID; `username`, `displayName`, `email`, `passwordHash`, `twoFactorSecret` varchar; `oauth42Id`, `avatarUrl`, `bio` text; `role` (`Role`) and `language` (`Language`) enums; `twoFactorEnabled`, `isBanned` boolean; `createdAt`, `updatedAt` timestamps. | Parent for `rsvps`, `messages`, `friend_requests`, `friendships`, `notifications` and `chat_read_states`. |
-| `screenings` | `id` text; `externalCinemaId` int4; `externalShowId` varchar; `filmTitle`, `director`, `cast`, `synopsis`, `country`, `posterUrl`, `originalPosterUrl`, `trailerUrl`, `eventName`, `bookingUrl` text; `genres` text array; `runtimeMinutes` int4; `version` (`ScreeningVersion`) enum; `startsAt`, `endsAt` timestamptz; `cinemaName`, `cinemaAddress`, `cinemaPostalCode`, `cinemaCity` varchar; `cinemaLatitude`, `cinemaLongitude` float8; `attachments`, `titleTranslations`, `synopsisTranslations` JSONB; `createdAt`, `updatedAt` timestamps. | Parent for `rsvps` and screening `messages`; unique on (`externalCinemaId`, `externalShowId`). |
-| `rsvps` | `id`, `screeningId` text; `userId` UUID; `createdAt` timestamp. | `userId` → `users`, `screeningId` → `screenings`; unique on (`userId`, `screeningId`). |
-| `messages` | `id`, `senderId` UUID; `receiverId` UUID (direct messages only); `screeningId` text (event messages only); `content` text; `type` (`ChatType`) enum; `createdAt` timestamp. | `senderId` and `receiverId` → `users`; `screeningId` → `screenings`. |
-| `friendships` | `id`, `userId`, `friendId` UUID; `createdAt` timestamp. | `userId` and `friendId` → `users`; unique on (`userId`, `friendId`). |
-| `friend_requests` | `id`, `senderId`, `receiverId` UUID; `status` (`RequestStatus`) enum; `createdAt`, `updatedAt` timestamps. | `senderId` and `receiverId` → `users`; unique on (`senderId`, `receiverId`). |
-| `notifications` | `id`, `userId` UUID; `actorId` UUID (null if the actor's account was deleted); `type` (`NotificationType`) enum; `payload` JSONB; `readAt`, `createdAt` timestamps. | `userId` (recipient) and `actorId` (who triggered it) → `users`. |
+Fields and types are shown in the diagram. Main relationships (all one-to-many):
 
-The database snapshot is included at `docs/database-schema.png`; keep that relative path when copying this README into the repository.
+- `users` → `rsvps`, `friendships`, `friend_requests` (sender and receiver), `messages` (sender and receiver), `notifications` (recipient and actor).
+- `screenings` → `rsvps`, `messages` (event chat).
+- `rsvps` links one user to one screening; `friendships` and `friend_requests` link two users. Each pair is unique.
+- `chat_read_states` (not shown) stores each user's last-read time per conversation, for unread counters.
 
 ## Instructions
 
@@ -193,7 +195,7 @@ secrets/smtp_user.txt
 secrets/smtp_pw.txt
 ```
 
-Do not commit secret values, generated certificates, or runtime `.env` files. The Make targets create the runtime environment file, TLS certificate, generated database password/JWT key, and Podman secrets when appropriate. Keep `.env` ignored by Git and include a sanitized `.env.example` in the repository as a reference for any manual configuration.
+`.env.dev.example` and `.env.prod.example` are provided; the Make targets copy them to `.env.dev` / `.env.prod` on first run (both ignored by Git), and also create the TLS certificate, the generated database passwords and JWT key, and the Podman secrets.
 
 ### Run in development
 
@@ -230,6 +232,8 @@ Other targets for logs, Prisma Studio, backup/restore, and cleanup are documente
 
 ### References
 
+- [datacinesindes.fr](https://datacinesindes.fr/) screening feed
+- [TMDB](https://www.themoviedb.org/) film metadata and translations
 - [React Learn](https://react.dev/learn)
 - [Tailwind CSS documentation](https://tailwindcss.com/docs)
 - [NestJS WebSocket gateways](https://docs.nestjs.com/websockets/gateways)
@@ -239,21 +243,25 @@ Other targets for logs, Prisma Studio, backup/restore, and cleanup are documente
 - [Prisma referential actions](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/referential-actions#cascade)
 - [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary)
 - [User Story Mapping](https://www.jpattonassociates.com/wp-content/uploads/2015/03/story_mapping.pdf)
-- [datacinesindes.fr](https://datacinesindes.fr/) screening feed
-- [TMDB](https://www.themoviedb.org/) film metadata and translations
 - [NestJS 2FA implementation guide](https://medium.com/palo-it-thailand/secure-your-nestjs-app-with-two-factor-authentication-a-step-by-step-guide-c2593084f0af)
 
 ### AI usage
 
-🚨 **TODO — complete this section before submission/evaluation.**
+AI assistants were used as a support tool: every output was reviewed, understood and, when it touched code, checked against the codebase before being kept.
 
-<!-- Intentionally blank until the team documents the AI tools used, the tasks they supported, and the project parts affected. -->
 
-## Lessons Learned
+- **Prototyping:** prototyping the app to confirm the concept's feasibility and ease teammate onboarding, and creating frontend mock-ups to explore ideas before implementation.
+- **Learning:** tutoring on new concepts, suggesting resources, and drafting simple sample code to study before the real implementation.
+- **Understanding the codebase:** explaining parts written by teammates, facilitating PR reviews in less familiar areas, and writing accurate documentation.
+- **Internationalisation:** generating the i18n translation files (`en.json`, `fr.json`, `zh.json`) from the interface strings, then reviewing the translations.
+- **Git:** suggesting commit messages and branch names, while leaving every Git command to be run by the author.
+- **README and CREDITS:** drafting and rephrasing sections (deployment, architecture, stack, schema, lessons learned), checking each claim against the code (Makefile, compose files, Prisma schema, nginx config) and the subject's README requirements, and leaving wording, structure and final content to the author, who rejected or rewrote several drafts.
 
-- **External IDs may not be globally unique.** The public screening feed's `showid` is generated by cinema ticketing systems, so different cinemas can reuse it. The team checked source cardinality and chose a composite uniqueness strategy using the cinema and external show identifiers rather than treating `showid` alone as unique.
-- **A started container is not necessarily ready.** Compose start order did not guarantee that PostgreSQL, Prisma, seeding, and the backend were ready before the proxy sent requests. Readiness checks should test real dependencies, not only whether a process exists.
-- **Make the intended Git flow hard to bypass.** A feature PR once targeted `main` instead of `dev`. The team made `dev` the default integration branch, added a required source-branch check for releases into `main`, and required two approvals on `main`.
-- **Check asset rights before committing.** A repository-wide license does not grant rights to third-party images. Record each asset's source and licence before adding it; removing a file later does not erase it from Git history.
-- **Explain workspace access and limits early.** Adding another Notion workspace member triggered the free-plan block limit. The team learned to distinguish members from guests and to share the appropriate parent page with collaborators.
+**Limits observed:** the AI sometimes proposed changes beyond the request or stated things it had not verified, so its suggestions were treated as drafts to verify, not as facts.
 
+## Some Lessons Learned
+
+- **External IDs may not be unique.** The feed's `showid` can repeat across cinemas, so screenings are unique on (`externalCinemaId`, `externalShowId`).
+- **Keep the Git flow clean and enforced.** Rebase the feature branch on `dev` before merging the PR, keep PRs small, and use Conventional Commits titles for squash merges. CI blocks PRs into `main` that do not come from `dev`, and `main` requires two approvals.
+- **Record asset licences before committing.** Each icon, image and font is listed in `CREDITS.md` with its source and licence (MIT, CC0, CC BY or OFL only). A file removed later stays in Git history.
+- **Notion free plan: members vs guests.** Adding a workspace member hit the free-plan block limit. Invite collaborators as guests on a shared parent page instead.
