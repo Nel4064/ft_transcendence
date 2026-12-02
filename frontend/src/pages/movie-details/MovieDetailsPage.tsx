@@ -182,7 +182,7 @@ function MovieDetailsPage() {
 							</div>
 						)}
 						{cast && (
-							<div>
+							<div className="line-clamp-2" title={cast}>
 								<dt className="inline font-bold text-text">{t('movieDetails.cast')} </dt>
 								<dd className="inline text-text-muted">{cast}</dd>
 							</div>

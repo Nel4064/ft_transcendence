@@ -169,7 +169,7 @@ function ScreenDetailsPage() {
                             </div>
                         )}
                         {screening.cast && (
-                            <div>
+                            <div className="line-clamp-2" title={screening.cast}>
                                 <dt className="inline font-bold text-text">{t('screeningDetails.cast')} </dt>
                                 <dd className="inline text-text-muted">{screening.cast}</dd>
                             </div>
