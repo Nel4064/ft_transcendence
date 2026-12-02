@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { apiFetch } from '../../context/AuthContext'
+import { translateMovie } from '../../api/screenings'
 import Pagination from '../Pagination/Pagination'
 import EmptyState from '../EmptyState/EmptyState'
-import { FEED_URL, DAYS_AHEAD } from './feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE } from './feed'
 import { toDayKey } from '../../utils/dateLocale'
 
 type FeedRow = {
@@ -75,16 +76,18 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 		const now = new Date()
 		const end = new Date(now.getTime() + DAYS_AHEAD * 24 * 3600 * 1000)
 		const url =
-			`${FEED_URL}?size=500` +
+			`${FEED_URL}?size=${FEED_SIZE}` +
 			`&select=showid,cineid,filmtitle,showstart,cinenom,cineville,filmposter` +
 			`&sort=showstart` +
 			`&showstart_gte=${encodeURIComponent(now.toISOString())}` +
 			`&showstart_lte=${encodeURIComponent(end.toISOString())}` +
-			`&cinecp_starts=75`
+			`&cinecp_starts=${FEED_POSTCODE}`
 
 		fetch(url)
 			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
-			.then((data) => setRows((data.results ?? []).filter((r: FeedRow) => r.filmtitle && r.showstart)))
+			.then((data) => setRows((data.results ?? [])
+				.filter((r: FeedRow) => r.filmtitle && r.showstart)
+				.map((r: FeedRow) => ({ ...r, filmtitle: normalizeTitle(r.filmtitle) }))))
 			.catch((err) => console.error('Failed to load feed:', err))
 			.finally(() => setLoaded(true))
 	}, [])
@@ -144,7 +147,7 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 		Promise.all(
 			missing.map(async (title) => {
 				try {
-					const data = await apiFetch(`/screenings/translate?title=${encodeURIComponent(title)}`)
+					const data = await translateMovie(apiFetch, title)
 					const parsedTranslations = data?.titleTranslations ?? {}
 					const parsedGenres = normalizeGenres(data?.genres)
 					titleCache.set(title, parsedTranslations)
@@ -184,7 +187,7 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 			)}
 			{visible.map((r) => {
 				const map = translations[r.filmtitle] ?? titleCache.get(r.filmtitle)
-				const displayTitle = getLocalizedValue(map, i18n.language, r.filmtitle)
+				const displayTitle = normalizeTitle(getLocalizedValue(map, i18n.language, r.filmtitle))
 				return (
 					<MoviesCard
 						key={r.filmtitle}

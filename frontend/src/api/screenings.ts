@@ -48,6 +48,24 @@ export const getScreening = async (apiFetch: ApiFetch, id: string): Promise<Scre
     return apiFetch(`/screenings/${id}`);
 };
 
+export const getScreenings = async (apiFetch: ApiFetch): Promise<Screening[]> => {
+    return apiFetch('/screenings');
+};
+
+// Admin "pick": create a screening from a feed showtime
+export const pickScreening = async (apiFetch: ApiFetch, cinemaId: number, showId: string) => {
+    return apiFetch('/screenings', {
+        method: 'POST',
+        body: JSON.stringify({ cineid: cinemaId, showid: showId }),
+    });
+};
+
+// TMDB translations of a film's title (and optionally its synopsis)
+export const translateMovie = async (apiFetch: ApiFetch, title: string, synopsis = '') => {
+    const params = new URLSearchParams({ title, synopsis });
+    return apiFetch(`/screenings/translate?${params.toString()}`);
+};
+
 export const rsvp = async (apiFetch: ApiFetch, id: string) => {
     return apiFetch(`/screenings/${id}/rsvp`, { method: 'PUT' });
 };

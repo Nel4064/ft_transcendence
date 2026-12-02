@@ -4,6 +4,8 @@ import ScreeningsCard from './ScreeningsCard'
 import EmptyState from '../EmptyState/EmptyState'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { apiFetch } from '../../context/AuthContext'
+import { getScreenings } from '../../api/screenings'
+import { getLocalizedValue } from '../../utils/localizedValue'
 
 type Screening = {
 	startsAt: string | number | Date
@@ -21,19 +23,11 @@ function ScreeningsList({ upcomingOnly = false }: ScreeningsListProps) {
 	const { t, i18n } = useTranslation()
 	const [screenings, setScreenings] = useState<Screening[]>([])
 
-	const currentLang = i18n.language?.split('-')[0] || 'en'
-
-	const getLocalizedTitle = (s: Screening) => {
-		if (!s.titleTranslations) return s.filmTitle
-		return (
-			s.titleTranslations[currentLang] ||
-			(currentLang === 'zh' ? s.titleTranslations.zh : undefined) ||
-			s.filmTitle
-		)
-	}
+	const getLocalizedTitle = (s: Screening) =>
+		getLocalizedValue(s.titleTranslations, i18n.language, s.filmTitle)
 
 	useEffect(() => {
-		apiFetch('/screenings')
+		getScreenings(apiFetch)
 			.then((data: Screening[]) => {
 				if (!upcomingOnly) {
 					setScreenings(data)

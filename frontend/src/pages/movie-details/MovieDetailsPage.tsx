@@ -5,13 +5,15 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
-import { FEED_URL } from '../../components/movies/feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE, MAX_RUNTIME_MINUTES } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
+import { getScreenings, pickScreening, removeScreening, translateMovie } from '../../api/screenings'
 import { useDialog } from '../../context/DialogContext'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
 import Icon from '../../components/Icon/Icon'
 import Loader from '../../components/Loader/Loader'
+import EmptyState from '../../components/EmptyState/EmptyState'
 import Heading from '../../components/Heading/Heading'
 import Trailer from '../../components/Trailer/Trailer'
 
@@ -30,13 +32,15 @@ type Screening = {
 	filmduration?: number   // en secondes
 }
 
-type MovieTranslations = {
+type MovieTranslations = {Here is the evaluation sheet with today's comment. Look for your name and open action.
+https://docs.google.com/spreadsheets/d/11aXZbEvvbDK_NMXI7hD3JbH5SmTN4H7md33Kgxk9PuA/edit?gid=0#gid=0
 	titleTranslations?: Record<string, string> | null
 	synopsisTranslations?: Record<string, string> | null
 }
 
 const posterClass = "w-64 shrink-0 self-start rounded-md shadow-card"
-const synopsisClass = "text-body text-text-muted"
+const synopsisClass = "text-body text-text-muted"Here is the evaluation sheet with today's comment. Look for your name and open action.
+https://docs.google.com/spreadsheets/d/11aXZbEvvbDK_NMXI7hD3JbH5SmTN4H7md33Kgxk9PuA/edit?gid=0#gid=0
 const rowClass = "flex items-center justify-between gap-4 p-4 bg-surface border border-border rounded-lg shadow-card"
 const boxClass = "p-4 bg-surface border border-border rounded-lg shadow-card"
 
@@ -46,6 +50,8 @@ function MovieDetailsPage() {
 	const { alert } = useDialog()
 	const { title = '' } = useParams()
 	const [screenings, setScreenings] = useState<Screening[]>([])
+	const [loaded, setLoaded] = useState(false)
+	const [feedError, setFeedError] = useState(false)
 	const [created, setCreated] = useState<Set<string>>(new Set())
 	const [translations, setTranslations] = useState<MovieTranslations | null>(null)
 
@@ -65,20 +71,14 @@ function MovieDetailsPage() {
 
 		try {
 			if (created.has(key)) {
-				await apiFetch(`/screenings/${actualCineId}/${encodeURIComponent(s.showid)}`, { method: 'DELETE' })
+				await removeScreening(apiFetch, actualCineId, s.showid)
 				setCreated((prev) => {
 					const next = new Set(prev)
 					next.delete(key)
 					return next
 				})
 			} else {
-				await apiFetch('/screenings', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json'
-					},
-					body: JSON.stringify({ cineid: actualCineId, showid: s.showid }),
-				})
+				await pickScreening(apiFetch, actualCineId, s.showid)
 				setCreated((prev) => new Set(prev).add(key))
 			}
 		} catch (err) {
@@ -87,7 +87,7 @@ function MovieDetailsPage() {
 	}
 
 	useEffect(() => {
-		apiFetch('/screenings')
+		getScreenings(apiFetch)
 			.then((list: { externalCinemaId?: number | null, externalShowId?: string | number }[]) =>
 				setCreated(new Set(list.map((e) => `${e.externalCinemaId ?? 0}-${String(e.externalShowId ?? '')}`)))
 			)
@@ -95,16 +95,24 @@ function MovieDetailsPage() {
 	}, [])
 
 	useEffect(() => {
+		setLoaded(false)
+		setFeedError(false)
 		const now = new Date()
-		const end = new Date(now.getTime() + 7 * 24 * 3600 * 1000)
-		const url = `${FEED_URL}?size=500&sort=showstart&cinecp_starts=75` +
+		const end = new Date(now.getTime() + DAYS_AHEAD * 24 * 3600 * 1000)
+		const url = `${FEED_URL}?size=${FEED_SIZE}&sort=showstart&cinecp_starts=${FEED_POSTCODE}` +
 			`&showstart_gte=${now.toISOString()}&showstart_lte=${end.toISOString()}`
 
 		fetch(url)
-			.then((r) => r.json())
+			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
 			.then((data) => setScreenings((data.results ?? []).filter(
 				(s: Screening) => normalizeTitle(s.filmtitle ?? '') === normalizeTitle(title)
 			)))
+			.catch((err) => {
+				console.error('Failed to load feed:', err)
+				setScreenings([])
+				setFeedError(true)
+			})
+			.finally(() => setLoaded(true))
 	}, [title])
 
 	// 拿到电影信息后，向后端请求 TMDB 多语言翻译
@@ -113,12 +121,7 @@ function MovieDetailsPage() {
 		if (!first?.filmtitle) return
 
 		const rawSynopsis = first.filmstoryline && first.filmstoryline !== 'null' ? first.filmstoryline : ''
-		const params = new URLSearchParams({
-			title: first.filmtitle,
-			synopsis: rawSynopsis,
-		})
-
-		apiFetch(`/screenings/translate?${params.toString()}`)
+		translateMovie(apiFetch, normalizeTitle(first.filmtitle), rawSynopsis)
 			.then((data: MovieTranslations) => setTranslations(data))
 			.catch(() => setTranslations(null))
 	}, [screenings])
@@ -135,11 +138,19 @@ function MovieDetailsPage() {
 		</div>
 	)
 
-	if (screenings.length === 0)
+	if (!loaded)
 		return (
 			<main className="max-w-[1000px] mx-auto py-12 px-10">
 				{backButton}
 				<Loader />
+			</main>
+		)
+
+	if (screenings.length === 0)
+		return (
+			<main className="max-w-[1000px] mx-auto py-12 px-10">
+				{backButton}
+				<EmptyState message={feedError ? t('movieDetails.errors.feedFailed') : t('movieDetails.noScreenings')} />
 			</main>
 		)
 
@@ -173,12 +184,12 @@ function MovieDetailsPage() {
 							</div>
 						)}
 						{cast && (
-							<div>
+							<div className="line-clamp-2" title={cast}>
 								<dt className="inline font-bold text-text">{t('movieDetails.cast')} </dt>
 								<dd className="inline text-text-muted">{cast}</dd>
 							</div>
 						)}
-						{minutes > 0 && (
+						{minutes > 0 && minutes < MAX_RUNTIME_MINUTES && (
 							<div>
 								<dt className="inline font-bold text-text">{t('movieDetails.duration')} </dt>
 								<dd className="inline text-text-muted">{formatRuntime(minutes)}</dd>

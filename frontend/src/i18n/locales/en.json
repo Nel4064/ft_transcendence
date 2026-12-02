@@ -444,8 +444,10 @@
       "createEvent": "Create Event"
     },
     "errors": {
-      "updateFailed": "Could not update event: {{message}}"
+      "updateFailed": "Could not update event: {{message}}",
+      "feedFailed": "Could not load screenings. Please try again later."
     },
+    "noScreenings": "No upcoming screenings for this film.",
     "back": "back"
   },
   "privacyPolicy": {
