@@ -17,3 +17,7 @@ export const confirmAccountDeletion = (apiFetch: ApiFetch, token: string) =>
         method: 'POST',
         body: JSON.stringify({ token }),
     })
+
+// Public profile of another user (GET /users/:id)
+export const getUserProfile = (apiFetch: ApiFetch, id: string) =>
+    apiFetch(`/users/${id}`)
