@@ -85,7 +85,9 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 
 		fetch(url)
 			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
-			.then((data) => setRows((data.results ?? []).filter((r: FeedRow) => r.filmtitle && r.showstart)))
+			.then((data) => setRows((data.results ?? [])
+				.filter((r: FeedRow) => r.filmtitle && r.showstart)
+				.map((r: FeedRow) => ({ ...r, filmtitle: normalizeTitle(r.filmtitle) }))))
 			.catch((err) => console.error('Failed to load feed:', err))
 			.finally(() => setLoaded(true))
 	}, [])
@@ -185,7 +187,7 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 			)}
 			{visible.map((r) => {
 				const map = translations[r.filmtitle] ?? titleCache.get(r.filmtitle)
-				const displayTitle = getLocalizedValue(map, i18n.language, r.filmtitle)
+				const displayTitle = normalizeTitle(getLocalizedValue(map, i18n.language, r.filmtitle))
 				return (
 					<MoviesCard
 						key={r.filmtitle}

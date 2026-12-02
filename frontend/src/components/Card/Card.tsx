@@ -42,7 +42,7 @@ function Card({
     const content = (
         <>
             {image && <img src={image} alt={title ?? ''} className={`${imageClass} ${imageHeights[imageHeight]}`} />}
-            {title && <Heading level="card" className={to ? 'hover:underline' : ''}>{title}</Heading>}
+            {title && <Heading level="card" className={`break-words ${to ? 'hover:underline' : ''}`}>{title}</Heading>}
         </>
     )
 
