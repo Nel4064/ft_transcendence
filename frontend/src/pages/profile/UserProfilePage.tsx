@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useDialog } from '../../context/DialogContext';
+import { getUserProfile } from '../../api/users';
+import { getFriends, sendRequest } from '../../api/friends';
 import Loader from '../../components/Loader/Loader';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/button/Button';
@@ -30,14 +32,14 @@ export default function UserProfilePage() {
   useEffect(() => {
     const fetchUserProfile = async () => {
       try {
-        const data: UserProfile = await apiFetch(`/api/users/${id}`);
+        const data: UserProfile = await getUserProfile(apiFetch, id!);
         setProfile(data);
 
         if (typeof data.isFriend === 'boolean') {
           setIsFriend(data.isFriend);
         } else if (user?.id !== id) {
           try {
-            const friendsList = await apiFetch('/api/friends');
+            const friendsList = await getFriends(apiFetch);
             if (Array.isArray(friendsList)) {
               setIsFriend(friendsList.some((f: any) => f.id === id));
             }
@@ -74,11 +76,7 @@ export default function UserProfilePage() {
 
     setSendingRequest(true);
     try {
-      await apiFetch('/api/friends/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ receiverId: profile.id }),
-      });
+      await sendRequest(apiFetch, profile.id);
       setRequestSent(true);
       await alert(t('userProfile.alerts.requestSent'));
     } catch (err: any) {

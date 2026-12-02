@@ -444,8 +444,10 @@
       "createEvent": "Créer la séance"
     },
     "errors": {
-      "updateFailed": "Impossible de mettre à jour la séance : {{message}}"
+      "updateFailed": "Impossible de mettre à jour la séance : {{message}}",
+      "feedFailed": "Impossible de charger les séances. Réessayez plus tard."
     },
+    "noScreenings": "Aucune séance à venir pour ce film.",
     "back": "Retour"
   },
   "privacyPolicy": {

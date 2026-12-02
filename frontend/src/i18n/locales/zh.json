@@ -440,8 +440,10 @@
       "createEvent": "创建场次"
     },
     "errors": {
-      "updateFailed": "无法更新场次：{{message}}"
+      "updateFailed": "无法更新场次：{{message}}",
+      "feedFailed": "无法加载场次，请稍后再试。"
     },
+    "noScreenings": "该电影暂无即将上映的场次。",
     "back": "返回"
   },
   "screenings": {
