@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { apiFetch } from '../../context/AuthContext'
+import { translateMovie } from '../../api/screenings'
 import Pagination from '../Pagination/Pagination'
 import EmptyState from '../EmptyState/EmptyState'
 import { FEED_URL, DAYS_AHEAD } from './feed'
@@ -144,7 +145,7 @@ function MoviesList({ searchTerm = '', filter = 'title', sort = '', perPage }: M
 		Promise.all(
 			missing.map(async (title) => {
 				try {
-					const data = await apiFetch(`/screenings/translate?title=${encodeURIComponent(title)}`)
+					const data = await translateMovie(apiFetch, title)
 					const parsedTranslations = data?.titleTranslations ?? {}
 					const parsedGenres = normalizeGenres(data?.genres)
 					titleCache.set(title, parsedTranslations)

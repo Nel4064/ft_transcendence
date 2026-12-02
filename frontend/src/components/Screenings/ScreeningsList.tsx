@@ -4,6 +4,7 @@ import ScreeningsCard from './ScreeningsCard'
 import EmptyState from '../EmptyState/EmptyState'
 import defaultMovie from '../../assets/default-movie.jpg'
 import { apiFetch } from '../../context/AuthContext'
+import { getScreenings } from '../../api/screenings'
 
 type Screening = {
 	startsAt: string | number | Date
@@ -33,7 +34,7 @@ function ScreeningsList({ upcomingOnly = false }: ScreeningsListProps) {
 	}
 
 	useEffect(() => {
-		apiFetch('/screenings')
+		getScreenings(apiFetch)
 			.then((data: Screening[]) => {
 				if (!upcomingOnly) {
 					setScreenings(data)
