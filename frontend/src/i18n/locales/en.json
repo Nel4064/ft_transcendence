@@ -428,6 +428,7 @@
       "friendRequest": "<b>{{actor}}</b> sent you a friend request",
       "friendAccepted": "<b>{{actor}}</b> accepted your friend request",
       "friendRsvp": "<b>{{actor}}</b> is going to <b>{{film}}</b> ({{date}})",
+      "friendRsvpCancelled": "<b>{{actor}}</b> is no longer going to <b>{{film}}</b> ({{date}})",
       "unknown": "New unknown notification"
     }
   },

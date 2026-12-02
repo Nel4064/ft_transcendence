@@ -43,7 +43,7 @@ export class ScreeningsService {
     @Optional()
     @Inject(forwardRef(() => ChatGateway))
     private readonly chatGateway?: ChatGateway,
-  ) {}
+  ) { }
 
   findAll() {
     return this.prisma.screening.findMany({ orderBy: { startsAt: 'asc' } });
@@ -183,7 +183,7 @@ export class ScreeningsService {
     const urls = Array.isArray(url) ? url : [url];
     for (const u of urls) {
       if (!u?.startsWith('/uploads/screenings/')) continue;
-      await unlink(join(process.cwd(), u)).catch(() => {});
+      await unlink(join(process.cwd(), u)).catch(() => { });
     }
   }
 
@@ -354,18 +354,34 @@ export class ScreeningsService {
   async removeRsvp(userId: string, screeningId: string) {
     const screening = await this.prisma.screening.findUnique({
       where: { id: screeningId },
-      select: { id: true },
+      select: { filmTitle: true, startsAt: true },
     });
     if (!screening) {
       throw new NotFoundException("La séance n'est plus disponible.");
     }
-    await this.prisma.rsvp.deleteMany({
-      where: {
-        userId,
-        screeningId,
-      },
+    const { count } = await this.prisma.rsvp.deleteMany({
+      where: { userId, screeningId },
     });
+    if (count === 0) return { isGoing: false };
+
     await this.chatGateway?.leaveGroupRoomForUser(userId, screeningId);
+
+    const friendships = await this.prisma.friendship.findMany({
+      where: { userId },
+      select: { friendId: true },
+    });
+
+    await this.notifications.notifyUsers(
+      'FRIEND_RSVP_CANCELLED',
+      {
+        screeningId,
+        filmTitle: screening.filmTitle,
+        startsAt: screening.startsAt.toISOString(),
+      },
+      userId,
+      friendships.map((f) => f.friendId),
+    );
+
     return { isGoing: false };
   }
 }
