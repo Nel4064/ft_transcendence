@@ -14,6 +14,7 @@ import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
 import Trailer from '../../components/Trailer/Trailer'
 import { useDateLocale } from '../../utils/dateLocale'
+import { getLocalizedValue } from '../../utils/localizedValue'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
 import AddToCalendar from '../../components/AddToCalendar/AddToCalendar'
 import ToggleButton from '../../components/ToggleButton/ToggleButton'
@@ -40,17 +41,13 @@ function ScreenDetailsPage() {
     const [screening, setScreening] = useState<Screening | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
-    const currentLang = i18n.language?.split('-')[0] || 'en'
     const dateLocale = useDateLocale()
 
-    const pickLang = (map?: Record<string, string> | null) =>
-        map?.[currentLang] || (currentLang === 'zh' ? map?.zh : undefined)
-
     const displayTitle = screening
-        ? (pickLang(screening.titleTranslations) || screening.filmTitle)
+        ? getLocalizedValue(screening.titleTranslations, i18n.language, screening.filmTitle)
         : ''
     const displaySynopsis = screening
-        ? (pickLang(screening.synopsisTranslations) || screening.synopsis)
+        ? getLocalizedValue(screening.synopsisTranslations, i18n.language, screening.synopsis ?? '') || null
         : null
 
     useEffect(() => {
