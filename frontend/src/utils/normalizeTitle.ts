@@ -75,9 +75,19 @@ export function decodeEntities(s: string): string {
 	return s.replace(ENTITY_PATTERN, decodeOneEntity)
 }
 
-// Feed title → what we display, group cards by, and store on pick.
-// Decode first, then uppercase: uppercasing first would turn "&rsquo;" into
-// "&RSQUO;", which no longer matches any entity.
+// function toTitleCase(s: string): string {
+// 	return s
+// 		.toLowerCase()
+// 		.replace(/(^|[\s\-'’(«"])(\p{L})/gu, (_, separator: string, letter: string) => separator + letter.toUpperCase())
+// }
+
+// // Feed title → what we display, group cards by, and store on pick.
+// // Decode first, then uppercase: uppercasing first would turn "&rsquo;" into
+// // "&RSQUO;", which no longer matches any entity.
+// export function normalizeTitle(title: string): string {
+// 	return toTitleCase(decodeEntities(title).trim())
+// }
+
 export function normalizeTitle(title: string): string {
 	return decodeEntities(title).trim().toUpperCase()
 }
