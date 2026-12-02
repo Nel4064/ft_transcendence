@@ -7,6 +7,7 @@ import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
 import { FEED_URL } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
+import { getScreenings, pickScreening, removeScreening, translateMovie } from '../../api/screenings'
 import { useDialog } from '../../context/DialogContext'
 import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
@@ -65,20 +66,14 @@ function MovieDetailsPage() {
 
 		try {
 			if (created.has(key)) {
-				await apiFetch(`/screenings/${actualCineId}/${encodeURIComponent(s.showid)}`, { method: 'DELETE' })
+				await removeScreening(apiFetch, actualCineId, s.showid)
 				setCreated((prev) => {
 					const next = new Set(prev)
 					next.delete(key)
 					return next
 				})
 			} else {
-				await apiFetch('/screenings', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json'
-					},
-					body: JSON.stringify({ cineid: actualCineId, showid: s.showid }),
-				})
+				await pickScreening(apiFetch, actualCineId, s.showid)
 				setCreated((prev) => new Set(prev).add(key))
 			}
 		} catch (err) {
@@ -87,7 +82,7 @@ function MovieDetailsPage() {
 	}
 
 	useEffect(() => {
-		apiFetch('/screenings')
+		getScreenings(apiFetch)
 			.then((list: { externalCinemaId?: number | null, externalShowId?: string | number }[]) =>
 				setCreated(new Set(list.map((e) => `${e.externalCinemaId ?? 0}-${String(e.externalShowId ?? '')}`)))
 			)
@@ -113,12 +108,7 @@ function MovieDetailsPage() {
 		if (!first?.filmtitle) return
 
 		const rawSynopsis = first.filmstoryline && first.filmstoryline !== 'null' ? first.filmstoryline : ''
-		const params = new URLSearchParams({
-			title: first.filmtitle,
-			synopsis: rawSynopsis,
-		})
-
-		apiFetch(`/screenings/translate?${params.toString()}`)
+		translateMovie(apiFetch, first.filmtitle, rawSynopsis)
 			.then((data: MovieTranslations) => setTranslations(data))
 			.catch(() => setTranslations(null))
 	}, [screenings])
