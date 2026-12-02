@@ -401,7 +401,7 @@
     "empty": "未找到符合条件的用户。",
     "confirm": {
       "makeAdmin": "确定要将该用户提升为管理员吗？",
-      "remove": "确定要将该用户永久移出俱乐部吗？",
+      "remove": "确定要永久移除该用户吗？其账户及所有数据都将被删除。",
       "ban": "确定要封禁该用户吗？",
       "unban": "确定要解封该用户吗？",
       "resign": "确定要取消自己的管理员权限吗？之后你将无法访问此管理面板。"
@@ -424,6 +424,7 @@
       "friendRequest": "<b>{{actor}}</b> 向你发送了好友请求",
       "friendAccepted": "<b>{{actor}}</b> 接受了你的好友请求",
       "friendRsvp": "<b>{{actor}}</b> 将参加 <b>{{film}}</b> ({{date}})",
+      "friendRsvpCancelled": "<b>{{actor}}</b> 不再参加 <b>{{film}}</b> ({{date}})",
       "unknown": "新的未知通知"
     }
   },

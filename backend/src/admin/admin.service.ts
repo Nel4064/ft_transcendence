@@ -1,11 +1,14 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Role } from '@generated/prisma/client';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class AdminService {
-    constructor(private readonly prisma: PrismaService) { }
-
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly usersService: UsersService,
+    ) { }
     async getAllMembersForAdmin() {
         const now = new Date();
 
@@ -98,37 +101,13 @@ export class AdminService {
         });
     }
 
-    // GDPR-TODO: disabled until the GDPR implementation (ban / remove member)
-    /*
     async removeMember(currentAdminId: string, targetUserId: string) {
-        // 1. 防止管理员删除自己
-        if (currentAdminId === targetUserId) {
-            throw new BadRequestException('You cannot remove yourself');
-        }
-
-        // 2. 检查目标用户是否存在
-        const targetUser = await this.prisma.user.findUnique({
-            where: { id: targetUserId },
-            select: { id: true, role: true },
-        });
-
-        if (!targetUser) {
-            throw new NotFoundException('User not found');
-        }
-
-        // 3. 保护同级管理员不被删除
-        if (targetUser.role === 'ADMIN') {
-            throw new ForbiddenException('Cannot remove another admin');
-        }
-
-        // 4. 从数据库删除该用户
-        await this.prisma.user.delete({
-            where: { id: targetUserId },
-        });
-
-        return { message: 'User removed successfully', id: targetUserId };
+        if (currentAdminId === targetUserId) throw new BadRequestException('You cannot remove yourself');
+        const target = await this.prisma.user.findUnique({ where: { id: targetUserId }, select: { role: true } });
+        if (!target) throw new NotFoundException('User not found');
+        if (target.role === Role.ADMIN) throw new ForbiddenException('Cannot remove another admin');
+        return this.usersService.deleteAccount(targetUserId); // same cleanup as GDPR
     }
-    */
 
     async resignAdmin(currentAdminId: string, targetUserId: string) {
         // 1. 只能辞去自己的管理员权限，不能通过此接口降级别人

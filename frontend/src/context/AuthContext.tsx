@@ -7,6 +7,12 @@ import {
 } from 'react'
 import i18n from '../i18n'
 
+const TOKEN_KEY = 'jwt_token';
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const saveToken = (token: string) => localStorage.setItem(TOKEN_KEY, token);
+export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
 export type User = {
   id: string
   username: string
@@ -61,7 +67,7 @@ export async function apiFetch(
   path: string,
   options: RequestInit = {},
 ): Promise<any> {
-  const token = localStorage.getItem('token') || localStorage.getItem('jwt_token')
+  const token = getToken()
   const url = `${API_BASE_URL}${normalizeApiPath(path)}`
 
   const headers = new Headers(options.headers)
@@ -174,8 +180,7 @@ export function AuthProvider({
         const urlToken = params.get('token')
 
         if (urlToken) {
-          localStorage.setItem('token', urlToken)
-          localStorage.setItem('jwt_token', urlToken)
+          saveToken(urlToken)
 
           params.delete('token')
           const query = params.toString()
@@ -189,7 +194,7 @@ export function AuthProvider({
           )
         }
 
-        const activeToken = localStorage.getItem('token') || localStorage.getItem('jwt_token')
+        const activeToken = getToken()
         if (!activeToken) {
           return
         }
@@ -201,9 +206,7 @@ export function AuthProvider({
           setUser(syncedUser)
         }
       } catch (error) {
-        localStorage.removeItem('token')
-        localStorage.removeItem('jwt_token')
-
+        clearToken()
         if (!cancelled) {
           setUser(null)
           console.error('Failed to load current user:', error)
@@ -256,8 +259,7 @@ export function AuthProvider({
       throw new Error('Login response did not contain an access token')
     }
 
-    localStorage.setItem('token', accessToken)
-    localStorage.setItem('jwt_token', accessToken)
+    saveToken(accessToken)
 
     try {
       const profile = await apiFetch('/users/me')
@@ -266,8 +268,7 @@ export function AuthProvider({
       setUser(syncedUser)
       return syncedUser
     } catch (error) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('jwt_token')
+      clearToken()
       setUser(null)
       throw error
     }
@@ -296,28 +297,21 @@ export function AuthProvider({
       console.error('Unexpected 2FA response:', data)
       throw new Error('2FA response did not contain an access token')
     }
-
-    localStorage.setItem('token', accessToken)
-    localStorage.setItem('jwt_token', accessToken)
-
+    saveToken(accessToken)
     try {
       const profile = await apiFetch('/users/me')
       const syncedUser = await applyPreferredLanguage(getUser(profile))
-
       setUser(syncedUser)
       return syncedUser
     } catch (error) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('jwt_token')
+      clearToken()
       setUser(null)
       throw error
     }
   }
 
   function logout() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('jwt_token')
-    localStorage.removeItem('temp_token')
+    clearToken()
     setUser(null)
   }
 

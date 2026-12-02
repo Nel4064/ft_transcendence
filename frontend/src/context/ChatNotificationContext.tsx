@@ -8,7 +8,7 @@ import {
     type ReactNode,
 } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import { useAuth } from './AuthContext';
+import { getToken, useAuth } from './AuthContext';
 import type { Message } from '../components/Chat/ChatWindow';
 
 type ChatTargetType = 'DIRECT' | 'EVENT';
@@ -128,7 +128,7 @@ export function ChatNotificationProvider({ children }: { children: ReactNode }) 
         void fetchInitialUnread();
 
         // 2. 建立 /chat WebSocket 连接监听实时新消息
-        const token = localStorage.getItem('token') || localStorage.getItem('jwt_token');
+        const token = getToken();
         const nextSocket = io('/chat', {
             auth: { token: token ? `Bearer ${token}` : '' },
         });

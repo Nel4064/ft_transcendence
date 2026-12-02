@@ -281,6 +281,7 @@ export default function FriendsManager() {
                         <Input
                             size="md"
                             type="text"
+                            autoComplete="off"
                             value={searchKeyword}
                             onChange={(e) => {
                                 const val = e.target.value;
