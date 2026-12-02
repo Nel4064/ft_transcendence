@@ -8,8 +8,8 @@ and SIL OFL 1.1 for fonts.
 
 ### Cinema screenings feed
 - Provider: SCARE (Syndicat des Cinémas d'Art, de Répertoire et d'Essai), via its open data portal datacinesindes.fr
-- Licence: none specified (checked 2026-11-12, `license: null` in the dataset metadata). Permission to be requested to SCARE.
-- Link: https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines
+- Licence: none specified (checked 2026-11-12, `license: null` in the dataset metadata).
+- Link: https://datacinesindes.fr
 - API: https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines
 
 ### Movie translations (TMDB)
@@ -42,7 +42,7 @@ and SIL OFL 1.1 for fonts.
 - Licence: MIT
 - Link: https://tabler.io/icons/icon/map-pin
 
-### `frontend/src/assets/chair-director.png` and `frontend/src/public/chair-director.svg'
+### `frontend/src/assets/chair-director.png` and `frontend/public/chair-director.svg`
 - Author / Source: Tabler Icons by Paweł Kuna (codecalm), icon "chair-director"
 - Licence: MIT
 - Link: https://tabler.io/icons/icon/chair-director
@@ -91,6 +91,16 @@ and SIL OFL 1.1 for fonts.
 - Author / Source: Tabler Icons by Paweł Kuna (codecalm), icon "bolt"
 - Licence: MIT
 - Link: https://tabler.io/icons/icon/bolt
+
+### `frontend/src/assets/menu-2.png`
+- Author / Source: Tabler Icons by Paweł Kuna (codecalm), icon "menu-2"
+- Licence: MIT
+- Link: https://tabler.io/icons/icon/menu-2
+
+### `frontend/src/assets/x.png`
+- Author / Source: Tabler Icons by Paweł Kuna (codecalm), icon "x"
+- Licence: MIT
+- Link: https://tabler.io/icons/icon/x
 
 ### `frontend/src/assets/default-movie.jpg`
 - Author / Source: StockSnap.io, photo "camera vintage"
