@@ -9,5 +9,6 @@ import { MailModule } from '../mail/mail.module';
     imports: [PrismaModule, MailModule, AuthModule],
     controllers: [UsersController],
     providers: [UsersService],
+    exports: [UsersService],
 })
 export class UsersModule {}
