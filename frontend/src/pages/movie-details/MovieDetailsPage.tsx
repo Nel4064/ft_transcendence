@@ -5,7 +5,7 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
-import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE } from '../../components/movies/feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE, MAX_RUNTIME_MINUTES } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
 import { getScreenings, pickScreening, removeScreening, translateMovie } from '../../api/screenings'
 import { useDialog } from '../../context/DialogContext'
@@ -187,7 +187,7 @@ function MovieDetailsPage() {
 								<dd className="inline text-text-muted">{cast}</dd>
 							</div>
 						)}
-						{minutes > 0 && (
+						{minutes > 0 && minutes < MAX_RUNTIME_MINUTES && (
 							<div>
 								<dt className="inline font-bold text-text">{t('movieDetails.duration')} </dt>
 								<dd className="inline text-text-muted">{formatRuntime(minutes)}</dd>
