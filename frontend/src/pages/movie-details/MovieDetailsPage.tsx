@@ -13,6 +13,7 @@ import BackButton from '../../components/BackButton/BackButton'
 import Button from '../../components/button/Button'
 import Icon from '../../components/Icon/Icon'
 import Loader from '../../components/Loader/Loader'
+import EmptyState from '../../components/EmptyState/EmptyState'
 import Heading from '../../components/Heading/Heading'
 import Trailer from '../../components/Trailer/Trailer'
 
@@ -47,6 +48,8 @@ function MovieDetailsPage() {
 	const { alert } = useDialog()
 	const { title = '' } = useParams()
 	const [screenings, setScreenings] = useState<Screening[]>([])
+	const [loaded, setLoaded] = useState(false)
+	const [feedError, setFeedError] = useState(false)
 	const [created, setCreated] = useState<Set<string>>(new Set())
 	const [translations, setTranslations] = useState<MovieTranslations | null>(null)
 
@@ -90,6 +93,8 @@ function MovieDetailsPage() {
 	}, [])
 
 	useEffect(() => {
+		setLoaded(false)
+		setFeedError(false)
 		const now = new Date()
 		const end = new Date(now.getTime() + DAYS_AHEAD * 24 * 3600 * 1000)
 		const url = `${FEED_URL}?size=${FEED_SIZE}&sort=showstart&cinecp_starts=${FEED_POSTCODE}` +
@@ -103,7 +108,9 @@ function MovieDetailsPage() {
 			.catch((err) => {
 				console.error('Failed to load feed:', err)
 				setScreenings([])
+				setFeedError(true)
 			})
+			.finally(() => setLoaded(true))
 	}, [title])
 
 	// 拿到电影信息后，向后端请求 TMDB 多语言翻译
@@ -129,11 +136,19 @@ function MovieDetailsPage() {
 		</div>
 	)
 
-	if (screenings.length === 0)
+	if (!loaded)
 		return (
 			<main className="max-w-[1000px] mx-auto py-12 px-10">
 				{backButton}
 				<Loader />
+			</main>
+		)
+
+	if (screenings.length === 0)
+		return (
+			<main className="max-w-[1000px] mx-auto py-12 px-10">
+				{backButton}
+				<EmptyState message={feedError ? t('movieDetails.errors.feedFailed') : t('movieDetails.noScreenings')} />
 			</main>
 		)
 
