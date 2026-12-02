@@ -23,7 +23,7 @@ function EditProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [error, setError] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
+  const [successKey, setSuccessKey] = useState('')
 
   // Refill the form when the logged-in user is loaded or updated
   useEffect(() => {
@@ -36,9 +36,6 @@ function EditProfilePage() {
 
   function handleLanguageSelect(nextLanguage: string) {
     setLanguage(nextLanguage)
-    const nextLang = nextLanguage.toLowerCase()
-    localStorage.setItem('i18nextLng', nextLang)
-    void i18n.changeLanguage(nextLang)
   }
 
   // Live checks: the user can keep typing, the field turns red with a message
@@ -48,7 +45,7 @@ function EditProfilePage() {
   async function handleUpdateProfile(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    setSuccessMsg('')
+    setSuccessKey('')
     // Client-side check, translated (the backend checks the same rules again)
     if (displayName.trim().length < 1 || nameTooLong) {
       setError(t('profile.edit.displayNameLength', { max: MAX_DISPLAY_NAME_LENGTH }))
@@ -69,7 +66,7 @@ function EditProfilePage() {
       localStorage.setItem('i18nextLng', nextLang)
       await i18n.changeLanguage(nextLang)
 
-      setSuccessMsg(t('profile.messages.updateSuccess', 'Profile updated.'))
+      setSuccessKey('profile.messages.updateSuccess')
     } catch (err: any) {
       setError(err.message || t('profile.messages.updateFailed', 'Failed to update profile'))
     }
@@ -81,7 +78,7 @@ function EditProfilePage() {
     if (!file) return
 
     setError('')
-    setSuccessMsg('')
+    setSuccessKey('')
     setUploading(true)
     try {
       const formData = new FormData()
@@ -97,7 +94,7 @@ function EditProfilePage() {
       if (!res.ok) throw new Error(data.message || t('profile.messages.uploadFailed', 'Failed to upload photo'))
 
       setUser(data.user)
-      setSuccessMsg(t('profile.messages.uploadPhotoSuccess', 'Photo updated.'))
+      setSuccessKey('profile.messages.uploadPhotoSuccess')
     } catch (err: any) {
       setError(err.message || t('profile.messages.uploadFailed', 'Failed to upload photo'))
     } finally {
@@ -116,7 +113,7 @@ function EditProfilePage() {
 
         <Card padding="lg" className="flex flex-col gap-6">
           {error && <Message tone="danger">{error}</Message>}
-          {successMsg && <Message tone="success">{successMsg}</Message>}
+          {successKey && <Message tone="success">{t(successKey)}</Message>}
           <div className="flex items-center gap-4">
             <Avatar size={130} />
             <Button variant="primary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
