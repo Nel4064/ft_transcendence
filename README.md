@@ -6,7 +6,9 @@
 
 CineClub is a real-time web platform for a local cinema club. It brings real screening listings from [datacinesindes.fr](https://datacinesindes.fr/) into one place, where organisers curate the club's schedule and members coordinate what to see together.
 
-Members can browse screenings, RSVP, see which friends are attending, chat, manage their profiles, and export their selected screenings as standard `.ics` calendar files. Organisers can curate the club schedule and manage member accounts. The application is built as a typed TypeScript monorepo and runs in containers behind an HTTPS reverse proxy.
+Members can browse screenings, RSVP, see which friends are attending, chat, manage their profiles, and export their selected screenings as standard `.ics` calendar files. Organisers can curate the club schedule and manage member accounts.
+
+The application is built as a typed TypeScript monorepo and runs in containers behind an HTTPS reverse proxy.
 
 ## Table of Contents
 
@@ -34,7 +36,7 @@ Members can browse screenings, RSVP, see which friends are attending, chat, mana
 
 ## Project Management
 
-The team used regular meetings, tracked in the Meeting Notes, from the kick-off early September through the final preparation period in early December. Meetings were generally weekly during active implementation, with additional short-interval syncs when decisions or deadlines required them. The team used Discord for one-to-one and group communication, and Notion for meeting notes, decisions, resources, and lessons learned.
+The team used regular meetings, tracked in Meeting Notes, from the kick-off early September through the final preparation period in early December. Meetings were generally weekly during active implementation, with additional short-interval syncs when decisions or deadlines required them. The team used Discord for one-to-one and group communication, and Notion for meeting notes, decisions, resources, and lessons learned.
 
 A GitHub Project board and ticket workflow were introduced in the final weeks. GitHub Issue Templates standardised `fix`, `feat`, and `PR-review follow-up` tickets with priority levels.
 
@@ -62,7 +64,7 @@ The team integrated work through feature branches and pull requests, with collab
 
 ## Modules and Points
 
-The team selected and reports completion of the following modules. Major modules are worth 2 points and Minor modules are worth 1 point. **Total: 21 points** (the required minimum is 14).
+The team selected and reports completion of the following modules. Major modules are worth 2 points and Minor modules are worth 1 point. **Total: 21 points**.
 
 | Category | Selected module | Type / points | Implementation | Contributors |
 |---|---|---:|---|---|
