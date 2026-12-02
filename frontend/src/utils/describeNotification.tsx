@@ -49,6 +49,14 @@ export function describeNotification(n: NotificationItem, locale: string) {
 					components={{ b: <strong /> }}
 				/>
 			)
+		case 'FRIEND_RSVP_CANCELLED':
+			return (
+				<Trans
+					i18nKey="notifications.types.friendRsvpCancelled"
+					values={{ actor: actorName, film: filmTitle, date }}
+					components={{ b: <strong /> }}
+				/>
+			)
 		default:
 			return <Trans i18nKey="notifications.types.unknown" />
 	}
