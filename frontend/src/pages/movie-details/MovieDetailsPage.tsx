@@ -38,8 +38,7 @@ type MovieTranslations = {
 }
 
 const posterClass = "w-64 shrink-0 self-start rounded-md shadow-card"
-const synopsisClass = "text-body text-text-muted"Here is the evaluation sheet with today's comment. Look for your name and open action.
-https://docs.google.com/spreadsheets/d/11aXZbEvvbDK_NMXI7hD3JbH5SmTN4H7md33Kgxk9PuA/edit?gid=0#gid=0
+const synopsisClass = "text-body text-text-muted"
 const rowClass = "flex items-center justify-between gap-4 p-4 bg-surface border border-border rounded-lg shadow-card"
 const boxClass = "p-4 bg-surface border border-border rounded-lg shadow-card"
 
