@@ -101,14 +101,10 @@ function ScreenDetailsPage() {
                 totalGoingCount: newIsGoing ? currentCount - 1 : currentCount + 1
             })
 
-            const errText = String(error?.message || error)
-            const isNotFound = error?.status === 404 || errText.includes('404') || errText.includes('Not Found') || errText.includes("La séance n'est plus disponible")
-            const isBadRequest = error?.status === 400 || errText.includes('passée')
-
-            if (isNotFound) {
+            if (error?.status === 404) {
                 await alert(t('screeningDetails.errors.notFound'), { tone: 'error' })
                 navigate('/screenings')
-            } else if (isBadRequest) {
+            } else if (error?.status === 400) {
                 alert(t('screeningDetails.errors.pastSession'), { tone: 'error' })
             } else {
                 alert(t('screeningDetails.errors.saveFailed'), { tone: 'error' })

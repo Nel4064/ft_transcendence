@@ -38,7 +38,7 @@ export class ScreeningsController {
   async findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     const screening = await this.screenings.findOne(id, req.user.userId);
     if (!screening) {
-      throw new NotFoundException("Séance introuvable");
+      throw new NotFoundException("Screening not found");
     }
     return screening;
   }
