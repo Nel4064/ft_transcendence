@@ -63,6 +63,7 @@ function SelectMoviesPage() {
 	function handleFilterChange(nextFilter: string) {
 		setFilter(nextFilter)
 		setSearchTerm('')
+		setSort('')
 	}
 
 	function handleSearch() {
@@ -146,17 +147,21 @@ function SelectMoviesPage() {
 					<option value="title">{t('selectMovies.filters.title')}</option>
 					<option value="cinema">{t('selectMovies.filters.cinema')}</option>
 					<option value="date">{t('selectMovies.filters.date')}</option>
-					{/* <option value="genre">{t('selectMovies.filters.genre')}</option>  */}
+					<option value="genre">{t('selectMovies.filters.genre')}</option>
 				</Select>
-				
-				<Select size="xl" 
-						value={sort} 
-						onChange={(e) => setSort(e.target.value)} 
-						className="w-full sm:w-auto cursor-pointer">
-					<option value="default">{t('Default')}</option>
-					<option value="az">A to Z</option>
-					<option value="za">Z to A</option>
-				</Select>
+
+				{filter === 'title' && (
+					<Select
+						size="xl"
+						value={sort}
+						onChange={(e) => setSort(e.target.value)}
+						className="w-full sm:w-auto cursor-pointer"
+					>
+						<option value="default">{t('Default')}</option>
+						<option value="az">A to Z</option>
+						<option value="za">Z to A</option>
+					</Select>
+				)}
 
 				<Button variant="admin" size="lg" onClick={handleSearch}>
 					{t('selectMovies.searchButton')}
