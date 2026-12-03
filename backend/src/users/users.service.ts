@@ -35,6 +35,8 @@ async getUserPublicProfile(userId: string) {
         displayName: true,
         avatarUrl: true,
         bio: true,
+        role: true,
+        language: true,
         createdAt: true,
       },
     });
