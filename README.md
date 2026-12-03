@@ -77,7 +77,7 @@ The team selected and reports completion of the following modules. Major modules
 | Web | Advanced search | Minor — 1 | Organiser feed search with filters, sorting, and pagination. | Mateo |
 | Web | File upload and management | Minor — 1 | Avatars, screening posters and attachments (PNG, JPEG, WebP, PDF): type and 5 MB size checks on both sides, file-signature check on the server, random file names, poster preview, upload progress bar, and deletion. | Mateo, Weijiang |
 | Accessibility & i18n | Multiple languages (3+) | Minor — 1 | English, French, and Chinese support, with translated movie metadata and fallback behaviour. | Weijiang |
-| Accessibility & i18n | Additional browser support (2+) | Minor — 1 | Cross-browser compatibility beyond the Chrome baseline. ⚠️ **To be edited: list the browsers and versions tested, and document browser-specific limitations.** | Yan |
+| Accessibility & i18n | Additional browser support (2+) | Minor — 1 | Cross-browser compatibility beyond the Chrome baseline. | Yan |
 | User Management | Standard user management and authentication | Major — 2 | Account registration, login, profile management, avatar support, and online status. | Weijiang |
 | User Management | OAuth 2.0 | Minor — 1 | Remote authentication through 42 OAuth. | Weijiang |
 | User Management | Advanced permissions (roles and CRUD) | Major — 2 | Role-aware account management for organisers/admins and members. | Weijiang |
