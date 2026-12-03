@@ -26,17 +26,26 @@ export class UsersService {
     });
   }
 
-  async getUserPublicProfile(userId: string) {
+async getUserPublicProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        avatarUrl: true,
+        bio: true,
+        role: true,
+        language: true,
+        createdAt: true,
+      },
     });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    const { passwordHash, twoFactorSecret, email, ...publicProfile } = user;
-    return publicProfile;
+    return user;
   }
 
   async getProfile(userId: string) {

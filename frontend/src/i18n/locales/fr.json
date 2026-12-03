@@ -395,10 +395,10 @@
       "upcoming": "{{count}} à venir"
     },
     "actions": {
-      "resign": "Renoncer aux droits d'admin",
-      "cannotEditCoAdmin": "Impossible de modifier un co-admin",
+      "resign": "Démissionner",
+      "cannotEditCoAdmin": "",
       "unban": "Débannir",
-      "makeAdmin": "Nommer Admin",
+      "makeAdmin": "Promouvoir",
       "ban": "Bannir",
       "remove": "Supprimer"
     },

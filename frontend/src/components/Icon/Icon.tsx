@@ -34,7 +34,14 @@ type IconProps = {
 }
 
 function Icon({ name, size = 20 }: IconProps) {
-    return <img src={icons[name]} width={size} height={size} alt="" aria-hidden />
+    return <img 
+        src={icons[name]} 
+        width={size} 
+        height={size}
+        style={{ width: size, height: size }}
+        className="shrink-0"
+        alt="" 
+        aria-hidden />
 }
 
 export default Icon
