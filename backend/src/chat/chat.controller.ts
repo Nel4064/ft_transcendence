@@ -1,8 +1,17 @@
 import { Controller, Post, Get, Param, Body, UseGuards, Request, ParseUUIDPipe, UsePipes, ValidationPipe, Query } from '@nestjs/common';
+import { IsEnum, IsUUID } from 'class-validator';
 import { ChatService } from './chat.service';
 import { SendMessageDto, SendGroupMessageDto } from './dto/chat.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ChatType } from '@generated/prisma/enums';
+
+export class MarkReadDto {
+	@IsEnum(ChatType)
+	type!: ChatType;
+
+	@IsUUID()
+	targetId!: string;
+}
 
 @Controller('chat')
 @UseGuards(JwtAuthGuard)
@@ -49,12 +58,13 @@ export class ChatController {
 	}
 
 	@Post('read')
+	@UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
 	async markRead(
 		@Request() req: any,
-		@Body() body: { type: ChatType; targetId: string },
+		@Body() dto: MarkReadDto,
 	) {
 		const userId = req.user?.userId ?? req.user?.id ?? req.user?.sub;
-		await this.chatService.markConversationRead(userId, body.type, body.targetId);
+		await this.chatService.markConversationRead(userId, dto.type, dto.targetId);
 		return { ok: true };
 	}
 

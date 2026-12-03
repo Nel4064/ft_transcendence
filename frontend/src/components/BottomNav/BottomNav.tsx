@@ -1,8 +1,8 @@
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-const navClass = "flex justify-around py-3 border-t border-border bg-surface"
-const linkClass = "text-control text-text-muted transition-colors duration-300 [&.active]:text-brand [&.active]:font-bold"
+const navClass = "flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 py-3 text-center border-t border-border bg-surface sm:justify-around"
+const linkClass = "text-small sm:text-control text-text-muted ..."
 
 function BottomNav() {
 	const { t } = useTranslation()

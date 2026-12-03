@@ -395,7 +395,7 @@
       "upcoming": "{{count}} Upcoming"
     },
     "actions": {
-      "resign": "Give up admin rights",
+      "resign": "Resign",
       "cannotEditCoAdmin": "Cannot edit co-admin",
       "unban": "Unban",
       "makeAdmin": "Make Admin",

@@ -119,12 +119,12 @@ function ScreenDetailsPage() {
     }
 
     if (isLoading) {
-        return <main className="py-12 px-10"><Loader /></main>
+        return <main className="py-12 px-4 sm:px-10"><Loader /></main>
     }
 
     if (!screening) {
         return (
-            <main className="py-12 px-10 flex flex-col items-center justify-center text-center">
+            <main className="py-12 px-4 sm:px-10 flex flex-col items-center justify-center text-center">
                 <h2 className="text-xl font-bold text-text mb-2">{t('screeningDetails.unavailable.heading')}</h2>
                 <p className="text-text-muted mb-4">{t('screeningDetails.unavailable.message')}</p>
                 <Button variant="primary" onClick={() => navigate('/screenings')}>
@@ -148,7 +148,7 @@ function ScreenDetailsPage() {
     )
 
     return (
-        <main className="max-w-[1000px] mx-auto py-12 px-10">
+        <main className="max-w-[1000px] mx-auto py-12 px-4 sm:px-10">
             <div className="mb-6">
                 <BackButton label={t('screeningDetails.back', 'Back')} onClick={handleBack} />
             </div>
