@@ -1,9 +1,5 @@
-<<<<<<< Updated upstream
-import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, ParseUUIDPipe } from '@nestjs/common';
-=======
-import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, ParseUUIDPipe, UsePipes, ValidationPipe } from '@nestjs/common';
 import { IsString, MaxLength } from 'class-validator';
->>>>>>> Stashed changes
 import { ScreeningsService } from './screenings.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';

@@ -22,6 +22,7 @@ import { MailService } from '../mail/mail.service';
 import { memberRemovedMail } from '../mail/mail-templates';
 import { UpdateRoleDto } from './dto/update-role.dto';
 
+
 @Controller('admin')
 export class AdminController {
     private readonly logger = new Logger(AdminController.name);
@@ -42,19 +43,11 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async updateMemberRole(
-<<<<<<< Updated upstream
         @Param('id', ParseUUIDPipe) targetUserId: string,
         @Body() dto: UpdateRoleDto,
-        @Req() req: any,
-    ) {
-        return this.adminService.updateUserRole(req.user.id, targetUserId, dto.role);
-=======
-        @Param('id') targetUserId: string,
-        @Body('role') role: 'ADMIN' | 'USER',
         @Req() req: AuthenticatedRequest,
     ) {
-        return this.adminService.updateUserRole(req.user.userId, targetUserId, role);
->>>>>>> Stashed changes
+        return this.adminService.updateUserRole(req.user.userId, targetUserId, dto.role);
     }
 
     @Delete(':id')
@@ -89,13 +82,8 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async resignAdmin(
-<<<<<<< Updated upstream
         @Param('id', ParseUUIDPipe) targetUserId: string,
-        @Req() req: any,
-=======
-        @Param('id') targetUserId: string,
         @Req() req: AuthenticatedRequest,
->>>>>>> Stashed changes
     ) {
         return this.adminService.resignAdmin(req.user.userId, targetUserId);
     }
