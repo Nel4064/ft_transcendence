@@ -42,11 +42,19 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async updateMemberRole(
+<<<<<<< Updated upstream
         @Param('id', ParseUUIDPipe) targetUserId: string,
         @Body() dto: UpdateRoleDto,
         @Req() req: any,
     ) {
         return this.adminService.updateUserRole(req.user.id, targetUserId, dto.role);
+=======
+        @Param('id') targetUserId: string,
+        @Body('role') role: 'ADMIN' | 'USER',
+        @Req() req: AuthenticatedRequest,
+    ) {
+        return this.adminService.updateUserRole(req.user.userId, targetUserId, role);
+>>>>>>> Stashed changes
     }
 
     @Delete(':id')
@@ -81,11 +89,15 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async resignAdmin(
+<<<<<<< Updated upstream
         @Param('id', ParseUUIDPipe) targetUserId: string,
         @Req() req: any,
+=======
+        @Param('id') targetUserId: string,
+        @Req() req: AuthenticatedRequest,
+>>>>>>> Stashed changes
     ) {
-        const currentAdminId = req.user.userId ?? req.user.id;
-        return this.adminService.resignAdmin(currentAdminId, targetUserId);
+        return this.adminService.resignAdmin(req.user.userId, targetUserId);
     }
 
     // TODO: disabled until implementation decision

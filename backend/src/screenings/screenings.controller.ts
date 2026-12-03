@@ -1,4 +1,9 @@
+<<<<<<< Updated upstream
 import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, ParseUUIDPipe } from '@nestjs/common';
+=======
+import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, UsePipes, ValidationPipe } from '@nestjs/common';
+import { IsString, MaxLength } from 'class-validator';
+>>>>>>> Stashed changes
 import { ScreeningsService } from './screenings.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
@@ -10,6 +15,12 @@ import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { screeningUploadOptions } from './screening-upload.config';
 import { MulterErrorFilter } from '../users/multer-error.filter';
 import { PickScreeningDto } from './dto/pick-screening.dto';
+
+class UnpickParamsDto {
+  @IsString()
+  @MaxLength(20)
+  showid!: string;
+}
 
 @Controller('screenings')
 export class ScreeningsController {
@@ -93,7 +104,12 @@ export class ScreeningsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @Delete(':cineid/:showid')
-  unpick(@Req() req: AuthenticatedRequest, @Param('cineid', ParseIntPipe) cineid: number, @Param('showid') showid: string) {
-    return this.screenings.unpick(cineid, showid, req.user.userId);
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  unpick(
+    @Req() req: AuthenticatedRequest,
+    @Param('cineid', ParseIntPipe) cineid: number,
+    @Param() params: UnpickParamsDto,
+  ) {
+    return this.screenings.unpick(cineid, params.showid, req.user.userId);
   }
 }
