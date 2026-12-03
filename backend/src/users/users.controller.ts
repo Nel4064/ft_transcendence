@@ -6,7 +6,6 @@ import {
   Param,
   Patch,
   Post,
-  Delete,
   Req,
   UseGuards,
   UseFilters,
@@ -16,6 +15,7 @@ import {
   HttpCode,
   HttpStatus,
   ServiceUnavailableException,
+  ParseUUIDPipe
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -167,7 +167,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  async getUserPublicProfile(@Param('id') id: string) {
+  async getUserPublicProfile(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.getUserPublicProfile(id);
   }
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, ParseUUIDPipe } from '@nestjs/common';
 import { ScreeningsService } from './screenings.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
@@ -35,7 +35,7 @@ export class ScreeningsController {
 
   @UseGuards(JwtAuthGuard)
   @Get(':id')
-  async findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+  async findOne(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     const screening = await this.screenings.findOne(id, req.user.userId);
     if (!screening) {
       throw new NotFoundException("Séance introuvable");
@@ -45,14 +45,14 @@ export class ScreeningsController {
 
   @UseGuards(JwtAuthGuard)
   @Put(':id/rsvp')
-  addRsvp(@Param('id') screeningId: string, @Req() req: AuthenticatedRequest) {
+  addRsvp(@Param('id', ParseUUIDPipe) screeningId: string, @Req() req: AuthenticatedRequest) {
     // 对应 service 里需要新建一个 addRsvp 方法 (里面用 upsert)
     return this.screenings.addRsvp(req.user.userId, screeningId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id/rsvp')
-  removeRsvp(@Param('id') screeningId: string, @Req() req: AuthenticatedRequest) {
+  removeRsvp(@Param('id', ParseUUIDPipe) screeningId: string, @Req() req: AuthenticatedRequest) {
     return this.screenings.removeRsvp(req.user.userId, screeningId);
   }
 
@@ -72,7 +72,7 @@ export class ScreeningsController {
     screeningUploadOptions,
   ))
   uploadFiles(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @UploadedFiles() files: { poster?: Express.Multer.File[]; attachment?: Express.Multer.File[] },
   ) {
     return this.screenings.saveFiles(id, files);
@@ -82,7 +82,7 @@ export class ScreeningsController {
   @Roles(Role.ADMIN)
   @Delete(':id/files/:kind')
   removeFile(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Param('kind') kind: string,
     @Query('url') url?: string,
   ) {

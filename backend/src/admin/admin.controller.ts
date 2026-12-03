@@ -9,6 +9,7 @@ import {
     Post,
     Req,
     UseGuards,
+    ParseUUIDPipe
 } from '@nestjs/common';
 
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
@@ -40,7 +41,7 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async updateMemberRole(
-        @Param('id') targetUserId: string,
+        @Param('id', ParseUUIDPipe) targetUserId: string,
         @Body('role') role: 'ADMIN' | 'USER',
         @Req() req: any,
     ) {
@@ -51,7 +52,7 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async removeMember(
-        @Param('id') targetUserId: string,
+        @Param('id', ParseUUIDPipe) targetUserId: string,
         @Req() req: AuthenticatedRequest,
     ) {
         const adminId = req.user.userId;
@@ -79,7 +80,7 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async resignAdmin(
-        @Param('id') targetUserId: string,
+        @Param('id', ParseUUIDPipe) targetUserId: string,
         @Req() req: any,
     ) {
         const currentAdminId = req.user.userId ?? req.user.id;

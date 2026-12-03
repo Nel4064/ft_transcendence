@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Delete, Param, Body, Req, UseGuards, Query } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Param, Body, Req, UseGuards, Query,  ParseUUIDPipe} from '@nestjs/common';
 import type { Request } from 'express';
 import { FriendService } from './friend.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'; // Adjust the path based on your project's authentication Guard
@@ -24,14 +24,14 @@ export class FriendController {
 
   // POST /friends/accept/:id - Accept friend request
   @Post('accept/:id')
-  async acceptRequest(@Req() req: AuthenticatedRequest, @Param('id') requestId: string) {
+  async acceptRequest(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) requestId: string) {
     const currentUserId = req.user.userId;
     return this.friendService.acceptRequest(requestId, currentUserId);
   }
 
   // POST /friends/reject/:id - Reject friend request
   @Post('reject/:id')
-  async rejectRequest(@Req() req: AuthenticatedRequest, @Param('id') requestId: string) {
+  async rejectRequest(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) requestId: string) {
     const currentUserId = req.user.userId;
     return this.friendService.rejectRequest(requestId, currentUserId);
   }
@@ -59,7 +59,7 @@ export class FriendController {
 
   // DELETE /friends/:friendId - Remove a friend
   @Delete(':friendId')
-  async removeFriend(@Req() req: AuthenticatedRequest, @Param('friendId') friendId: string) {
+  async removeFriend(@Req() req: AuthenticatedRequest, @Param('friendId', ParseUUIDPipe) friendId: string) {
     const currentUserId = req.user.userId;
     return this.friendService.removeFriend(currentUserId, friendId);
   }
