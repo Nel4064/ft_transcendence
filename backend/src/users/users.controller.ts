@@ -4,6 +4,7 @@ import {
   Get,
   Logger,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Delete,
@@ -37,6 +38,7 @@ export class UsersController {
     private readonly mailService: MailService,
   ) { }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   async getAllUsers() {
     return this.usersService.getAllPublicUsers();
@@ -134,7 +136,6 @@ export class UsersController {
     return { message: 'Account deleted' };
   }
 
-
   @UseGuards(JwtAuthGuard)
   @Post('me/avatar')
   @UseFilters(new MulterErrorFilter())
@@ -166,9 +167,9 @@ export class UsersController {
     return this.usersService.changePassword(req.user.userId, dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
-  async getUserPublicProfile(@Param('id') id: string) {
+  async getUserPublicProfile(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.getUserPublicProfile(id);
   }
-
 }
