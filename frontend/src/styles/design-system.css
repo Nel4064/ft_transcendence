@@ -36,6 +36,7 @@
 
 	--ds-text-display: 4.5rem;            /* titre héro de la page d'accueil (text-7xl) */
 	--ds-text-logo: 2.75rem;               /* nom du logo (44px) */
+	--ds-text-logo-sm: 1.75rem;   			/* nom du logo sur mobile (28px) */
 	--ds-text-title: 2.25rem;              /* titre de page (text-4xl) */
 	--ds-text-section: 1.5rem;             /* titre de section (text-2xl) */
 	--ds-text-card: 1.25rem;               /* titre de carte (text-xl) */

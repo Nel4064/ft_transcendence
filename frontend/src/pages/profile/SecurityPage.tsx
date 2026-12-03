@@ -10,7 +10,7 @@ function SecurityPage() {
     const { user } = useAuth()
 
     return (
-        <main>
+        <main className="px-4">
             <div className="flex flex-col gap-6 max-w-[600px] mx-auto my-[60px]">
                 <BackButton />
                 <Heading level="title">{t('profile.security.heading', 'Security')}</Heading>

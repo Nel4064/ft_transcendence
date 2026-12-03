@@ -92,7 +92,7 @@ export default function ScreeningsPage() {
     const paginatedScreenings = displayedScreenings.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
     return (
-        <div className="w-3/4 max-w-[800px] mx-auto py-6 px-4 md:px-0">
+        <div className="w-full md:w-3/4 max-w-[800px] mx-auto py-6 px-4 md:px-0">
             <div className="mb-6 text-left">
                 <Heading className="tracking-tight mb-1">
                     {t('myScreenings.heading')}

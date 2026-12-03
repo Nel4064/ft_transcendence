@@ -100,6 +100,8 @@ export default function ChatPage() {
     const isFriendsTab = activeTab === 'friends';
     const backPath = isFriendsTab ? '/friends' : '/screenings';
     const backLabel = isFriendsTab ? t('navbar.friends') : t('navbar.screenings');
+    // on mobile, a conversation in the URL takes the whole box: the list is hidden
+    const hasConversation = Boolean(friendId || screeningId);
 
     return (
         <main data-full-height className="mx-auto flex h-full w-full max-w-[1200px] min-h-0 flex-col px-4 py-6">
@@ -110,6 +112,7 @@ export default function ChatPage() {
 
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface md:flex-row">
                 <ChatSidebar
+                    className={hasConversation ? 'max-md:hidden' : ''}
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
                     activeFriendId={friendId}
@@ -119,7 +122,7 @@ export default function ChatPage() {
                     presenceReady={presenceReady}
                 />
 
-                <section className="min-h-0 min-w-0 flex-1">
+                <section className={`min-h-0 min-w-0 flex-1 ${hasConversation ? '' : 'max-md:hidden'}`}>
                     <ChatWindow
                         key={`${activeTab}:${activeTab === 'friends' ? friendId : screeningId}`}
                         type={activeTab === 'friends' ? 'DIRECT' : 'EVENT'}
