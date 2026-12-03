@@ -1,0 +1,48 @@
+# Production overlay, merged on top of compose.yaml by `make prod`.
+# Built code (no Vite, no source mounts), only the HTTPS port published, containers restart on their own.
+
+services:
+  db:
+    container_name: production-db
+    restart: unless-stopped
+
+  backup:
+    container_name: production-backup
+
+  backend:
+    container_name: production-backend
+    build:
+      target: prod
+    environment:
+      NODE_ENV: production
+      CORS_ORIGIN: https://localhost:8443,https://${DOMAIN}:8443
+    volumes:
+      # avatars and posters survive restarts and rebuilds
+      - uploads:/app/uploads
+    restart: unless-stopped
+
+  frontend:
+    container_name: production-frontend
+    build:
+      target: prod
+    healthcheck:
+      # nginx on port 80 (the dev overlay checks Vite on 5173)
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80 > /dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  proxy:
+    container_name: production-proxy
+    build:
+      target: prod
+    ports:
+      - "8443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro,Z
+    restart: unless-stopped
+
+volumes:
+  uploads:

@@ -141,4 +141,32 @@ volumes:
 containers:
 	podman ps -a
 
-.PHONY: up build down clean re rebuild restart logs env certs secrets volumes containers studio backup restore
+# production
+PROD = podman-compose -p production -f compose.yaml -f compose.prod.yaml --env-file .env.prod
+
+# database name and superuser of the production stack, read from .env.prod
+PROD_DB_NAME = $$(grep ^POSTGRES_DB= .env.prod | cut -d= -f2)
+PROD_DB_SUPERUSER = $$(grep ^POSTGRES_SUPERUSER= .env.prod | cut -d= -f2)
+
+# stop the dev stack first (make down): both publish port 8443
+prod: prod-env certs secrets
+	$(PROD) up -d --build
+
+prod-env:
+	@test -f .env.prod || cp .env.prod.example .env.prod
+	@mkdir -p backups/prod && chmod 700 backups backups/prod
+
+prod-down:
+	$(PROD) down
+
+prod-logs:
+	$(PROD) logs -f
+
+# make prod-admin NAME=<username>: give the admin role to an account already registered on the site
+prod-admin:
+	@test -n "$(NAME)" || { echo "usage: make prod-admin NAME=<username>"; exit 1; }
+	@echo "$(NAME)" | grep -qE '^[A-Za-z0-9_.-]+$$' || { echo "invalid username: letters, digits, _ . - only"; exit 1; }
+	@podman exec production-db psql -U $(PROD_DB_SUPERUSER) -d $(PROD_DB_NAME) \
+		-c "UPDATE users SET role = 'ADMIN' WHERE username = '$(NAME)';"
+
+.PHONY: up build down clean re rebuild restart logs env certs secrets volumes containers studio backup restore prod prod-env prod-down prod-logs prod-admin

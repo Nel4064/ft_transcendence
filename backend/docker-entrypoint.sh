@@ -11,21 +11,22 @@ export FORTYTWO_CLIENT_ID=$(cat /run/secrets/fortytwo_client_id)
 export FORTYTWO_CLIENT_SECRET=$(cat /run/secrets/fortytwo_client_secret)
 export TMDB_ACCESS_KEY=$(cat /run/secrets/tmdb_access_key)
 
-# 1. Generate Prisma client first (must be at the beginning to ensure complete dependencies)
-npx prisma generate
+# 1. Generate the Prisma client (dev only: the prod image generated it at build time)
+if [ "$NODE_ENV" != "production" ]; then
+    npx prisma generate
+fi
 
 # 2. Apply schema.prisma changes to the database
-npx prisma db push 
+npx prisma db push
 
-# 3. Run the seed script last
-echo "Seeding bot users and games..."
-if [ "$NODE_ENV" = "production" ]; then
-    node ./dist/prisma/seed.js
-else
+# 3. Seed demo data: dev only. Production starts with an empty database
+if [ "$NODE_ENV" != "production" ]; then
+    echo "Seeding demo data..."
     npx prisma db seed
 fi
 
-if [ -d "./uploads" ]; then
+# 4. Dev only: start with an empty uploads folder. Never in production (real avatars and posters)
+if [ "$NODE_ENV" != "production" ] && [ -d "./uploads" ]; then
     echo "Clearing uploads directory..."
     rm -rf ./uploads/*
 fi

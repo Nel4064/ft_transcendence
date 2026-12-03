@@ -73,12 +73,7 @@ services:
       context: ./frontend
     networks:
       - client-side
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173 > /dev/null || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 3
-      start_period: 30s
+    # healthcheck set by each overlay: Vite (5173) in dev, nginx (80) in prod
 
   backup:
     build: ./backup
@@ -97,7 +92,7 @@ services:
     secrets:
       - postgres_backend_user_pw
     volumes:
-      - ./backups:/backups:Z
+      - ${BACKUP_DIR:-./backups}:/backups:Z
     networks:
       - server-side
     restart: unless-stopped
@@ -141,7 +136,6 @@ secrets:
     external: true
   smtp_pw:
     external: true
-    external: true  
   # --- TMDB access key
   tmdb_access_key:
     external: true
