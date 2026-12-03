@@ -1,7 +1,8 @@
-import { Controller, Post, Get, Delete, Param, Body, Req, UseGuards, Query,  ParseUUIDPipe} from '@nestjs/common';
+import { Controller, Post, Get, Delete, Param, Body, Req, UseGuards, Query, ParseUUIDPipe } from '@nestjs/common';
 import type { Request } from 'express';
 import { FriendService } from './friend.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'; // Adjust the path based on your project's authentication Guard
+import { SendFriendRequestDto } from './dto/send-friend-request.dto';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -13,13 +14,13 @@ interface AuthenticatedRequest extends Request {
 @Controller('friends')
 @UseGuards(JwtAuthGuard)
 export class FriendController {
-  constructor(private readonly friendService: FriendService) {}
+  constructor(private readonly friendService: FriendService) { }
 
   // POST /friends/request - Send friend request
   @Post('request')
-  async sendRequest(@Req() req: AuthenticatedRequest, @Body('receiverId') receiverId: string) {
+  async sendRequest(@Req() req: AuthenticatedRequest, @Body() dto: SendFriendRequestDto) {
     const senderId = req.user.userId;
-    return this.friendService.sendRequest(senderId, receiverId);
+    return this.friendService.sendRequest(senderId, dto.receiverId);
   }
 
   // POST /friends/accept/:id - Accept friend request

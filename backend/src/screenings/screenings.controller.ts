@@ -9,6 +9,7 @@ import { fetchMovieTranslations } from 'src/utils/tmdb';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { screeningUploadOptions } from './screening-upload.config';
 import { MulterErrorFilter } from '../users/multer-error.filter';
+import { PickScreeningDto } from './dto/pick-screening.dto';
 
 @Controller('screenings')
 export class ScreeningsController {
@@ -59,8 +60,8 @@ export class ScreeningsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @Post()
-  pick(@Req() req: AuthenticatedRequest, @Body() b: { cineid: number; showid: string }) {
-    return this.screenings.pick(b.cineid, b.showid, req.user.userId);
+  pick(@Req() req: AuthenticatedRequest, @Body() dto: PickScreeningDto) {
+    return this.screenings.pick(dto.cineid, dto.showid, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

@@ -20,6 +20,7 @@ import { Role } from '@generated/prisma/client';
 import { AdminService } from './admin.service';
 import { MailService } from '../mail/mail.service';
 import { memberRemovedMail } from '../mail/mail-templates';
+import { UpdateRoleDto } from './dto/update-role.dto';
 
 @Controller('admin')
 export class AdminController {
@@ -36,16 +37,16 @@ export class AdminController {
     async getAdminDashboardMembers() {
         return this.adminService.getAllMembersForAdmin();
     }
-    
+
     @Patch(':id/role')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async updateMemberRole(
         @Param('id', ParseUUIDPipe) targetUserId: string,
-        @Body('role') role: 'ADMIN' | 'USER',
+        @Body() dto: UpdateRoleDto,
         @Req() req: any,
     ) {
-        return this.adminService.updateUserRole(req.user.id, targetUserId, role);
+        return this.adminService.updateUserRole(req.user.id, targetUserId, dto.role);
     }
 
     @Delete(':id')
