@@ -16,7 +16,6 @@ import {
   HttpCode,
   HttpStatus,
   ServiceUnavailableException,
-  ParseUUIDPipe
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
 import { FileInterceptor } from '@nestjs/platform-express';
