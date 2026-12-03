@@ -51,7 +51,7 @@ The team integrated work through feature branches and pull requests, with collab
 | RSVP and attendance | Lets members mark whether they are going and see which friends plan to attend. | Mateo (frontend); Weijiang (backend) |
 | Calendar export | Exports selected screenings as standard `.ics` files for any calendar app. | Weijiang |
 | Accounts and authentication | Provides registration and login, JWT sessions, 42 OAuth, profile editing, and TOTP two-factor authentication. | Mateo (frontend); Weijiang (backend) |
-| Roles and administration | Supports organiser/admin permissions and member-account management. | Mateo (frontend); Nelly (backend) |
+| Roles and administration | Supports organiser/admin permissions and member-account management. | Nelly (frontend); Weijiang (backend) |
 | Profiles and avatar uploads | Stores profile details and supports uploading a profile image. | Mateo (frontend); Weijiang (backend) |
 | Friends and presence | Supports friend requests and friend lists, with online/offline presence. |  Yan (frontend); Weijiang (backend) |
 | Real-time chat | Supports direct and screening/event-based conversations with real-time message updates. | Linna |
