@@ -96,17 +96,17 @@ export default function CalendarPage() {
             </div>
 
             <div className="overflow-x-auto pb-2">
-                <div className="min-w-[680px]">
-                    <div className="grid grid-cols-7 gap-2 mb-2 text-center font-medium text-xs text-gray-400 uppercase tracking-wider">
+                <div className="sm:min-w-[680px]">
+                    <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center font-medium text-xs text-gray-400 uppercase tracking-wider">
                         {WEEKDAYS.map((day) => (
                             <div key={day} className="whitespace-nowrap">{t(`calendar.weekdays.${day}`)}</div>
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-7 gap-2">
+                    <div className="grid grid-cols-7 gap-1 sm:gap-2">
                         {calendarCells.map((cell) => {
                             if (cell.empty) {
-                                return <div key={cell.key} className="h-32 bg-gray-50/50 border border-gray-100 rounded-xl opacity-40"></div>
+                                return <div key={cell.key} className="h-14 sm:h-32 bg-gray-50/50 border border-gray-100 rounded-xl opacity-40"></div>
                             }
                             const dayScreenings = screenings.filter((s) => {
                                 if (!s.startsAt) return false
@@ -120,7 +120,7 @@ export default function CalendarPage() {
                             return (
                                 <div
                                     key={cell.key}
-                                    className="h-32 min-w-0 bg-surface border border-border rounded-xl p-2 flex flex-col overflow-y-auto shadow-sm hover:border-gray-300 transition-colors"
+                                    className="h-14 sm:h-32 min-w-0 bg-surface border border-border rounded-xl p-1 sm:p-2 flex flex-col overflow-y-auto shadow-sm hover:border-gray-300 transition-colors"
                                 >
                                     <span className="text-xs font-semibold text-gray-500 mb-1 whitespace-nowrap">
                                         {cell.day}

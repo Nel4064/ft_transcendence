@@ -36,7 +36,7 @@ interface UserStat {
 	rsvps: { attended: number; upcoming: number }
 }
 
-const cellClass = 'py-4 px-6 whitespace-nowrap'
+const cellClass = 'py-3 px-3 sm:py-4 sm:px-6 whitespace-nowrap'
 
 export default function AdminDashboard() {
 	const { t } = useTranslation()
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
 
 	return (
 		<main className="max-w-6xl mx-auto py-12 px-4">
-			<div className="flex items-center justify-between gap-4 mb-6">
+			<div className="flex flex-col items-start gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 				<Heading className="tracking-tight">{t('admin.heading')}</Heading>
 				<Link to="/status" className={buttonClass('secondary', 'md', 'inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap')}>
 					<Icon name="bolt" size={16} />
@@ -152,9 +152,9 @@ export default function AdminDashboard() {
 						<thead className="text-small text-text-muted">
 							<tr>
 								<th className={cellClass}>{t('admin.table.users')}</th>
-								<th className={cellClass}>{t('admin.table.role')}</th>
-								<th className={cellClass}>{t('admin.table.joinedDate')}</th>
-								<th className={cellClass}>{t('admin.table.activity')}</th>
+								<th className={`${cellClass} hidden sm:table-cell`}>{t('admin.table.role')}</th>
+								<th className={`${cellClass} hidden sm:table-cell`}>{t('admin.table.joinedDate')}</th>
+								<th className={`${cellClass} hidden sm:table-cell`}>{t('admin.table.activity')}</th>
 								<th className={cellClass}>{t('admin.table.actions')}</th>
 							</tr>
 						</thead>
@@ -170,11 +170,11 @@ export default function AdminDashboard() {
 											</div>
 										</div>
 									</td>
-									<td className={cellClass}>
+									<td className={`${cellClass} hidden sm:table-cell`}>
 										<RoleBadge role={member.role} />
 									</td>
-									<td className={`${cellClass} text-small text-text-muted`}>{member.joinedDate}</td>
-									<td className={`${cellClass} text-small`}>
+									<td className={`${cellClass} text-small text-text-muted hidden sm:table-cell`}>{member.joinedDate}</td>
+									<td className={`${cellClass} text-small hidden sm:table-cell`}>
 										<p className="flex items-center gap-1.5 text-text">
 											<Icon name="movie" size={16} />
 											{t('admin.activity.attended', { count: member.rsvps.attended })}
@@ -185,7 +185,7 @@ export default function AdminDashboard() {
 										</p>
 									</td>
 									<td className={cellClass}>
-										<div className="flex flex-nowrap items-center gap-2 shrink-0">{renderActions(member)}</div>
+										<div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">{renderActions(member)}</div>
 									</td>
 								</tr>
 							))}

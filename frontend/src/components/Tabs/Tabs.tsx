@@ -17,7 +17,7 @@ type TabsProps<T extends string> = {
 // Scrolls sideways instead of wrapping when the tabs don't fit (narrow phones, long FR/ZH labels)
 const listClass = "flex overflow-x-auto border-b border-border"
 // min-h-11 = 44px: comfortable touch target
-const tabClass = "shrink-0 inline-flex items-center gap-2 min-h-11 px-4 border-b-2 text-small font-semibold whitespace-nowrap transition-colors"
+const tabClass = "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-11 px-2 sm:px-4 border-b-2 text-small font-semibold text-center whitespace-normal sm:whitespace-nowrap transition-colors"
 const activeClass = "border-brand text-brand"
 const inactiveClass = "border-transparent text-text-muted hover:text-text"
 

@@ -92,7 +92,7 @@ export default function UserProfilePage() {
 
   if (error || !profile) {
     return (
-      <main className="max-w-[500px] mx-auto my-[120px]">
+      <main className="max-w-[500px] mx-auto my-[120px] px-4">
         <Card padding="lg" className="text-center">
           <p className="text-danger font-bold mb-4">
             {error || t('userProfile.errors.notFound')}
@@ -104,7 +104,7 @@ export default function UserProfilePage() {
   }
 
   return (
-    <main>
+    <main className="px-4">
       <div className="flex flex-col gap-6 max-w-[600px] mx-auto my-[60px]">
         <BackButton />
 
