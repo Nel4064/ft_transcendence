@@ -33,7 +33,7 @@ function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
 			)}
 
 			{/* message container */}
-			<div className={`flex max-w-[70%] flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+			<div className={`flex min-w-0 max-w-[70%] flex-col ${isMe ? 'items-end' : 'items-start'}`}>
 				{/* name and time */}
 				{!isGrouped && (
 					isMe ? (
@@ -54,7 +54,7 @@ function MessageBubble({ msg, isMe, isGrouped }: MessageBubbleProps) {
 
 				{/* message bubble */}
 				<div
-					className={`px-4 py-2.5 text-sm leading-relaxed break-words ${
+					className={`max-w-full px-4 py-2.5 text-sm leading-relaxed wrap-anywhere break-words ${
 						isMe
 							? 'rounded-l-2xl rounded-br-2xl bg-brand text-white'
 							: 'rounded-r-2xl rounded-bl-2xl bg-bg border border-border text-text'
