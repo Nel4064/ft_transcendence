@@ -304,7 +304,8 @@ export default function ChatWindow({
 	}, [messages]);
 
 	function handleSend() {
-		const text = input.trim();
+		const rawInput = input;
+		const text = rawInput.trim();
 		const currentTarget = conversationId;
 		if (!text || disabledKey || isSending || !currentTarget || !socket) return;
 
@@ -341,7 +342,7 @@ export default function ChatWindow({
 					return;
 				}
 
-				setInput((curr) => (curr === text ? '' : curr));
+				setInput((curr) => (curr === rawInput ? '' : curr));
 			},
 		);
 	}
