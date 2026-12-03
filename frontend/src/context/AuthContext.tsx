@@ -104,14 +104,12 @@ export async function apiFetch(
   }
 
   if (!response.ok) {
-    const error: any = new Error(
-      data?.message || `API request failed (${response.status})`
-    )
-    error.status = response.status
-    error.data = data
-    throw error
+    const err = new Error(
+      data?.message || `API request failed (${response.status})`,
+    ) as Error & { status: number };
+    err.status = response.status;
+    throw err;
   }
-
   return data
 }
 

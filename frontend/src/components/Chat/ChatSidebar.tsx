@@ -27,6 +27,7 @@ interface ChatSidebarProps {
     unreadCounts: Record<string, number>;
     onlineUserIds: ReadonlySet<string>;
     presenceReady: boolean;
+    className?: string;
 }
 
 function formatBadgeCount(count: number): string {
@@ -41,6 +42,7 @@ export default function ChatSidebar({
     unreadCounts,
     onlineUserIds,
     presenceReady,
+    className = '',
 }: ChatSidebarProps) {
     const { apiFetch } = useAuth();
     const navigate = useNavigate();
@@ -93,7 +95,7 @@ export default function ChatSidebar({
     const hasUnreadFriends = friends.some((friend) => (unreadCounts[friend.id] ?? 0) > 0);
 
     return (
-        <aside className="flex h-64 w-full shrink-0 flex-col border-b border-border bg-surface md:h-full md:w-80 md:border-b-0 md:border-r">
+        <aside className={`flex min-h-0 w-full flex-1 flex-col bg-surface md:h-full md:w-80 md:flex-none md:border-r md:border-border ${className}`}>
             <div className="grid grid-cols-2 gap-2 p-3">
                 <Button
                     variant={activeTab === 'groups' ? 'primary' : 'secondary'}

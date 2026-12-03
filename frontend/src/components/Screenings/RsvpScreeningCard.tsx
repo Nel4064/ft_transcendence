@@ -70,13 +70,14 @@ export default function RsvpScreeningCard({
             <div className="flex items-center justify-between">
                 <Link to={`/screenings/${id}`} className="flex items-center gap-4 flex-1 hover:opacity-80 transition-opacity">
                     <img src={image} alt={movie} className="w-16 h-24 object-cover rounded-md shadow-card" />
-                    <div className="flex flex-col">
+                    <div className="flex flex-col min-w-0">
                         <h3 className="font-serif font-bold text-[18px] text-text mb-1">{movie}</h3>
-                        <p className="flex gap-2 items-center text-body text-text font-medium">
+                        {/* date + cinema hidden on phones: not enough room next to the Going button */}
+                        <p className="hidden sm:flex gap-2 items-center text-body text-text font-medium">
                             <Icon name="calendar-event" />
                             {dateFormatted}
                         </p>
-                        <p className="flex gap-2 items-center text-body text-text-muted mt-1">
+                        <p className="hidden sm:flex gap-2 items-center text-body text-text-muted mt-1">
                             <Icon name="map-pin" />
                             {cinema}
                         </p>

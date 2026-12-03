@@ -75,7 +75,7 @@ function SignUpPage() {
 
 	return (
 		<main>
-			<form className="flex flex-col gap-2 max-w-[320px] mx-auto my-[320px]" onSubmit={handleSubmit}>
+			<form className="flex flex-col gap-2 max-w-[320px] mx-auto my-10 sm:my-[320px]" onSubmit={handleSubmit}>
 				<Heading className="text-center">{t('signUp.heading')}</Heading>
 				<div className="relative p-5 bg-surface border border-border rounded-md shadow-card">
 					<div className="flex flex-col gap-2">

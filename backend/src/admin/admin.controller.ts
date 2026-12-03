@@ -9,6 +9,7 @@ import {
     Post,
     Req,
     UseGuards,
+    ParseUUIDPipe
 } from '@nestjs/common';
 
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
@@ -19,6 +20,7 @@ import { Role } from '@generated/prisma/client';
 import { AdminService } from './admin.service';
 import { MailService } from '../mail/mail.service';
 import { memberRemovedMail } from '../mail/mail-templates';
+import { UpdateRoleDto } from './dto/update-role.dto';
 
 @Controller('admin')
 export class AdminController {
@@ -35,23 +37,31 @@ export class AdminController {
     async getAdminDashboardMembers() {
         return this.adminService.getAllMembersForAdmin();
     }
-    
+
     @Patch(':id/role')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async updateMemberRole(
-        @Param('id') targetUserId: string,
-        @Body('role') role: 'ADMIN' | 'USER',
+<<<<<<< Updated upstream
+        @Param('id', ParseUUIDPipe) targetUserId: string,
+        @Body() dto: UpdateRoleDto,
         @Req() req: any,
     ) {
-        return this.adminService.updateUserRole(req.user.id, targetUserId, role);
+        return this.adminService.updateUserRole(req.user.id, targetUserId, dto.role);
+=======
+        @Param('id') targetUserId: string,
+        @Body('role') role: 'ADMIN' | 'USER',
+        @Req() req: AuthenticatedRequest,
+    ) {
+        return this.adminService.updateUserRole(req.user.userId, targetUserId, role);
+>>>>>>> Stashed changes
     }
 
     @Delete(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async removeMember(
-        @Param('id') targetUserId: string,
+        @Param('id', ParseUUIDPipe) targetUserId: string,
         @Req() req: AuthenticatedRequest,
     ) {
         const adminId = req.user.userId;
@@ -79,11 +89,15 @@ export class AdminController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(Role.ADMIN)
     async resignAdmin(
-        @Param('id') targetUserId: string,
+<<<<<<< Updated upstream
+        @Param('id', ParseUUIDPipe) targetUserId: string,
         @Req() req: any,
+=======
+        @Param('id') targetUserId: string,
+        @Req() req: AuthenticatedRequest,
+>>>>>>> Stashed changes
     ) {
-        const currentAdminId = req.user.userId ?? req.user.id;
-        return this.adminService.resignAdmin(currentAdminId, targetUserId);
+        return this.adminService.resignAdmin(req.user.userId, targetUserId);
     }
 
     // TODO: disabled until implementation decision

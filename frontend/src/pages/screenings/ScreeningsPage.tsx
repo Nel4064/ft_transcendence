@@ -62,13 +62,10 @@ export default function ScreeningsPage() {
                     ? { ...s, isGoing: isCurrentlyGoing, totalGoingCount: (s.totalGoingCount || 0) + (isCurrentlyGoing ? 1 : -1) }
                     : s
             ));
-            const errText = String(error?.message || error);
-            const isNotFound = error?.status === 404 || errText.includes('404') || errText.includes('Not Found') || errText.includes("La séance n'est plus disponible") || errText.includes("introuvable") || errText.includes("annulée");
-            const isBadRequest = error?.status === 400 || errText.includes('passée');
-            if (isNotFound) {
+            if (error?.status === 404) {
                 alert(t('myScreenings.errors.notFound'), { tone: 'error' });
                 setScreenings(prev => prev.filter(s => s.id !== screeningId));
-            } else if (isBadRequest) {
+            } else if (error?.status === 400) {
                 alert(t('myScreenings.errors.pastSession'), { tone: 'error' });
             } else {
                 alert(t('myScreenings.errors.saveFailed'), { tone: 'error' });
@@ -92,7 +89,7 @@ export default function ScreeningsPage() {
     const paginatedScreenings = displayedScreenings.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
     return (
-        <div className="w-3/4 max-w-[800px] mx-auto py-6 px-4 md:px-0">
+        <div className="w-full md:w-3/4 max-w-[800px] mx-auto py-6 px-4 md:px-0">
             <div className="mb-6 text-left">
                 <Heading className="tracking-tight mb-1">
                     {t('myScreenings.heading')}

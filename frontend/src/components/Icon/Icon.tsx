@@ -9,6 +9,8 @@ import messageCircle from '../../assets/message-circle.png'
 import calendarClock from '../../assets/calendar-clock.png'
 import movie from '../../assets/movie.png'
 import bolt from '../../assets/bolt.png'
+import menu2 from '../../assets/menu-2.png'
+import x from '../../assets/x.png'
 
 const icons = {
     'calendar-event': calendarEvent,
@@ -22,6 +24,8 @@ const icons = {
     'calendar-clock': calendarClock,
     'movie': movie,
     'bolt': bolt,
+    'menu-2': menu2,
+    'x': x,
 }
 
 type IconProps = {
@@ -30,7 +34,14 @@ type IconProps = {
 }
 
 function Icon({ name, size = 20 }: IconProps) {
-    return <img src={icons[name]} width={size} height={size} alt="" aria-hidden />
+    return <img 
+        src={icons[name]} 
+        width={size} 
+        height={size}
+        style={{ width: size, height: size }}
+        className="shrink-0"
+        alt="" 
+        aria-hidden />
 }
 
 export default Icon

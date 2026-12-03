@@ -101,14 +101,10 @@ function ScreenDetailsPage() {
                 totalGoingCount: newIsGoing ? currentCount - 1 : currentCount + 1
             })
 
-            const errText = String(error?.message || error)
-            const isNotFound = error?.status === 404 || errText.includes('404') || errText.includes('Not Found') || errText.includes("La séance n'est plus disponible")
-            const isBadRequest = error?.status === 400 || errText.includes('passée')
-
-            if (isNotFound) {
+            if (error?.status === 404) {
                 await alert(t('screeningDetails.errors.notFound'), { tone: 'error' })
                 navigate('/screenings')
-            } else if (isBadRequest) {
+            } else if (error?.status === 400) {
                 alert(t('screeningDetails.errors.pastSession'), { tone: 'error' })
             } else {
                 alert(t('screeningDetails.errors.saveFailed'), { tone: 'error' })
@@ -123,12 +119,12 @@ function ScreenDetailsPage() {
     }
 
     if (isLoading) {
-        return <main className="py-12 px-10"><Loader /></main>
+        return <main className="py-12 px-4 sm:px-10"><Loader /></main>
     }
 
     if (!screening) {
         return (
-            <main className="py-12 px-10 flex flex-col items-center justify-center text-center">
+            <main className="py-12 px-4 sm:px-10 flex flex-col items-center justify-center text-center">
                 <h2 className="text-xl font-bold text-text mb-2">{t('screeningDetails.unavailable.heading')}</h2>
                 <p className="text-text-muted mb-4">{t('screeningDetails.unavailable.message')}</p>
                 <Button variant="primary" onClick={() => navigate('/screenings')}>
@@ -152,7 +148,7 @@ function ScreenDetailsPage() {
     )
 
     return (
-        <main className="max-w-[1000px] mx-auto py-12 px-10">
+        <main className="max-w-[1000px] mx-auto py-12 px-4 sm:px-10">
             <div className="mb-6">
                 <BackButton label={t('screeningDetails.back', 'Back')} onClick={handleBack} />
             </div>
