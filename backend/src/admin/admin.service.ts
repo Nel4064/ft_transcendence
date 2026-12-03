@@ -62,10 +62,10 @@ export class AdminService {
     async updateUserRole(
         currentAdminId: string,
         targetUserId: string,
-        newRole: 'ADMIN' | 'USER',
+        newRole: Role,
     ) {
         // 1. 校验角色值是否合法
-        if (newRole !== 'ADMIN' && newRole !== 'USER') {
+        if (newRole !== Role.ADMIN && newRole !== Role.USER) {
             throw new BadRequestException('Invalid role value');
         }
 

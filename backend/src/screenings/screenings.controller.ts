@@ -1,4 +1,9 @@
-import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters } from '@nestjs/common';
+<<<<<<< Updated upstream
+import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, ParseUUIDPipe } from '@nestjs/common';
+=======
+import { Body, Controller, Delete, Get, Query, Param, ParseIntPipe, Post, Put, Req, UseGuards, NotFoundException, UseInterceptors, UploadedFiles, UseFilters, UsePipes, ValidationPipe } from '@nestjs/common';
+import { IsString, MaxLength } from 'class-validator';
+>>>>>>> Stashed changes
 import { ScreeningsService } from './screenings.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
@@ -9,6 +14,13 @@ import { fetchMovieTranslations } from 'src/utils/tmdb';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { screeningUploadOptions } from './screening-upload.config';
 import { MulterErrorFilter } from '../users/multer-error.filter';
+import { PickScreeningDto } from './dto/pick-screening.dto';
+
+class UnpickParamsDto {
+  @IsString()
+  @MaxLength(20)
+  showid!: string;
+}
 
 @Controller('screenings')
 export class ScreeningsController {
@@ -35,7 +47,7 @@ export class ScreeningsController {
 
   @UseGuards(JwtAuthGuard)
   @Get(':id')
-  async findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+  async findOne(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     const screening = await this.screenings.findOne(id, req.user.userId);
     if (!screening) {
       throw new NotFoundException("Séance introuvable");
@@ -45,22 +57,22 @@ export class ScreeningsController {
 
   @UseGuards(JwtAuthGuard)
   @Put(':id/rsvp')
-  addRsvp(@Param('id') screeningId: string, @Req() req: AuthenticatedRequest) {
+  addRsvp(@Param('id', ParseUUIDPipe) screeningId: string, @Req() req: AuthenticatedRequest) {
     // 对应 service 里需要新建一个 addRsvp 方法 (里面用 upsert)
     return this.screenings.addRsvp(req.user.userId, screeningId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id/rsvp')
-  removeRsvp(@Param('id') screeningId: string, @Req() req: AuthenticatedRequest) {
+  removeRsvp(@Param('id', ParseUUIDPipe) screeningId: string, @Req() req: AuthenticatedRequest) {
     return this.screenings.removeRsvp(req.user.userId, screeningId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @Post()
-  pick(@Req() req: AuthenticatedRequest, @Body() b: { cineid: number; showid: string }) {
-    return this.screenings.pick(b.cineid, b.showid, req.user.userId);
+  pick(@Req() req: AuthenticatedRequest, @Body() dto: PickScreeningDto) {
+    return this.screenings.pick(dto.cineid, dto.showid, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -72,7 +84,7 @@ export class ScreeningsController {
     screeningUploadOptions,
   ))
   uploadFiles(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @UploadedFiles() files: { poster?: Express.Multer.File[]; attachment?: Express.Multer.File[] },
   ) {
     return this.screenings.saveFiles(id, files);
@@ -82,7 +94,7 @@ export class ScreeningsController {
   @Roles(Role.ADMIN)
   @Delete(':id/files/:kind')
   removeFile(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Param('kind') kind: string,
     @Query('url') url?: string,
   ) {
@@ -92,7 +104,12 @@ export class ScreeningsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @Delete(':cineid/:showid')
-  unpick(@Req() req: AuthenticatedRequest, @Param('cineid', ParseIntPipe) cineid: number, @Param('showid') showid: string) {
-    return this.screenings.unpick(cineid, showid, req.user.userId);
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  unpick(
+    @Req() req: AuthenticatedRequest,
+    @Param('cineid', ParseIntPipe) cineid: number,
+    @Param() params: UnpickParamsDto,
+  ) {
+    return this.screenings.unpick(cineid, params.showid, req.user.userId);
   }
 }
