@@ -68,10 +68,10 @@ export default function RsvpScreeningCard({
     return (
         <div className="p-4 bg-surface border border-border rounded-lg shadow-card">
             <div className="flex items-center justify-between">
-                <Link to={`/screenings/${id}`} className="flex items-center gap-4 flex-1 hover:opacity-80 transition-opacity">
+                <Link to={`/screenings/${id}`} className="flex items-center gap-4 flex-1 min-w-0 hover:opacity-80 transition-opacity">
                     <img src={image} alt={movie} className="w-16 h-24 object-cover rounded-md shadow-card" />
                     <div className="flex flex-col min-w-0">
-                        <h3 className="font-serif font-bold text-[18px] text-text mb-1">{movie}</h3>
+                        <h3 className="font-serif font-bold text-[18px] text-text mb-1 wrap-break-word">{movie}</h3>
                         {/* date + cinema hidden on phones: not enough room next to the Going button */}
                         <p className="hidden sm:flex gap-2 items-center text-body text-text font-medium">
                             <Icon name="calendar-event" />
