@@ -317,10 +317,10 @@ export class ScreeningsService {
       select: { startsAt: true, filmTitle: true },
     });
     if (!screening) {
-      throw new NotFoundException("La séance n'est plus disponible.");
+      throw new NotFoundException("Screening is no longer available.");
     }
     if (screening.startsAt < new Date()) {
-      throw new BadRequestException('Vous ne pouvez pas RSVP pour une séance passée.');
+      throw new BadRequestException('You cannot RSVP to a past screening.');
     }
 
     const { count } = await this.prisma.rsvp.createMany({
@@ -357,7 +357,7 @@ export class ScreeningsService {
       select: { filmTitle: true, startsAt: true },
     });
     if (!screening) {
-      throw new NotFoundException("La séance n'est plus disponible.");
+      throw new NotFoundException("Screening is no longer available.");
     }
     const { count } = await this.prisma.rsvp.deleteMany({
       where: { userId, screeningId },
