@@ -102,9 +102,16 @@ function MovieDetailsPage() {
 
 		fetch(url)
 			.then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
-			.then((data) => setScreenings((data.results ?? []).filter(
-				(s: Screening) => normalizeTitle(s.filmtitle ?? '') === normalizeTitle(title)
-			)))
+			.then((data) => {
+				const seen = new Set<string>()
+				setScreenings((data.results ?? []).filter((s: Screening) => {
+					if (normalizeTitle(s.filmtitle ?? '') !== normalizeTitle(title)) return false
+					const key = `${s.cineid || 0}-${s.showid}`
+					if (seen.has(key)) return false
+					seen.add(key)
+					return true
+				}))
+			})
 			.catch((err) => {
 				console.error('Failed to load feed:', err)
 				setScreenings([])
