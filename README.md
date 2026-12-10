@@ -10,9 +10,16 @@ Members can browse screenings, RSVP, see which friends are attending, chat, mana
 
 The application is built as a typed TypeScript monorepo and runs in containers behind an HTTPS reverse proxy.
 
+## Demo
+
+https://github.com/user-attachments/assets/cc1470a5-3325-4e61-8d02-1de6ccdf9025
+
+*A 2-minute tour as Alice, an organiser: picking a screening from the live feed, friends, RSVP and trailer, group and direct chat, calendar, switching to French, 2FA setup, GDPR data export, and the admin dashboard. Recorded automatically with [Playwright](https://playwright.dev/) (see [Record the demo video](#record-the-demo-video)).*
+
 ## Table of Contents
 
 - [Description](#description)
+- [Demo](#demo)
 - [Team Information](#team-information)
 - [Project Management](#project-management)
 - [Features](#features)
@@ -230,6 +237,19 @@ make prod-down  # stop production
 
 Other targets for logs, Prisma Studio, backup/restore, and cleanup are documented in the `Makefile` and `docs/disaster-recovery.md`.
 
+### Record the demo video
+
+With the development environment running, the `demo/` folder replays the tour with Playwright and records it as a video:
+
+```bash
+cd demo
+npm install && npm run browsers     # first time only: installs Chromium inside demo/node_modules
+podman restart development-backend  # re-seed: the tour writes to the database
+npm run record                      # or npm run record:headed to watch it live
+```
+
+The video is saved to `demo/videos/demo-cineclub-demo/video.webm`.
+
 ## Resources and AI Usage
 
 ### References
@@ -257,6 +277,7 @@ AI assistants were used as a support tool: every output was reviewed, understood
 - **Understanding the codebase:** explaining parts written by teammates, facilitating PR reviews in less familiar areas, and writing accurate documentation.
 - **Internationalisation:** generating the i18n translation files (`en.json`, `fr.json`, `zh.json`) from the interface strings, then reviewing the translations.
 - **Git:** suggesting commit messages and branch names, while leaving every Git command to be run by the author.
+- **Demo video:** drafting the Playwright script that records the tour and the realistic seed data it relies on (users, avatars, screenings from the live feed), which the author adjusted take after take.
 - **README and CREDITS:** drafting and rephrasing sections (deployment, architecture, stack, schema, lessons learned), checking each claim against the code (Makefile, compose files, Prisma schema, nginx config) and the subject's README requirements, and leaving wording, structure and final content to the author, who rejected or rewrote several drafts.
 
 **Limits observed:** the AI sometimes proposed changes beyond the request or stated things it had not verified, so its suggestions were treated as drafts to verify, not as facts.
