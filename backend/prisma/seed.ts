@@ -19,7 +19,7 @@ const prisma = new PrismaClient({
 
 const FEED = 'https://datacinesindes.fr/data-fair/api/v1/datasets/programmation-cinemas/lines';
 const FEED_POSTCODE = '75'; // same scope as the frontend (frontend/src/components/movies/feed.ts)
-const UPCOMING_COUNT = 3;
+const UPCOMING_COUNT = 5;
 const DAY = 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
 

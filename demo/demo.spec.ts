@@ -61,7 +61,8 @@ const showData = async (page: Page, json: string) => {
     document.body.appendChild(box);
   }, json);
   await pause(page, READ);
-  await page.mouse.move(750, 650);               // wheel events go to what is under the mouse
+  const vp = page.viewportSize() ?? { width: 1500, height: 1300 };
+  await page.mouse.move(vp.width / 2, vp.height / 2);   // wheel events go to what is under the mouse
   await scroll(page, 1200);
   await scroll(page, 1200);
   await page.evaluate(() => document.getElementById('demo-export')?.remove());
@@ -107,7 +108,7 @@ test('cineclub demo', async ({ page }) => {
   await pause(page, READ);
   await scroll(page, 500);
 
-  // 3. Admin: browse the live cinema feed, open the 3rd film, pick its 4th screening (the club has 3, now 4)
+  // 3. Admin: browse the live cinema feed, open the 3rd film, pick its 4th screening (the club has 5, now 6)
   await nav(page, '/select-movies');
   await scroll(page, 600);
   await click(page, page.locator('a[href^="/movies/"]').nth(2));
@@ -147,6 +148,17 @@ test('cineclub demo', async ({ page }) => {
   await pause(page);
   await click(page, page.locator('a[href^="/screenings/"]').first());
   await pause(page, READ);
+  // Trailer: only shown when the browser can play the file. Click to play, watch 3 s, pause.
+  const trailer = page.locator('main video');
+  if (await trailer.isVisible()) {
+    await click(page, trailer);
+    if (await trailer.evaluate((v: HTMLVideoElement) => v.paused)) {
+      await trailer.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
+    }
+    await page.waitForTimeout(3000);   // real time: not divided by SPEED
+    await trailer.evaluate((v: HTMLVideoElement) => v.pause());
+    await pause(page);
+  }
   const rsvp = page.getByRole('button', { name: 'RSVP', exact: true });
   if (await rsvp.isVisible()) {
     await click(page, rsvp);
@@ -213,9 +225,11 @@ test('cineclub demo', async ({ page }) => {
   await pause(page);
 
   // 13. Privacy policy and terms, in French, a quick glance each
-  await nav(page, '/privacypolicy');     // footer link
+  await click(page, page.locator('nav a[href="/privacypolicy"]').first());   // footer link
+  await pause(page, BEAT);
   await scroll(page, 900);
-  await nav(page, '/termsofservice');    // footer link
+  await click(page, page.locator('nav a[href="/termsofservice"]').first());  // footer link
+  await pause(page, BEAT);
   await scroll(page, 900);
 
   // 14. Admin: members and system status
