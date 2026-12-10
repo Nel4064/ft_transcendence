@@ -170,7 +170,7 @@ function MovieDetailsPage() {
 	const cast = clean(first.filmcast)
 	const minutes = feedRuntimeMinutes(first.filmduration)
 
-	const displayTitle = getLocalizedValue(translations?.titleTranslations, i18n.language, first.filmtitle)
+	const displayTitle = normalizeTitle(getLocalizedValue(translations?.titleTranslations, i18n.language, first.filmtitle))
 	const displaySynopsis = rawSynopsis
 		? getLocalizedValue(translations?.synopsisTranslations, i18n.language, rawSynopsis)
 		: null

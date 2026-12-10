@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import type { Screening } from '../../api/screenings'
 import { getMyRsvpScreenings } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { normalizeTitle } from '../../utils/normalizeTitle'
 import { useDateLocale } from '../../utils/dateLocale'
 import Loader from '../../components/Loader/Loader'
 import Heading from '../../components/Heading/Heading'
@@ -133,7 +134,7 @@ export default function CalendarPage() {
                                                 minute: '2-digit'
                                             })
                                             const isPast = sDate < new Date()
-                                            const displayTitle = getLocalizedValue(s.titleTranslations, i18n.language, s.filmTitle)
+                                            const displayTitle = normalizeTitle(getLocalizedValue(s.titleTranslations, i18n.language, s.filmTitle))
                                             return (
                                                 <div
                                                     key={s.id}
