@@ -5,7 +5,7 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
-import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE, MAX_RUNTIME_MINUTES } from '../../components/movies/feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE, MAX_RUNTIME_MINUTES, feedRuntimeMinutes } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
 import { getScreenings, pickScreening, removeScreening, translateMovie } from '../../api/screenings'
 import { useDialog } from '../../context/DialogContext'
@@ -29,7 +29,7 @@ type Screening = {
 	filmtrailer?: string
 	filmdirector?: string
 	filmcast?: string
-	filmduration?: number   // en secondes
+	filmduration?: number   // seconds or minutes depending on the cinema: read it with feedRuntimeMinutes()
 }
 
 type MovieTranslations = {
@@ -52,6 +52,8 @@ function MovieDetailsPage() {
 	const [feedError, setFeedError] = useState(false)
 	const [created, setCreated] = useState<Set<string>>(new Set())
 	const [translations, setTranslations] = useState<MovieTranslations | null>(null)
+	// Poster URL that failed to load (the feed sometimes sends broken links): show the default instead
+	const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
 	const dateLocale = useDateLocale()
 
@@ -166,7 +168,7 @@ function MovieDetailsPage() {
 	const clean = (v?: string) => (v && v !== 'null' ? v : null)
 	const director = clean(first.filmdirector)
 	const cast = clean(first.filmcast)
-	const minutes = first.filmduration ? Math.round(first.filmduration / 60) : 0
+	const minutes = feedRuntimeMinutes(first.filmduration)
 
 	const displayTitle = normalizeTitle(getLocalizedValue(translations?.titleTranslations, i18n.language, first.filmtitle))
 	const displaySynopsis = rawSynopsis
@@ -178,7 +180,12 @@ function MovieDetailsPage() {
 			{backButton}
 
 			<section className="flex flex-col md:flex-row gap-8 mb-12">
-				<img src={poster} alt={displayTitle} className={posterClass} />
+				<img
+					src={failedSrc === poster ? defaultMovie : poster}
+					onError={() => setFailedSrc(poster)}
+					alt={displayTitle}
+					className={posterClass}
+				/>
 				<div>
 					<Heading className="mb-4">{displayTitle}</Heading>
 					<dl className="mb-4 flex flex-col gap-1 text-body">
