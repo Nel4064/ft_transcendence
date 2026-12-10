@@ -61,7 +61,7 @@ const showData = async (page: Page, json: string) => {
     document.body.appendChild(box);
   }, json);
   await pause(page, READ);
-  const vp = page.viewportSize() ?? { width: 1500, height: 1300 };
+  const vp = page.viewportSize() ?? { width: 1500, height: 1200 };
   await page.mouse.move(vp.width / 2, vp.height / 2);   // wheel events go to what is under the mouse
   await scroll(page, 1200);
   await scroll(page, 1200);
@@ -148,14 +148,14 @@ test('cineclub demo', async ({ page }) => {
   await pause(page);
   await click(page, page.locator('a[href^="/screenings/"]').first());
   await pause(page, READ);
-  // Trailer: only shown when the browser can play the file. Click to play, watch 3 s, pause.
+  // Trailer: only shown when the browser can play the file. Click to play, watch 5 s, pause.
   const trailer = page.locator('main video');
   if (await trailer.isVisible()) {
     await click(page, trailer);
     if (await trailer.evaluate((v: HTMLVideoElement) => v.paused)) {
       await trailer.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
     }
-    await page.waitForTimeout(3000);   // real time: not divided by SPEED
+    await page.waitForTimeout(5000);   // real time: not divided by SPEED
     await trailer.evaluate((v: HTMLVideoElement) => v.pause());
     await pause(page);
   }
