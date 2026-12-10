@@ -6,6 +6,7 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { apiFetch } from '../../context/AuthContext'
 import { getScreenings } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { normalizeTitle } from '../../utils/normalizeTitle'
 
 type Screening = {
 	startsAt: string | number | Date
@@ -24,7 +25,7 @@ function ScreeningsList({ upcomingOnly = false }: ScreeningsListProps) {
 	const [screenings, setScreenings] = useState<Screening[]>([])
 
 	const getLocalizedTitle = (s: Screening) =>
-		getLocalizedValue(s.titleTranslations, i18n.language, s.filmTitle)
+		normalizeTitle(getLocalizedValue(s.titleTranslations, i18n.language, s.filmTitle))
 
 	useEffect(() => {
 		getScreenings(apiFetch)

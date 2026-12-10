@@ -9,6 +9,7 @@ import Button from '../button/Button';
 import ScreeningThumb from '../ScreeningThumb/ScreeningThumb';
 import Alert from '../Alert/Alert';
 import OnlineStatusDot from './OnlineStatusDot';
+import { normalizeTitle } from '../../utils/normalizeTitle';
 
 type Friend = {
     id: string;
@@ -147,7 +148,7 @@ export default function ChatSidebar({
                                             />
                                             <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                                                 <span className="truncate font-medium">
-                                                    {group.filmTitle}
+                                                    {normalizeTitle(group.filmTitle)}
                                                 </span>
                                                 {hasUnread && (
                                                     <span
