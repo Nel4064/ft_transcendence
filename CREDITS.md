@@ -18,6 +18,29 @@ and SIL OFL 1.1 for fonts.
 - Link: https://www.themoviedb.org/
 - API: https://developer.themoviedb.org/docs/getting-started
 
+## Avatars (seed data)
+
+Demo users created by `backend/prisma/seed.ts` get an avatar from the DiceBear HTTP API
+(`https://api.dicebear.com/11.x/<style>/svg?seed=<username>`). Nothing is stored in the repository:
+the images are generated on request from the username.
+
+- Service: DiceBear by Florian Körner, code under MIT. The hosted HTTP API is free for non-commercial use, rate-limited.
+- Link: https://www.dicebear.com
+- Licences: https://www.dicebear.com/licenses/
+
+Styles used, each a remix of the original work credited below:
+
+| Style | Used for | Original work by | Licence | Link |
+|---|---|---|---|---|
+| Lorelei | `alice_admin` | Lisa Wischofsky | CC0 1.0 | https://www.figma.com/community/file/1198749693280469639 |
+| Notionists | `admin` | Zoish | CC0 1.0 | https://heyzoish.gumroad.com/l/notionists |
+| Open Peeps | `bob_admin` | Pablo Stanley | CC0 1.0 | https://www.openpeeps.com/ |
+| Micah | `wei_test` | Micah Lanier | CC BY 4.0 | https://www.figma.com/community/file/829741575478342595 |
+| Adventurer | `eve_test` | Lisa Wischofsky | CC BY 4.0 | https://www.figma.com/community/file/1184595184137881796 |
+| Big Smile | `david_test` | Ashley Seo | CC BY 4.0 | https://www.figma.com/community/file/881358461963645496 |
+| Thumbs | `peter_test` | DiceBear | CC0 1.0 | https://www.dicebear.com/styles/thumbs/ |
+| Pixel Art | `lina_test` | DiceBear | CC0 1.0 | https://www.dicebear.com/styles/pixel-art/ |
+
 ## Fonts
 
 ### Fraunces
