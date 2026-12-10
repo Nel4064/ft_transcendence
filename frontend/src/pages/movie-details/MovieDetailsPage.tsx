@@ -5,7 +5,7 @@ import defaultMovie from '../../assets/default-movie.jpg'
 import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getLocalizedValue } from '../../utils/localizedValue'
 import { useDateLocale } from '../../utils/dateLocale'
-import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE, MAX_RUNTIME_MINUTES } from '../../components/movies/feed'
+import { FEED_URL, DAYS_AHEAD, FEED_SIZE, FEED_POSTCODE, MAX_RUNTIME_MINUTES, feedRuntimeMinutes } from '../../components/movies/feed'
 import { apiFetch } from '../../context/AuthContext'
 import { getScreenings, pickScreening, removeScreening, translateMovie } from '../../api/screenings'
 import { useDialog } from '../../context/DialogContext'
@@ -29,7 +29,7 @@ type Screening = {
 	filmtrailer?: string
 	filmdirector?: string
 	filmcast?: string
-	filmduration?: number   // en secondes
+	filmduration?: number   // seconds or minutes depending on the cinema: read it with feedRuntimeMinutes()
 }
 
 type MovieTranslations = {
@@ -168,7 +168,7 @@ function MovieDetailsPage() {
 	const clean = (v?: string) => (v && v !== 'null' ? v : null)
 	const director = clean(first.filmdirector)
 	const cast = clean(first.filmcast)
-	const minutes = first.filmduration ? Math.round(first.filmduration / 60) : 0
+	const minutes = feedRuntimeMinutes(first.filmduration)
 
 	const displayTitle = getLocalizedValue(translations?.titleTranslations, i18n.language, first.filmtitle)
 	const displaySynopsis = rawSynopsis
