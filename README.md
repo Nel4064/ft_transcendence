@@ -12,7 +12,7 @@ The application is built as a typed TypeScript monorepo and runs in containers b
 
 ## Demo
 
-<VIDEO_URL>
+https://github.com/user-attachments/assets/cc1470a5-3325-4e61-8d02-1de6ccdf9025
 
 *A 2-minute tour as Alice, an organiser: picking a screening from the live feed, friends, RSVP and trailer, group and direct chat, calendar, switching to French, 2FA setup, GDPR data export, and the admin dashboard. Recorded automatically with [Playwright](https://playwright.dev/) (see [Record the demo video](#record-the-demo-video)).*
 
