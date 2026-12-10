@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-const SIZE = { width: 1920, height: 1080 }; // Full HD: the page and the video have the same size
+const SIZE = { width: 1500, height: 1300 }; // the page and the video have the same size
 
 export default defineConfig({
   testDir: '.',
