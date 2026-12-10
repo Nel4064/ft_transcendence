@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useDialog } from '../../context/DialogContext'
 import { type Screening, getMyRsvpScreenings, rsvp, cancelRsvp } from '../../api/screenings'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { normalizeTitle } from '../../utils/normalizeTitle'
 import { useDateLocale } from '../../utils/dateLocale'
 import { screeningCalendarEvent } from '../../utils/screeningCalendarEvent'
 import Loader from '../../components/Loader/Loader'
@@ -129,11 +130,11 @@ export default function ScreeningsPage() {
                                     })}`;
                                 } catch (e) { }
                             }
-                            const localizedTitle = getLocalizedValue(
+                            const localizedTitle = normalizeTitle(getLocalizedValue(
                                 s.titleTranslations,
                                 i18n.language,
                                 s.filmTitle || t('myScreenings.unknownTitle'),
-                            )
+                            ))
                             return (
                                 <RsvpScreeningCard
                                     key={s.id}

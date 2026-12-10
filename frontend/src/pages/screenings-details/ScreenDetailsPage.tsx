@@ -15,6 +15,7 @@ import Heading from '../../components/Heading/Heading'
 import Trailer from '../../components/Trailer/Trailer'
 import { useDateLocale } from '../../utils/dateLocale'
 import { getLocalizedValue } from '../../utils/localizedValue'
+import { normalizeTitle } from '../../utils/normalizeTitle'
 import ScreeningFilesManager from '../../components/ScreeningFiles/ScreeningFilesManager'
 import AddToCalendar from '../../components/AddToCalendar/AddToCalendar'
 import ToggleButton from '../../components/ToggleButton/ToggleButton'
@@ -44,7 +45,7 @@ function ScreenDetailsPage() {
     const dateLocale = useDateLocale()
 
     const displayTitle = screening
-        ? getLocalizedValue(screening.titleTranslations, i18n.language, screening.filmTitle)
+        ? normalizeTitle(getLocalizedValue(screening.titleTranslations, i18n.language, screening.filmTitle))
         : ''
     const displaySynopsis = screening
         ? getLocalizedValue(screening.synopsisTranslations, i18n.language, screening.synopsis ?? '') || null

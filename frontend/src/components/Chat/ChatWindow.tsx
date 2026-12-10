@@ -18,6 +18,7 @@ import ScreeningThumbLink from '../ScreeningThumb/ScreeningThumbLink'
 import { isSameDate, getMessageDateLabel } from '../../utils/formatMessageTime'
 import { getDateLocale } from '../../utils/formatRelativeTime'
 import { mergeMessages, shouldGroupMessage } from '../../utils/groupedMessages'
+import { normalizeTitle } from '../../utils/normalizeTitle'
 import { getScreening, type Screening } from '../../api/screenings'
 
 const UUID_REGEX =
@@ -400,7 +401,7 @@ export default function ChatWindow({
 								)}
 								<div className="flex min-w-0 flex-col">
 									<h2 className="truncate text-base font-bold leading-snug text-text">
-										{screeningInfo?.filmTitle || (errorKey ? t('chat.eventUnavailable') : t('chat.loading'))}
+										{(screeningInfo?.filmTitle && normalizeTitle(screeningInfo.filmTitle)) || (errorKey ? t('chat.eventUnavailable') : t('chat.loading'))}
 									</h2>
 									{screeningInfo && (
 										<>

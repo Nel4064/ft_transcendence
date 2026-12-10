@@ -1,11 +1,13 @@
 import { Trans } from 'react-i18next'
 import type { NotificationItem } from '../api/notifications'
 import { formatDateTime } from './formatDateTime'
+import { normalizeTitle } from './normalizeTitle'
 
 // Turns the type + payload sent by the backend into the sentence shown on the card
 export function describeNotification(n: NotificationItem, locale: string) {
 	const actorName = n.actor?.displayName ?? 'CineClub'
-	const { filmTitle, startsAt } = n.payload
+	const { startsAt } = n.payload
+	const filmTitle = n.payload.filmTitle ? normalizeTitle(n.payload.filmTitle) : n.payload.filmTitle
 	const date = startsAt ? formatDateTime(startsAt, locale) : ''
 
 	switch (n.type) {
