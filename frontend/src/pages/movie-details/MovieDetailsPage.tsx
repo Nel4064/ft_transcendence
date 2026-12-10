@@ -52,6 +52,8 @@ function MovieDetailsPage() {
 	const [feedError, setFeedError] = useState(false)
 	const [created, setCreated] = useState<Set<string>>(new Set())
 	const [translations, setTranslations] = useState<MovieTranslations | null>(null)
+	// Poster URL that failed to load (the feed sometimes sends broken links): show the default instead
+	const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
 	const dateLocale = useDateLocale()
 
@@ -178,7 +180,12 @@ function MovieDetailsPage() {
 			{backButton}
 
 			<section className="flex flex-col md:flex-row gap-8 mb-12">
-				<img src={poster} alt={displayTitle} className={posterClass} />
+				<img
+					src={failedSrc === poster ? defaultMovie : poster}
+					onError={() => setFailedSrc(poster)}
+					alt={displayTitle}
+					className={posterClass}
+				/>
 				<div>
 					<Heading className="mb-4">{displayTitle}</Heading>
 					<dl className="mb-4 flex flex-col gap-1 text-body">
