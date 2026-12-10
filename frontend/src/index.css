@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "./styles/design-system.css";
+
+/* Thème Tailwind basé sur design-system.css */
+@theme inline {
+	--color-brand: var(--ds-brand);
+	--color-brand-hover: var(--ds-brand-hover);
+	--color-danger: var(--ds-danger);
+	--color-admin: var(--ds-admin);
+	--color-admin-hover: var(--ds-admin-hover);
+	--color-success: var(--ds-success);
+	--color-success-light: var(--ds-success-light);
+	--color-success-dark: var(--ds-success-dark);
+	--color-text-admin-muted: var(--ds-text-admin-muted);
+
+	--color-text: var(--ds-text);
+	--color-text-muted: var(--ds-text-muted);
+	--color-text-light: var(--ds-text-light);
+
+	--color-bg: var(--ds-bg);
+	--color-surface: var(--ds-surface);
+	--color-border: var(--ds-border);
+
+	--font-sans: var(--ds-font-sans);
+	--font-serif: var(--ds-font-serif);
+
+	--radius-md: var(--ds-radius);
+	--radius-lg: var(--ds-radius-lg);
+	--shadow-card: var(--ds-shadow);
+
+	--text-sm: var(--ds-text-sm);
+	--text-base: var(--ds-text-base);
+
+	--text-display: var(--ds-text-display);
+	--text-display--line-height: 1;
+	--text-logo: var(--ds-text-logo);
+	--text-logo-sm: var(--ds-text-logo-sm);
+	--text-title: var(--ds-text-title);
+	--text-title--line-height: 1.11;
+	--text-section: var(--ds-text-section);
+	--text-section--line-height: 1.33;
+	--text-card: var(--ds-text-card);
+	--text-card--line-height: 1.33;
+	--text-body: var(--ds-text-body);
+	--text-body--line-height: 1.5;
+	--text-small: var(--ds-text-small);
+	--text-small--line-height: 1.43;
+	--text-xsmall: var(--ds-text-xsmall);
+	--text-xsmall--line-height: 1.33;
+	--text-control: var(--ds-text-control);
+	--text-control--line-height: 1.5;
+	--text-nav: var(--ds-text-nav);
+}
+
+:root {
+	font-family: var(--ds-font-sans);
+	color: var(--ds-text);
+	background: var(--ds-bg);
+}
+
+body {
+	background: var(--ds-bg);
+	margin: 0;
+	min-width: 320px;
+	min-height: 100vh;
+}
+
+select,
+::picker(select) {
+	appearance: base-select;
+}

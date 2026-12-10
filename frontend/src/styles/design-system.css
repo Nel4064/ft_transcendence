@@ -1,0 +1,48 @@
+/* CineClub — Design system (valeurs reprises du site existant) */
+
+:root {
+	/* Couleurs */
+	--ds-brand: #915836;
+	--ds-brand-hover: #7a4221;
+	--ds-danger: #d44949;
+	--ds-admin: #369153;
+	--ds-admin-hover: #217a2e;
+	--ds-success: #369153;
+	--ds-success-light: #dcfce7;   /* fond d'un état actif « réussi » (bouton Going ✓) */
+	--ds-success-dark: #166534;    /* texte sur --ds-success-light */
+
+
+	--ds-text: #111;
+	--ds-text-muted: #666;
+	--ds-text-light: #a7a7a7;
+	--ds-text-admin-muted: #245f36;
+
+	--ds-bg: #FBF8F2;
+	--ds-surface: #ffffff;
+	--ds-border: #ddd;
+
+	/* Polices */
+	--ds-font-sans: "Public Sans Variable", sans-serif;
+	--ds-font-serif: "Fraunces Variable", serif;
+
+	/* Formes */
+	--ds-radius: 8px;
+	--ds-radius-lg: 12px;
+	--ds-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+	/* Tailles de texte */
+	--ds-text-sm: 0.875rem;
+	--ds-text-base: 1rem;
+
+	--ds-text-display: 4.5rem;            /* titre héro de la page d'accueil (text-7xl) */
+	--ds-text-logo: 2.75rem;               /* nom du logo (44px) */
+	--ds-text-logo-sm: 1.75rem;   			/* nom du logo sur mobile (28px) */
+	--ds-text-title: 2.25rem;              /* titre de page (text-4xl) */
+	--ds-text-section: 1.5rem;             /* titre de section (text-2xl) */
+	--ds-text-card: 1.25rem;               /* titre de carte (text-xl) */
+	--ds-text-body: var(--ds-text-base);   /* texte courant */
+	--ds-text-small: var(--ds-text-sm);    /* texte secondaire, labels, aide */
+	--ds-text-xsmall: 0.75rem;             /* petits boutons compacts (12px) */
+	--ds-text-control: var(--ds-text-base); /* boutons et champs */
+	--ds-text-nav: 1.125rem;               /* liens de la navbar (18px) */
+}
