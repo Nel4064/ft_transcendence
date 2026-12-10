@@ -6,9 +6,10 @@ const PICK = process.env.DEMO_PICK === '1'; // live "Create Event" is a real wri
 
 // ---------- Pacing helpers: change the numbers here to change the rhythm of the film ----------
 
-const READ = 3000;  // time to look at a page after it opens
-const BEAT = 1200;  // short pause between two actions on the same page
-const TYPE = 110;   // ms per key when typing
+const SPEED = 2;            // 1 = slow walkthrough, 2 = twice as fast; every delay below is divided by it
+const READ = 3000 / SPEED;  // time to look at a page after it opens
+const BEAT = 1200 / SPEED;  // short pause between two actions on the same page
+const TYPE = 110 / SPEED;   // ms per key when typing
 
 const pause = (page: Page, ms = BEAT) => page.waitForTimeout(ms);
 
@@ -17,7 +18,7 @@ const scroll = async (page: Page, px: number) => {
   const steps = 15;
   for (let i = 0; i < steps; i++) {
     await page.mouse.wheel(0, px / steps);
-    await page.waitForTimeout(40);
+    await page.waitForTimeout(40 / SPEED);
   }
   await pause(page);
 };
@@ -26,15 +27,15 @@ const scroll = async (page: Page, px: number) => {
 const click = async (page: Page, target: Locator) => {
   await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
-  if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 25 });
-  await pause(page, 300);
+  if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: Math.round(25 / SPEED) });
+  await pause(page, 300 / SPEED);
   await target.click();
 };
 
 const type = async (page: Page, target: Locator, text: string) => {
   await click(page, target);
   await target.pressSequentially(text, { delay: TYPE });
-  await pause(page, 600);
+  await pause(page, 600 / SPEED);
 };
 
 // Navbar links are matched by address, not text: an unread badge renames "Notifications" to "Notifications New"
@@ -150,11 +151,18 @@ test('cineclub demo', async ({ page }) => {
   await nav(page, '/calendar');
   await scroll(page, 400);
 
-  // 10. Own profile and the GDPR page
+  // 10. Own profile, then everything GDPR: data export / deletion, privacy policy, terms
   await nav(page, '/profile');
-  await pause(page, READ);
   await click(page, page.getByRole('link', { name: /GDPR/ }));
   await pause(page, READ);
+  await scroll(page, 500);
+  await nav(page, '/privacypolicy');     // footer link
+  await scroll(page, 700);
+  await scroll(page, 700);
+  await scroll(page, 700);
+  await nav(page, '/termsofservice');    // footer link
+  await scroll(page, 700);
+  await scroll(page, 700);
 
   // 11. Admin: members and system status
   await nav(page, '/admin');

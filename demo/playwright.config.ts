@@ -16,6 +16,6 @@ export default defineConfig({
     video: { mode: 'on', size: SIZE },
     actionTimeout: 10_000,      // a wrong selector fails after 10 s instead of freezing the video
     navigationTimeout: 15_000,
-    launchOptions: { slowMo: 200 }, // every action waits 200 ms, so it looks human
+    launchOptions: { slowMo: 100 }, // every action waits 100 ms, so it looks human (keep in step with SPEED)
   },
 });
