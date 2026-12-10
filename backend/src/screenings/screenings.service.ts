@@ -97,7 +97,10 @@ export class ScreeningsService {
     const r = (await res.json()).results?.[0];
     if (!r) throw new NotFoundException('Screening not in feed');
 
-    const minutes = Math.round(r.filmduration / 60);
+    // filmduration has no fixed unit: seconds (6720) for most cinemas, minutes (115) for some.
+    // No film lasts 600 minutes, so above that it is seconds. Mirrors feedRuntimeMinutes() in the frontend.
+    const duration = Number(r.filmduration) || 0;
+    const minutes = duration > 600 ? Math.round(duration / 60) : duration;
     const synopsis = clean(r.filmstoryline);
     const originalPoster = r.filmposter?.startsWith('https://') ? r.filmposter : null;
 
