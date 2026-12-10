@@ -37,8 +37,9 @@ const type = async (page: Page, target: Locator, text: string) => {
   await pause(page, 600);
 };
 
-const nav = async (page: Page, name: string) => {
-  await click(page, page.getByRole('link', { name, exact: true }).first());
+// Navbar links are matched by address, not text: an unread badge renames "Notifications" to "Notifications New"
+const nav = async (page: Page, path: string) => {
+  await click(page, page.locator(`nav a[href="${path}"]`).first());
   await pause(page, READ);
 };
 
@@ -73,7 +74,7 @@ test('cineclub demo', async ({ page }) => {
   await scroll(page, 400);
 
   // 2. Sign in
-  await nav(page, 'Login');
+  await nav(page, '/signin');
   await type(page, page.locator('#identifier'), USER);
   await type(page, page.locator('#password'), PASS);
   await click(page, page.getByRole('button', { name: 'Sign In', exact: true }));
@@ -82,7 +83,7 @@ test('cineclub demo', async ({ page }) => {
   await scroll(page, 500);
 
   // 3. Admin: browse the live cinema feed, open a film
-  await nav(page, 'Select Movies');
+  await nav(page, '/select-movies');
   await scroll(page, 600);
   await click(page, page.locator('a[href^="/movies/"]').first());
   await pause(page, READ);
@@ -94,11 +95,11 @@ test('cineclub demo', async ({ page }) => {
   await scroll(page, 500);
 
   // 4. Notifications: club picks, friends going, friend requests
-  await nav(page, 'Notifications');
+  await nav(page, '/notifications');
   await scroll(page, 400);
 
   // 5. Friends: accept a request, search someone, open a friend's profile
-  await nav(page, 'Friends');
+  await nav(page, '/friends');
   await click(page, page.getByRole('tab', { name: /Friend Requests/ }));
   await pause(page);
   await click(page, page.getByRole('button', { name: 'Accept', exact: true }).first());
@@ -113,7 +114,7 @@ test('cineclub demo', async ({ page }) => {
   await pause(page, READ);
 
   // 6. My screenings: upcoming, history, then one screening
-  await nav(page, 'Screenings');
+  await nav(page, '/screenings');
   await click(page, page.getByRole('tab', { name: /History/ }));
   await pause(page);
   await click(page, page.getByRole('tab', { name: /Upcoming/ }));
@@ -146,17 +147,17 @@ test('cineclub demo', async ({ page }) => {
   await pause(page, READ);
 
   // 9. Calendar
-  await nav(page, 'Calendar');
+  await nav(page, '/calendar');
   await scroll(page, 400);
 
   // 10. Own profile and the GDPR page
-  await click(page, page.locator('a[href="/profile"]').first());
+  await nav(page, '/profile');
   await pause(page, READ);
   await click(page, page.getByRole('link', { name: /GDPR/ }));
   await pause(page, READ);
 
   // 11. Admin: members and system status
-  await nav(page, 'Manage Members');
+  await nav(page, '/admin');
   await scroll(page, 400);
   await click(page, page.getByText('System status'));
   await pause(page, READ);
